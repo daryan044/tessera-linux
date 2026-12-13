@@ -99,6 +99,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -421,7 +422,8 @@ private fun TabsPager(
     }
     heldAt?.let { at ->
         // Absolute: the finger's position isn't mirrored in a right-to-left language (#49).
-        Box(Modifier.absoluteOffset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.size(1.dp)) {
+        // From the left edge too: a Box starts its children on the right in RTL.
+        Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.size(1.dp)) {
             DropdownMenu(
                 expanded = true,
                 onDismissRequest = { heldAt = null },
