@@ -137,6 +137,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -175,6 +181,9 @@ interface DesktopActions {
     fun setStartMenuScale(percent: Int)
     val dockScale: StateFlow<Int>
     fun setDockScale(percent: Int)
+    /** Whether to point out the quick settings, until they've been opened once. */
+    val quickHint: StateFlow<Boolean>
+    fun quickHintSeen()
     /** Launcher app ids opened from the desktop lately, the latest first. */
     val recent: StateFlow<List<String>>
     /** The apps that had windows open when a desktop was last used, to offer them again. */
@@ -556,6 +565,7 @@ fun DesktopShell(actions: DesktopActions) {
             onOverview = { overview = true },
             dropHere = dropHere,
             actions = actions,
+            hint = !startOpen && !overview && !dockHidden && dragApp == null,
             // In the dock's own (scaled) units, so it still fits the screen.
             maxLength = (with(density) { (if (vertical) viewHeight else viewWidth).toDp() } - 32.dp) / dockSize,
             modifier = Modifier
@@ -845,6 +855,8 @@ private fun Dock(
     onOverview: () -> Unit,
     dropHere: Boolean,
     actions: DesktopActions,
+    /** Whether the quick settings' first-time tip may show. */
+    hint: Boolean,
     maxLength: Dp,
     modifier: Modifier,
 ) {
@@ -895,7 +907,7 @@ private fun Dock(
                 Workspaces(vertical, workspace, workspaces, actions::showWorkspace)
                 Separator(vertical)
             }
-            Status(vertical, showingDesktop, onShowDesktop, onOverview, actions)
+            Status(vertical, showingDesktop, onShowDesktop, onOverview, actions, hint)
         }
         if (vertical) {
             Column(
@@ -1088,7 +1100,7 @@ private fun Workspaces(vertical: Boolean, current: Int, count: Int, onPick: (Int
  * keyboard, battery and time; a tap on those last two opens the quick settings.
  */
 @Composable
-private fun Status(vertical: Boolean, showingDesktop: Boolean, onShowDesktop: () -> Unit, onOverview: () -> Unit, actions: DesktopActions) {
+private fun Status(vertical: Boolean, showingDesktop: Boolean, onShowDesktop: () -> Unit, onOverview: () -> Unit, actions: DesktopActions, hint: Boolean) {
     val colors = MaterialTheme.colorScheme
     IconButton(onClick = onOverview) { Icon(LauncherIcons.Grid, "Every window", tint = colors.onSurfaceVariant) }
     IconButton(onClick = onShowDesktop) {
@@ -1105,7 +1117,10 @@ private fun Status(vertical: Boolean, showingDesktop: Boolean, onShowDesktop: ()
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                .clickable(onClickLabel = "Quick settings") { quick = true }
+                .clickable(onClickLabel = "Quick settings") {
+                    quick = true
+                    actions.quickHintSeen()
+                }
                 .padding(horizontal = 4.dp, vertical = 2.dp),
         ) {
             Battery()
@@ -1114,6 +1129,59 @@ private fun Status(vertical: Boolean, showingDesktop: Boolean, onShowDesktop: ()
         }
         DropdownMenu(expanded = quick, onDismissRequest = { quick = false; actions.returnFocus() }, shape = RoundedCornerShape(24.dp)) {
             QuickSettings(actions) { quick = false }
+        }
+        val unseen by actions.quickHint.collectAsStateWithLifecycle()
+        var openSoon by remember { mutableStateOf(false) }
+        // Once the tip's own window has gone: a menu opened as it closes is dismissed straight away.
+        LaunchedEffect(openSoon) {
+            if (openSoon) {
+                delay(QUICK_HINT_HANDOFF_MS)
+                quick = true
+                openSoon = false
+            }
+        }
+        if (unseen && hint && !quick) QuickHint(vertical, onOpen = { openSoon = true; actions.quickHintSeen() }, onDismiss = actions::quickHintSeen)
+    }
+}
+
+/**
+ * Once, until they're opened: where the sizes are. A bubble beside the battery and clock, above
+ * the dock or beside the rail; a tap on it opens the quick settings, its cross only hides it.
+ */
+@Composable
+private fun QuickHint(vertical: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val gap = with(LocalDensity.current) { 20.dp.roundToPx() }
+    val place = remember(vertical, gap) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+                val w = popupContentSize.width
+                val h = popupContentSize.height
+                return if (vertical) {
+                    IntOffset(anchorBounds.right + gap, (anchorBounds.bottom - h).coerceIn(0, maxOf(0, windowSize.height - h)))
+                } else {
+                    IntOffset((anchorBounds.right - w).coerceIn(0, maxOf(0, windowSize.width - w)), anchorBounds.top - h - gap)
+                }
+            }
+        }
+    }
+    Popup(popupPositionProvider = place, properties = PopupProperties(focusable = false)) {
+        Surface(
+            onClick = onOpen,
+            shape = RoundedCornerShape(20.dp),
+            color = colors.inverseSurface,
+            contentColor = colors.inverseOnSurface,
+            shadowElevation = 6.dp,
+            modifier = Modifier.widthIn(max = 280.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                Text(
+                    "Tap the clock for sound, brightness, and the sizes of apps, the Start menu and the dock",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
+                )
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, "Hide this tip", tint = colors.inverseOnSurface) }
+            }
         }
     }
 }
@@ -1612,6 +1680,7 @@ private const val DOCK_SHOWN_MS = 4_000L
 
 /** The Start menu's and the dock's sizes run from 70 to 150 percent, in tens. */
 const val UI_SCALE_MIN = 70
+private const val QUICK_HINT_HANDOFF_MS = 200L
 const val UI_SCALE_MAX = 150
 
 /** Draws [content] [factor] times its size: text, spacing and touch targets alike. */

@@ -644,6 +644,13 @@ class X11Window : MainActivity.MainActivityTagged() {
             override val dockScale = MutableStateFlow(uiScale(KEY_DOCK_SCALE))
             override fun setDockScale(percent: Int) = setUiScale(dockScale, KEY_DOCK_SCALE, percent)
 
+            override val quickHint = MutableStateFlow(!prefs.getBoolean(KEY_QUICK_HINT, false))
+            override fun quickHintSeen() {
+                if (!quickHint.value) return
+                quickHint.value = false
+                prefs.edit().putBoolean(KEY_QUICK_HINT, true).apply()
+            }
+
             private fun uiScale(key: String) =
                 prefs.getInt(key, 100).coerceIn(com.daryan.tessera.ui.UI_SCALE_MIN, com.daryan.tessera.ui.UI_SCALE_MAX)
 
@@ -1173,6 +1180,7 @@ private const val KEY_PINS = "dock_pins"
 private const val KEY_AUTO_HIDE = "dock_auto_hide"
 private const val KEY_START_SCALE = "start_menu_scale"
 private const val KEY_DOCK_SCALE = "dock_scale"
+private const val KEY_QUICK_HINT = "quick_settings_seen"
 private const val KEY_RECENT = "recent_apps"
 private const val KEY_LAST_OPEN = "last_open"
 private const val RECENT_COUNT = 6
