@@ -3,6 +3,9 @@
 
 package com.daryan.tessera.container
 
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -24,6 +27,11 @@ import java.util.zip.GZIPOutputStream
 object LinuxBackup {
     /** The first file of a PRoot backup, in the system's top folder: what the backup is of. */
     const val MARKER = ".tessera-backup"
+    /**
+     * In a PRoot backup's top folder: the real modes of what [readable] opened up for tar, for
+     * restoring to put back, as "<octal mode>\t<path in the system>" lines.
+     */
+    private const val MODES = ".tessera-backup-modes"
     private const val TAR = "/system/bin/tar"
     private const val BLOCK = 512
 
@@ -60,15 +68,63 @@ object LinuxBackup {
     fun backupProot(rootfs: File, abi: String, out: OutputStream, progress: (Long) -> Unit) {
         val parent = requireNotNull(rootfs.parentFile)
         val marker = File(rootfs, MARKER)
+        val exclude = File(parent, "$MARKER-exclude")
+        val modes = File(rootfs, MODES)
         marker.writeText(header(rootfs.path, abi))
+        val opened = mutableListOf<Pair<String, Int>>()
         try {
+            // What tar can't read would fail the whole backup ("tar: had errors", #51): sockets
+            // left behind are skipped, and what its owner can't read is opened for now.
+            exclude.writeText(readable(rootfs, opened).joinToString("") { "$it\n" })
+            val inside = rootfs.path.length + 1
+            modes.writeText(opened.joinToString("") { (path, mode) -> "${Integer.toOctalString(mode)}\t${path.substring(inside)}\n" })
             // The marker first, so restoring can read it before it touches anything; tar then
             // meets it again inside the folder, which does no harm.
-            val tar = ProcessBuilder(TAR, "-cf", "-", "-C", parent.path, "${rootfs.name}/$MARKER", rootfs.name).start()
+            val tar = ProcessBuilder(TAR, "-cf", "-", "-X", exclude.path, "-C", parent.path, "${rootfs.name}/$MARKER", rootfs.name).start()
             pump(tar, out, progress, "Backing up")
         } finally {
+            // Deepest first, so each folder is still open while what's in it is closed again.
+            opened.asReversed().forEach { (path, mode) -> runCatching { Os.chmod(path, mode) } }
+            modes.delete()
+            exclude.delete()
             marker.delete()
         }
+    }
+
+    /**
+     * Readies [rootfs] for tar, which runs as the app: every file and folder in it is the app's,
+     * but one whose mode denies its owner reading (a folder: reading or entering) stops tar.
+     * A folder its owner can't write is archived fine, but toybox unpacks it with that mode
+     * before what's in it, which is then silently left out. So those get the owner's bits for
+     * now, each noted in [opened] with its mode, to put back here and after a restore.
+     * Returns the sockets in it, as tar names them, to leave out: they can't be archived, and
+     * one is only ever left over from a program that ran. Links aren't followed.
+     */
+    private fun readable(rootfs: File, opened: MutableList<Pair<String, Int>>): List<String> {
+        val sockets = mutableListOf<String>()
+        val prefix = rootfs.parentFile!!.path.length + 1
+        val folders = ArrayDeque(listOf(rootfs.path))
+        while (folders.isNotEmpty()) {
+            val dir = folders.removeLast()
+            val names = File(dir).list() ?: continue
+            for (name in names) {
+                val path = "$dir/$name"
+                val mode = try { Os.lstat(path).st_mode } catch (_: ErrnoException) { continue }
+                val type = mode and OsConstants.S_IFMT
+                val need = when (type) {
+                    OsConstants.S_IFDIR -> OsConstants.S_IRWXU
+                    OsConstants.S_IFREG -> OsConstants.S_IRUSR
+                    OsConstants.S_IFSOCK -> { sockets += path.substring(prefix); continue }
+                    else -> 0
+                }
+                if (mode and need != need) {
+                    val perms = mode and 0xFFF
+                    runCatching { Os.chmod(path, perms or need) }.onSuccess { opened += path to perms }
+                }
+                if (type == OsConstants.S_IFDIR) folders.addLast(path)
+            }
+        }
+        return sockets
     }
 
     /**
@@ -78,6 +134,9 @@ object LinuxBackup {
      */
     fun restoreProot(rootfs: File, abi: String, input: InputStream, progress: (Long) -> Unit) {
         val parent = requireNotNull(rootfs.parentFile)
+        // On a fresh install the folder the system goes in isn't there yet; tar would stop at
+        // once and the backup's first write fail with EPIPE (#51).
+        parent.mkdirs()
         val counted = Counted(input, progress)
         GZIPInputStream(counted.buffered(1 shl 16)).use { tarStream ->
             val first = ByteArray(2 * BLOCK)
@@ -100,15 +159,48 @@ object LinuxBackup {
                 val code = tar.waitFor()
                 drain.join()
                 if (code != 0 || !File(rootfs, ContainerPaths.INSTALLED_MARKER).isFile) {
-                    throw IOException("Unpacking the backup failed: ${errors.lines().lastOrNull { it.isNotBlank() } ?: "tar ended with $code"}")
+                    throw IOException("Unpacking the backup failed: ${tarError(errors, code)}")
                 }
                 File(rootfs, MARKER).delete()
+                putModesBack(rootfs)
             } catch (e: Exception) {
+                // A tar that stopped makes the next write fail (EPIPE): what tar said is the reason.
+                val said = if (tar.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                    drain.join(1000)
+                    errors.takeIf { it.isNotBlank() }?.let { tarError(it, tar.exitValue()) }
+                } else null
                 tar.destroy()
                 remove(rootfs)
-                throw if (e is IOException) e else IOException(e.message ?: "Restoring failed", e)
+                throw when {
+                    said != null && e.message?.startsWith("Unpacking") != true -> IOException("Unpacking the backup failed: $said", e)
+                    e is IOException -> e
+                    else -> IOException(e.message ?: "Restoring failed", e)
+                }
             }
         }
+    }
+
+    /**
+     * Gives what [backupProot] opened up for tar its own mode again, from the list in the
+     * restored system; deepest first, so a folder is still open while what's in it is done.
+     * Only plain paths inside [rootfs], through no link: the list came from a file.
+     */
+    private fun putModesBack(rootfs: File) {
+        val list = File(rootfs, MODES)
+        val lines = runCatching { list.readLines() }.getOrDefault(emptyList())
+        for (line in lines.asReversed()) {
+            val mode = line.substringBefore('\t').toIntOrNull(8)?.takeIf { it in 0..0xFFF } ?: continue
+            val rel = line.substringAfter('\t', "")
+            val parts = rel.split('/')
+            if (rel.isEmpty() || rel.startsWith("/") || parts.any { it.isEmpty() || it == "." || it == ".." }) continue
+            var path = rootfs.path
+            val plain = parts.all { part ->
+                path += "/$part"
+                runCatching { Os.lstat(path).st_mode and OsConstants.S_IFMT != OsConstants.S_IFLNK }.getOrDefault(false)
+            }
+            if (plain) runCatching { Os.chmod(path, mode) }
+        }
+        list.delete()
     }
 
     /**
@@ -168,12 +260,23 @@ object LinuxBackup {
             val code = tar.waitFor()
             drain.join()
             // Two empty blocks end an archive: fewer bytes than that is no archive at all.
-            if (code != 0 || read < 2 * BLOCK) {
-                throw IOException("$what failed: ${errors.lines().lastOrNull { it.isNotBlank() } ?: "tar ended with $code"}")
-            }
+            if (code != 0 || read < 2 * BLOCK) throw IOException("$what failed: ${tarError(errors, code)}")
         } catch (e: Exception) {
             tar.destroy()
             throw e
+        }
+    }
+
+    /**
+     * What went wrong, from tar's own [output]: its first complaint, which names the file, and
+     * how many more there were. Toybox's last line ("had errors") says only that there were some.
+     */
+    internal fun tarError(output: CharSequence, code: Int): String {
+        val lines = output.lines().map { it.trim() }.filter { it.isNotEmpty() && it != "tar: had errors" }
+        return when {
+            lines.isEmpty() -> if (output.isNotBlank()) output.trim().lines().last() else "tar ended with $code"
+            lines.size == 1 -> lines[0]
+            else -> "${lines[0]} (and ${lines.size - 1} more)"
         }
     }
 

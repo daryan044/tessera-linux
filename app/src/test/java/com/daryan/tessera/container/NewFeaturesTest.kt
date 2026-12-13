@@ -96,6 +96,14 @@ class NewFeaturesTest {
         assertNotNull(LinuxBackup.refusal(tarStart("rootfs/.tessera-backup", "engine=chroot\n"), rootfs, "arm64-v8a"))
     }
 
+    @Test fun `a failed backup says what tar couldn't do, not only that it had errors (#51)`() {
+        val out = "tar: can't open 'debian/var/lib/flatpak/x': Permission denied\n" +
+            "tar: can't open 'debian/tmp/y': Permission denied\ntar: had errors\n"
+        assertEquals("tar: can't open 'debian/var/lib/flatpak/x': Permission denied (and 1 more)", LinuxBackup.tarError(out, 1))
+        assertEquals("tar: had errors", LinuxBackup.tarError("tar: had errors\n", 1))
+        assertEquals("tar ended with 2", LinuxBackup.tarError("", 2))
+    }
+
     @Test fun `a chroot restore never replaces a system that's there`() {
         val script = LinuxBackup.restoreChrootScript("/data/local/linux/debian", "/data/user/0/com.daryan.tessera/cache/restore.tar.gz")
         assertTrue(script.indexOf("already there") < script.indexOf("-xpzf"))
