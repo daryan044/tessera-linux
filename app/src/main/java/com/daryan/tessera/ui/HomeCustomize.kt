@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Daryan Kamaran Karim
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-@file:OptIn(ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
 
@@ -23,9 +23,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.toShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -80,6 +82,15 @@ fun HomeSettingsSheet(
             }
             Spacer(peek)
 
+            Section("Icon shape")
+            ShapeChoices(layout.iconShape, "Mixed", store::setIconShape)
+            Text(
+                "Apps given a shape of their own keep it. Hold an app and choose Icon color and shape.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+
             Section("Sort by")
             Choices(HomeSort.entries, layout.sort, { it.label }, store::setSort)
             Text(
@@ -130,6 +141,36 @@ private fun <T> Choices(options: List<T>, selected: T, label: (T) -> String, onP
     }
 }
 
+/**
+ * The icon shapes as swatches, with [none] first for not picking one; [selected] is a key of
+ * [IconShapes], or null for [none].
+ */
+@Composable
+private fun ShapeChoices(selected: String?, none: String, onPick: (String?) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilterChip(selected = selected == null, onClick = { onPick(null) }, label = { Text(none) })
+        IconShapes.forEach { (key, polygon) ->
+            val chosen = key == selected
+            val c = MaterialTheme.colorScheme
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(polygon.toShape())
+                    .background(if (chosen) c.primary else c.surfaceContainerHighest)
+                    .clickable { onPick(key) }
+                    .semantics { contentDescription = "Shape $key" },
+            ) {
+                if (chosen) Icon(Icons.Rounded.Check, "Chosen", tint = c.onPrimary, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
 /** Colors an icon can have, besides the theme's. */
 private val ICON_COLORS = listOf(
     0xFFE53935, 0xFFD81B60, 0xFF8E24AA, 0xFF5E35B1, 0xFF3949AB, 0xFF1E88E5,
@@ -137,12 +178,17 @@ private val ICON_COLORS = listOf(
     0xFF6D4C41, 0xFF546E7A, 0xFF212121, 0xFFF5F5F5,
 ).map { Color(it) }
 
-/** Picks one app's icon color. An app with its own icon keeps it: the color goes behind. */
+/**
+ * Picks one app's icon color and shape. An app with its own icon keeps it: the color and shape
+ * go behind.
+ */
 @Composable
 fun IconColorSheet(
     app: PermissionManifest,
     current: Int?,
     onPick: (Int?) -> Unit,
+    currentShape: String?,
+    onPickShape: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
@@ -155,11 +201,11 @@ fun IconColorSheet(
                 ) { AppGlyph(app, 24.dp, onContainer) }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Icon color", style = MaterialTheme.typography.titleLarge)
+                    Text("Icon", style = MaterialTheme.typography.titleLarge)
                     Text(app.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Section("Color")
             FlowRow(
                 maxItemsInEachRow = 6,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -185,6 +231,8 @@ fun IconColorSheet(
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = { onPick(null) }, enabled = current != null) { Text("Use the theme's color") }
             Spacer(peek)
+            Section("Shape")
+            ShapeChoices(currentShape, "Same as home", onPickShape)
         }
     }
 }
