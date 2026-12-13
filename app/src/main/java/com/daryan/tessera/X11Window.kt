@@ -155,7 +155,7 @@ class X11Window : MainActivity.MainActivityTagged() {
         followDisplays()
         followUsb()
         followDesktopIcons()
-        desktopFullscreen()
+        applyFullscreen()
         takeNotificationAction(intent)
         customWallpaper.value = wallpaperFile.isFile
     }
@@ -173,14 +173,29 @@ class X11Window : MainActivity.MainActivityTagged() {
 
     private val isDesktop get() = sessionTag?.let { container.sessions.forWindowTag(it) }?.app?.desktop == true
 
+    /** Whether the X window shown here asked to be full screen (#48), as the window watcher last said. */
+    private var xFullscreen = false
+    /** Whether [applyFullscreen] hid the phone's bars, so it knows to bring them back. */
+    private var ownFullscreen = false
+
     /**
-     * A desktop takes the whole screen, under the camera cutout too, whatever the display
-     * setting says: its dock has the clock and battery, and a swipe from an edge brings the
-     * phone's bars back for a moment. Termux:X11 applies its own setting on resume and on every
-     * focus change, so this follows it each time.
+     * Whether this window takes the whole screen: a desktop always (its dock has the clock and
+     * battery); an app while its window is full screen, as a video or slide show asks, or always
+     * when the user chose that for it ([X11Fullscreen]).
      */
-    private fun desktopFullscreen() {
-        if (!isDesktop) return
+    private val wantsFullscreen get() =
+        isDesktop || xFullscreen || appId?.let { X11Fullscreen.always(this, it) } == true
+
+    /**
+     * Takes the whole screen, under the camera cutout too, whatever the display setting says,
+     * while [wantsFullscreen]; a swipe from an edge brings the phone's bars back for a moment.
+     * Termux:X11 applies its own setting on resume and on every focus change, so this follows it
+     * each time. When it no longer wants to, the bars come back, unless Termux:X11's own
+     * setting has them hidden.
+     */
+    private fun applyFullscreen() {
+        if (!wantsFullscreen) return leaveFullscreen()
+        ownFullscreen = true
         WindowCompat.setDecorFitsSystemWindows(window, false)
         findViewById<android.widget.FrameLayout>(android.R.id.content).getChildAt(0)?.let { content ->
             if (content.fitsSystemWindows) {
@@ -200,9 +215,32 @@ class X11Window : MainActivity.MainActivityTagged() {
         }
     }
 
+    /** Undoes [applyFullscreen], back to what Termux:X11's display settings ask for. */
+    private fun leaveFullscreen() {
+        if (!ownFullscreen) return
+        ownFullscreen = false
+        // Termux:X11's display settings, where it keeps them.
+        val display = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
+        if (display.getBoolean("fullscreen", false)) return
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        findViewById<android.widget.FrameLayout>(android.R.id.content).getChildAt(0)?.let { content ->
+            if (!content.fitsSystemWindows) {
+                content.fitsSystemWindows = true
+                ViewCompat.requestApplyInsets(content)
+            }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && !display.getBoolean("hideCutout", false)) {
+            val never = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+            if (window.attributes.layoutInDisplayCutoutMode != never) {
+                window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = never }
+            }
+        }
+        WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) desktopFullscreen()
+        if (hasFocus) applyFullscreen()
     }
 
     override fun onDestroy() {
@@ -337,6 +375,12 @@ class X11Window : MainActivity.MainActivityTagged() {
                         return@collect finishAndRemoveTask()
                     }
                     val title = s?.windows?.windows?.firstOrNull { it.id == id }?.title
+                    // This window's X window, or for the app's first window whichever is in front.
+                    val shown = s?.windows?.let { w -> w.windows.firstOrNull { it.id == (id ?: w.active) } }
+                    if ((shown?.fullscreen == true) != xFullscreen) {
+                        xFullscreen = shown?.fullscreen == true
+                        applyFullscreen()
+                    }
                     if (id != null && s != null && !title.isNullOrBlank()) brandForRecents(this@X11Window, s, container, title)
                 }
         }
@@ -366,7 +410,7 @@ class X11Window : MainActivity.MainActivityTagged() {
         // Termux:X11 focuses its own view on resume; while casting, typing goes to the cast.
         if (cast != null) keyboardProxy.requestFocus()
         usbDevices.value = currentUsb()
-        desktopFullscreen()
+        applyFullscreen()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -737,7 +781,7 @@ class X11Window : MainActivity.MainActivityTagged() {
             override val shortcuts = kotlinx.coroutines.flow.MutableSharedFlow<DesktopShortcut>(extraBufferCapacity = 4)
 
             override fun toggleKeyboard() = actions.toggleKeyboard()
-            override fun keepFullscreen() = desktopFullscreen()
+            override fun keepFullscreen() = applyFullscreen()
             override fun returnFocus() {
                 if (cast == null) lorieView.requestFocus()
             }
@@ -994,6 +1038,13 @@ class X11Window : MainActivity.MainActivityTagged() {
             }
         }
 
+        override fun alwaysFullscreen(): Boolean = appId?.let { X11Fullscreen.always(this@X11Window, it) } ?: false
+
+        override fun setAlwaysFullscreen(on: Boolean) {
+            appId?.let { X11Fullscreen.set(this@X11Window, it, on) }
+            applyFullscreen()
+        }
+
         override fun titleBars(): TitleBars = appId?.let { DesktopTitleBars.forApp(this@X11Window, it) } ?: TitleBars.LARGE
 
         override fun setTitleBars(bars: TitleBars) {
@@ -1219,6 +1270,22 @@ object DesktopTitleBars {
 }
 
 /**
+ * Apps that take the whole screen even when their window doesn't ask to be full screen (#48);
+ * the phone's bars come back with a swipe from an edge.
+ */
+object X11Fullscreen {
+    private const val PREFS = "x11_fullscreen"
+
+    private fun prefs(c: android.content.Context) = c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun always(c: android.content.Context, appId: String): Boolean = prefs(c).getBoolean(appId, false)
+
+    fun set(c: android.content.Context, appId: String, on: Boolean) = prefs(c).edit().apply {
+        if (on) putBoolean(appId, true) else remove(appId)
+    }.apply()
+}
+
+/**
  * Whether the keyboard opens and closes by itself as an app's focus enters and leaves text
  * fields; on unless turned off for the app (#56), which leaves it to Back and the panel.
  */
@@ -1342,6 +1409,9 @@ interface X11Actions : com.daryan.tessera.input.InputSink {
     /** The app's scale in percent ([X11Scale]), and the one it would have without its own. */
     fun scale(): Int
     fun defaultScale(): Int
+    /** Whether the app always takes the whole screen ([X11Fullscreen]); applies at once. */
+    fun alwaysFullscreen(): Boolean
+    fun setAlwaysFullscreen(on: Boolean)
     /** A desktop's title bars ([DesktopTitleBars]); setting them redraws them at once. */
     fun titleBars(): TitleBars
     fun setTitleBars(bars: TitleBars)

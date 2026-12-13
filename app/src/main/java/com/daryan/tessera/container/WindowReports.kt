@@ -22,6 +22,8 @@ data class XWindow(
     /** Minimized. */
     val hidden: Boolean = false,
     val maximized: Boolean = false,
+    /** Asked to be full screen (_NET_WM_STATE_FULLSCREEN), as a video or a slide show does. */
+    val fullscreen: Boolean = false,
     /** The workspace it's on; -1 on all of them. */
     val desktop: Int = 0,
 ) {
