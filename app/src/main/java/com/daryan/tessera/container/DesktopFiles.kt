@@ -237,13 +237,16 @@ class DesktopFiles(private val dir: File) {
          * Writes xfwm4's theme for [palette] under the session's theme directory [themeDir], a
          * new generation each time (the window manager only reloads a theme whose path
          * changes), and points [CURRENT] at it. [titlePx]: the title bar's height in X pixels.
+         * A [standIn] is for a user keeping their own xfwm4 theme (#57): [DESKTOP_HELPER] sets it
+         * only while xfwm4 has none of theirs (none, or one of Tessera's, gone with its session),
+         * so a desktop never falls back to xfwm4's tiny default.
          *
          * It is Circela's look (addy-dclxvi's xfwm4 theme) in the phone's colors: a title bar
          * the color of the apps' own header bars with the window's name in it, ring buttons, and
          * close as a filled accent circle on the focused window. The frame is wider than
          * Circela's, in the bar's color, so a finger can catch an edge to resize.
          */
-        fun writeTheme(themeDir: File, palette: Palette, titlePx: Int) {
+        fun writeTheme(themeDir: File, palette: Palette, titlePx: Int, standIn: Boolean = false) {
             val root = File(themeDir, THEME_DIR)
             val existing = root.list().orEmpty().mapNotNull { it.toIntOrNull() }
             val generation = (existing.maxOrNull() ?: 0) + 1
@@ -252,19 +255,18 @@ class DesktopFiles(private val dir: File) {
             val current = File(root, CURRENT)
             val tmp = File(root, "$CURRENT.tmp")
             // The theme, then its title font: sized to the bar, which xfwm4 takes from settings.
-            tmp.writeText("${ThemeFiles.GUEST_DIR}/$THEME_DIR/$generation\n${titleFont(titlePx.coerceIn(24, 160))}\n")
+            tmp.writeText(currentText(generation, titlePx, standIn))
             tmp.renameTo(current)
             // The one before stays: xfwm4 may still be reading it.
             existing.filter { it < generation - 1 }.forEach { File(root, "$it").deleteRecursively() }
         }
 
-        /**
-         * Stops naming a theme, so [DESKTOP_HELPER] leaves xfwm4's alone: the user's own, picked
-         * in its settings, stays. The theme already set stays too, until they pick another.
-         */
-        fun forgetTheme(themeDir: File) {
-            File(File(themeDir, THEME_DIR), CURRENT).delete()
-        }
+        /** What [CURRENT] says: the theme's path, its title font, and whether it's a [STAND_IN]. */
+        internal fun currentText(generation: Int, titlePx: Int, standIn: Boolean) =
+            "${ThemeFiles.GUEST_DIR}/$THEME_DIR/$generation\n${titleFont(titlePx.coerceIn(24, 160))}\n${if (standIn) STAND_IN else ""}\n"
+
+        /** Marks a theme in [CURRENT] as only a stand-in for the user's own; see [writeTheme]. */
+        internal const val STAND_IN = "stand-in"
 
         /** The title's font for a [title]-pixel bar, in points at X's 96 dpi. */
         internal fun titleFont(title: Int) = "Sans Bold ${(title * 0.30f * 72 / 96).toInt().coerceAtLeast(6)}"
@@ -512,6 +514,16 @@ def stamp(path):
     except OSError:
         return None
 
+def tessera_theme_or_none():
+    # Whether xfwm4's theme is unset or one of Tessera's (under its theme directory, which a
+    # new session starts empty): not one the user picked.
+    try:
+        out = subprocess.run(["xfconf-query", "-c", "xfwm4", "-p", "/general/theme"],
+                             stdout=subprocess.PIPE, stderr=null, timeout=5).stdout.decode().strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return not out or out.startswith(os.path.dirname(os.path.dirname(current)))
+
 theme_seen = None
 theme_stamp = None
 def follow_theme():
@@ -526,6 +538,11 @@ def follow_theme():
     except OSError:
         return
     lines = text.split("\n")
+    if len(lines) > 2 and lines[2] == "stand-in" and not tessera_theme_or_none():
+        # The user keeps their own xfwm4 theme, and has picked one: it stays.
+        theme_seen = text
+        theme_stamp = now
+        return
     if lines[0] and text != theme_seen and xfconf("theme", "string", lines[0]) == 0:
         if len(lines) > 1 and lines[1]:
             xfconf("title_font", "string", lines[1])

@@ -74,4 +74,11 @@ class ThemeFilesTest {
         assertEquals(8, DesktopFiles.edgeFor(40))
         assertEquals(4, DesktopFiles.edgeFor(10))
     }
+
+    @Test fun `keeping your own xfwm4 theme still names Tessera's, as a stand-in (#57)`() {
+        val chosen = DesktopFiles.currentText(1, 80, standIn = false).split("\n")
+        assertEquals(listOf("${ThemeFiles.GUEST_DIR}/desktop/1", "Sans Bold 18", ""), chosen.take(3))
+        val own = DesktopFiles.currentText(2, 80, standIn = true).split("\n")
+        assertEquals(listOf("${ThemeFiles.GUEST_DIR}/desktop/2", "Sans Bold 18", "stand-in"), own.take(3))
+    }
 }
