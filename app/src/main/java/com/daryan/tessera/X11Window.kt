@@ -987,6 +987,14 @@ class X11Window : MainActivity.MainActivityTagged() {
             }
         }
 
+        override fun titleBars(): TitleBars = appId?.let { DesktopTitleBars.forApp(this@X11Window, it) } ?: TitleBars.LARGE
+
+        override fun setTitleBars(bars: TitleBars) {
+            val id = appId ?: return
+            DesktopTitleBars.set(this@X11Window, id, bars)
+            sessionTag?.let { container.sessions.forWindowTag(it) }?.let { container.sessions.rescaleDesktop(it.session.id) }
+        }
+
         override fun runningUiScale(): Int? = sessionTag?.let { container.sessions.forWindowTag(it) }?.session?.uiScale
 
         override fun restartAtScale(percent: Int, how: ScaleRestart) {
@@ -1178,6 +1186,31 @@ object X11Back {
 }
 
 /**
+ * How tall a desktop's window title bars are on the phone, whatever its scale (#57); or none of
+ * Tessera's, leaving xfwm4 on whatever theme the user sets in its own settings.
+ */
+enum class TitleBars(val label: String, val dp: Int?) {
+    SMALL("Small", 28),
+    MEDIUM("Medium", 34),
+    LARGE("Large", 40),
+    OWN("Your xfwm4 theme", null),
+}
+
+/** Each desktop's [TitleBars]; large unless it has its own. */
+object DesktopTitleBars {
+    private const val PREFS = "desktop_title_bars"
+
+    private fun prefs(c: android.content.Context) = c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun forApp(c: android.content.Context, appId: String): TitleBars =
+        TitleBars.entries.firstOrNull { it.name == prefs(c).getString(appId, null) } ?: TitleBars.LARGE
+
+    fun set(c: android.content.Context, appId: String, bars: TitleBars) = prefs(c).edit().apply {
+        if (bars == TitleBars.LARGE) remove(appId) else putString(appId, bars.name)
+    }.apply()
+}
+
+/**
  * Whether the keyboard opens and closes by itself as an app's focus enters and leaves text
  * fields; on unless turned off for the app (#56), which leaves it to Back and the panel.
  */
@@ -1301,6 +1334,9 @@ interface X11Actions : com.daryan.tessera.input.InputSink {
     /** The app's scale in percent ([X11Scale]), and the one it would have without its own. */
     fun scale(): Int
     fun defaultScale(): Int
+    /** A desktop's title bars ([DesktopTitleBars]); setting them redraws them at once. */
+    fun titleBars(): TitleBars
+    fun setTitleBars(bars: TitleBars)
     /**
      * Resizes the app's screen to [percent] at once; null resets it. It keeps the size for the
      * app, except at full resolution, where it lasts until the app closes unless [restartAtScale]

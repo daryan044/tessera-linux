@@ -92,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.daryan.tessera.MouseButton
 import com.daryan.tessera.ScaleRestart
 import com.daryan.tessera.BackAction
+import com.daryan.tessera.TitleBars
 import com.daryan.tessera.TouchMode
 import com.daryan.tessera.UsbState
 import com.daryan.tessera.X11Actions
@@ -421,7 +422,7 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
         },
         enabled = percent != reset,
     ) { Text(if (applied == null) "Default ($default%)" else "Applied size ($applied%)") }
-    if (desktop) return
+    if (desktop) return TitleBarChoices(actions)
     Spacer(Modifier.height(16.dp))
     if (applied == null) {
         BlurryHint(percent, actions)
@@ -436,6 +437,37 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
         }
         TextButton(onClick = { actions.restartAtScale(percent, ScaleRestart.STRETCHED) }) {
             Text("Restart with live scaling only")
+        }
+    }
+}
+
+/** How tall a desktop's window title bars are, whatever its scale (#57). */
+@Composable
+private fun TitleBarChoices(actions: X11Actions) {
+    var current by remember { mutableStateOf(actions.titleBars()) }
+    Spacer(Modifier.height(20.dp))
+    Text("Window title bars", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    Text(
+        "Title bars and window edges keep this size whatever the scale.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+    TitleBars.entries.forEach { bars ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .clickable { current = bars; actions.setTitleBars(bars) }.padding(vertical = 6.dp),
+        ) {
+            RadioButton(selected = current == bars, onClick = null, modifier = Modifier.padding(end = 8.dp))
+            Column {
+                Text(bars.label, style = MaterialTheme.typography.titleSmall)
+                if (bars.dp == null) Text(
+                    "Tessera stops setting one: pick a theme in Window Manager settings and it stays.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

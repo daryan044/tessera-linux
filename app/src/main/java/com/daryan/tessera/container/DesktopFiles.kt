@@ -258,6 +258,14 @@ class DesktopFiles(private val dir: File) {
             existing.filter { it < generation - 1 }.forEach { File(root, "$it").deleteRecursively() }
         }
 
+        /**
+         * Stops naming a theme, so [DESKTOP_HELPER] leaves xfwm4's alone: the user's own, picked
+         * in its settings, stays. The theme already set stays too, until they pick another.
+         */
+        fun forgetTheme(themeDir: File) {
+            File(File(themeDir, THEME_DIR), CURRENT).delete()
+        }
+
         /** The title's font for a [title]-pixel bar, in points at X's 96 dpi. */
         internal fun titleFont(title: Int) = "Sans Bold ${(title * 0.30f * 72 / 96).toInt().coerceAtLeast(6)}"
 
