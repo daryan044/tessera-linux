@@ -532,10 +532,12 @@ class X11Window : MainActivity.MainActivityTagged() {
     /**
      * The app's focus moved into ([text]) or out of a text field: show or hide the keyboard,
      * as a native app would. Only right after a tap, so an app focusing a field by itself (a
-     * browser's address bar at startup) doesn't throw the keyboard up unasked.
+     * browser's address bar at startup) doesn't throw the keyboard up unasked. Not at all in
+     * an app where the user turned it off ([X11AutoKeyboard]); there Back opens it.
      */
     private fun onFocusChanged(text: Boolean) {
         if (SystemClock.uptimeMillis() - lastTouch > TAP_WINDOW_MS) return
+        if (appId?.let { X11AutoKeyboard.on(this, it) } == false) return
         val hardKeyboard = resources.configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
         if (text && hardKeyboard) return
         if (cast != null) setProxyKeyboard(text) else lorieView.setKeyboardVisible(text)
@@ -906,6 +908,12 @@ class X11Window : MainActivity.MainActivityTagged() {
             appId?.let { X11Back.set(this@X11Window, it, action) }
         }
 
+        override fun autoKeyboard(): Boolean = appId?.let { X11AutoKeyboard.on(this@X11Window, it) } ?: true
+
+        override fun setAutoKeyboard(on: Boolean) {
+            appId?.let { X11AutoKeyboard.set(this@X11Window, it, on) }
+        }
+
         override fun gameControls(): Boolean = appId?.let { GameControlsPrefs.on(this@X11Window, it) } ?: false
 
         override fun setGameControls(on: Boolean) {
@@ -1170,6 +1178,22 @@ object X11Back {
 }
 
 /**
+ * Whether the keyboard opens and closes by itself as an app's focus enters and leaves text
+ * fields; on unless turned off for the app (#56), which leaves it to Back and the panel.
+ */
+object X11AutoKeyboard {
+    private const val PREFS = "x11_auto_keyboard"
+
+    private fun prefs(c: android.content.Context) = c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun on(c: android.content.Context, appId: String): Boolean = prefs(c).getBoolean(appId, true)
+
+    fun set(c: android.content.Context, appId: String, on: Boolean) = prefs(c).edit().apply {
+        if (on) remove(appId) else putBoolean(appId, false)
+    }.apply()
+}
+
+/**
  * How big each app draws: the X screen is the window's size divided by a scale, in percent (250
  * makes a 1440-pixel-wide window a 576-pixel screen, so everything is 2.5 times as big). Each
  * app keeps its own, set from its window's panel; without one it follows Termux:X11's display
@@ -1268,6 +1292,9 @@ interface X11Actions : com.daryan.tessera.input.InputSink {
     /** What the phone's Back button does in this app ([X11Back]); kept per app. */
     fun backAction(): BackAction
     fun setBackAction(action: BackAction)
+    /** Whether the keyboard follows the app's text fields ([X11AutoKeyboard]); kept per app. */
+    fun autoKeyboard(): Boolean
+    fun setAutoKeyboard(on: Boolean)
     /** Whether the app shows [com.daryan.tessera.ui.GameControls]; kept per app. */
     fun gameControls(): Boolean
     fun setGameControls(on: Boolean)
