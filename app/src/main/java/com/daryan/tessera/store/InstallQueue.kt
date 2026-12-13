@@ -136,6 +136,40 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
         enqueue(job.title, job.packages, job.action, job.iconFile, backend, job.script, job.flatpakApp, job.optional, job.fallback, onDone)
     }
 
+    /**
+     * Runs [script] as root in [backend]'s container, with the network, out of sight: not a job,
+     * but waiting its turn with them, as flatpak and apt each allow one of themselves at a time.
+     * Its output, or null when it failed or couldn't start.
+     */
+    suspend fun capture(backend: ContainerBackend, script: String): String? = runner.withLock {
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            val session = Session(id = "c${nextId.getAndIncrement()}")
+            paths.sessionTmp(session).apply { deleteRecursively(); mkdirs() }
+            paths.sessionShm(session).apply { deleteRecursively(); mkdirs() }
+            val manifest = PermissionManifest(
+                id = "queue-check", name = "Check", exec = listOf("/bin/sh", "-c", script),
+                permissions = Permissions(network = true, root = true),
+            )
+            try {
+                val pid = IntArray(1)
+                val fd = Pty.spawn(backend.buildLaunch(manifest, session), rows = 24, cols = 200, pidOut = pid)
+                val out = StringBuilder()
+                ParcelFileDescriptor.AutoCloseInputStream(ParcelFileDescriptor.adoptFd(fd)).bufferedReader().use { r ->
+                    try {
+                        r.lineSequence().forEach { if (out.length < MAX_LOG) out.append(it.trimEnd('\r').replace(ANSI, "")).append('\n') }
+                    } catch (_: IOException) {
+                        // EIO when the pty closes: end of output.
+                    }
+                }
+                if (Pty.waitFor(pid[0]) == 0) out.toString() else null
+            } catch (e: Exception) {
+                null
+            } finally {
+                paths.sessionTmp(session).parentFile?.deleteRecursively()
+            }
+        }
+    }
+
     private fun run(job: QueueJob, backend: ContainerBackend): Boolean {
         set(job.id, JobState.Running(null, "Starting"))
         val session = Session(id = "q${job.id}")
@@ -347,6 +381,8 @@ class FlatpakProgress(private val app: String) {
         val id = steps[step]
         val what = when {
             id == null || id == app -> verb
+            // Updating everything: apps and runtimes alike, each by its id.
+            app == EVERYTHING -> "$verb $id"
             else -> "$verb runtime $id"
         }
         val speed = SPEED.find(line, m.range.first)?.value?.let { ", $it" }.orEmpty()
@@ -355,6 +391,8 @@ class FlatpakProgress(private val app: String) {
     }
 
     companion object {
+        /** In place of an app's id, for `flatpak update`: every installed app and runtime. */
+        const val EVERYTHING = "*"
         private val STEP = Regex("""(Installing|Updating|Uninstalling)(?: (\d+)/(\d+))?(?:…|\.\.\.)[^%]*?(\d{1,3})%""")
         /** " 1.     org.kde.Platform  aarch64  6.9  i  flathub  < 400 MB", once done "1. [✓] …". */
         private val ROW = Regex("""(?<![\d.])(\d+)\.\s+(?:\[.]\s+)?([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)\s+\S+\s+\S+\s+[iur]\s""")

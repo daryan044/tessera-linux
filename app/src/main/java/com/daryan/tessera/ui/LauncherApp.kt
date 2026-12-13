@@ -172,6 +172,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val appSearch = rememberSearchBarState()
     val appQuery = rememberTextFieldState()
     val queue by vm.queue.collectAsStateWithLifecycle()
+    val appUpdates by vm.appUpdates.collectAsStateWithLifecycle()
     val catalog by vm.catalog.collectAsStateWithLifecycle()
     val flathubCatalog by vm.flathubCatalog.collectAsStateWithLifecycle()
     val storeSource by vm.storeSource.collectAsStateWithLifecycle()
@@ -876,6 +877,11 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onRetry = vm::retryJob,
             onClearFinished = vm::clearFinishedJobs,
             onInstallFile = installFromFile,
+            updates = appUpdates.takeIf { flathubReady == true },
+            appName = { id -> apps.firstOrNull { it.id == "flathub-$id" }?.name ?: id },
+            onCheckUpdates = vm::checkUpdates,
+            onUpdateFlathub = { vm.updateFlathubApps() },
+            onUpgradeLinux = { vm.upgradeLinux() },
             onClose = { showQueue = false },
         )
     } }

@@ -93,6 +93,24 @@ object Flatpak {
             "chmod 755 $BWRAP; export FLATPAK_BWRAP=$BWRAP; "
     }
 
+    /** Lists the installed apps Flathub has a newer build of, one id per line (#52). */
+    const val UPDATES_SCRIPT = "flatpak remote-ls --updates --app --columns=application $REMOTE"
+
+    /**
+     * Updates every installed app and runtime. As with [installScript], flatpak's own exit code
+     * counts for little (its post-install steps fail without bubblewrap): it worked when Flathub
+     * lists no app updates afterwards.
+     */
+    fun updateScript(fsync: Boolean = true, bwrap: String? = null): String =
+        fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
+            "flatpak update -y --arch=aarch64; " +
+            "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); " +
+            "if [ -n \"\$left\" ]; then echo \"error: not updated: \$(echo \$left)\"; exit 1; fi"
+
+    /** The app ids in [UPDATES_SCRIPT]'s output. */
+    fun parseUpdates(output: String): List<String> =
+        output.lines().map { it.trim() }.filter { it.isNotEmpty() && validId(it) }.distinct()
+
     /** Removes [id] and any runtime no app uses any more. */
     fun uninstallScript(id: String, fsync: Boolean = true): String {
         require(validId(id)) { "not a Flathub id: $id" }
