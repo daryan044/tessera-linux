@@ -72,6 +72,13 @@ fun InstallsScreen(
     onClearFinished: () -> Unit,
     /** To the Files tab, to install a .deb, a .flatpak or an AppImage that was downloaded. */
     onInstallFile: () -> Unit = {},
+    /** Updates for what's installed (#52); none of it shown while [updates] is null. */
+    updates: com.daryan.tessera.AppUpdates? = null,
+    /** The name an installed Flathub app has in the launcher, by its Flatpak id. */
+    appName: (String) -> String = { it },
+    onCheckUpdates: (force: Boolean) -> Unit = {},
+    onUpdateFlathub: () -> Unit = {},
+    onUpgradeLinux: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val back = rememberBackSwipe(onBack = onClose)
@@ -79,6 +86,9 @@ fun InstallsScreen(
     val running = jobs.filter { it.state is JobState.Running }
     val waiting = jobs.filter { it.state == JobState.Queued }
     val finished = jobs.filter { !it.active }.sortedByDescending { it.finishedAt ?: it.queuedAt }
+    // Asks Flathub on the way in, when the last answer is old.
+    LaunchedEffect(updates != null) { if (updates != null) onCheckUpdates(false) }
+    val updating = jobs.any { it.active && (com.daryan.tessera.FLATHUB_UPDATE in it.packages || com.daryan.tessera.LINUX_UPGRADE in it.packages) }
 
     Scaffold(
         modifier = Modifier.backSwipePage(back),
@@ -94,7 +104,7 @@ fun InstallsScreen(
             )
         },
     ) { padding ->
-        if (jobs.isEmpty()) {
+        if (jobs.isEmpty() && updates == null) {
             EmptyState(
                 title = "No installs",
                 body = "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
@@ -108,6 +118,18 @@ fun InstallsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (updates != null) item(key = "updates") {
+                UpdatesCard(updates, appName, updating, onCheckUpdates, onUpdateFlathub, onUpgradeLinux, Modifier.animateItem())
+            }
+            if (jobs.isEmpty()) item(key = "empty") {
+                Text(
+                    "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
+                        "Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(8.dp),
+                )
+            }
             section("Now", running, onCancel, onRetry) { logFor = it }
             section("Waiting", waiting, onCancel, onRetry) { logFor = it }
             section("Finished", finished, onCancel, onRetry) { logFor = it }
@@ -115,6 +137,55 @@ fun InstallsScreen(
     }
 
     jobs.firstOrNull { it.id == logFor }?.let { job -> JobLogSheet(job, onDismiss = { logFor = null }) }
+}
+
+/**
+ * What's out of date: the Flathub apps with newer builds, and a way to update them all; and the
+ * Linux system's own packages, which only apt can say, so that's a button to run it (#52).
+ */
+@Composable
+private fun UpdatesCard(
+    updates: com.daryan.tessera.AppUpdates,
+    appName: (String) -> String,
+    updating: Boolean,
+    onCheck: (force: Boolean) -> Unit,
+    onUpdateFlathub: () -> Unit,
+    onUpgradeLinux: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val waiting = updates.flathub.isNotEmpty()
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = if (waiting) colors.primaryContainer else colors.surfaceContainer,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Updates", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            val names = updates.flathub.map(appName)
+            Text(
+                when {
+                    updates.checking -> "Asking Flathub…"
+                    waiting -> "Newer versions on Flathub: ${names.take(4).joinToString(", ")}" +
+                        (if (names.size > 4) " and ${names.size - 4} more" else "")
+                    updates.failed -> "Couldn't reach Flathub. Check again when you're online."
+                    updates.checkedAt == 0L -> "Flathub apps are checked for newer versions when you come here."
+                    else -> "Flathub apps are up to date, as of " +
+                        DateUtils.getRelativeTimeSpanString(updates.checkedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) + "."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (waiting) colors.onPrimaryContainer else colors.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text("Update all") }
+                TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text("Check now") }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text("Update Linux") }
+            }
+        }
+    }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.section(

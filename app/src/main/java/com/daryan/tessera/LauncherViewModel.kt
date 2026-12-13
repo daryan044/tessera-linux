@@ -115,6 +115,21 @@ enum class BackendMode(val label: String, val short: String) {
     DROIDSPACES("Droidspaces (root)", "Droidspaces"),
 }
 
+/** The queue's names for updating every Flathub app, and the Linux system's packages (#52). */
+const val FLATHUB_UPDATE = "flathub-update"
+const val LINUX_UPGRADE = "apt-upgrade"
+
+/**
+ * Flathub apps with newer builds than the installed ones, by Flatpak id, as checked at
+ * [checkedAt] (0: never); [checking] while a check runs, [failed] when the last one couldn't.
+ */
+data class AppUpdates(
+    val flathub: List<String> = emptyList(),
+    val checkedAt: Long = 0L,
+    val checking: Boolean = false,
+    val failed: Boolean = false,
+)
+
 /** A launcher tab: either a category from the manifests or one the user made. */
 data class LauncherTab(val title: String, val apps: List<PermissionManifest>, val custom: Boolean)
 
@@ -1204,6 +1219,68 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         return uninstall(app.copy(packages = listOf(pkg)))
     }
 
+    private val _appUpdates = MutableStateFlow(
+        AppUpdates(
+            flathub = prefs.getString(KEY_UPDATES, null)?.split('\n')?.filter(Flatpak::validId).orEmpty(),
+            checkedAt = prefs.getLong(KEY_UPDATES_AT, 0L),
+        ),
+    )
+    /** What Flathub has newer builds of, as last checked (#52). */
+    val appUpdates: StateFlow<AppUpdates> = _appUpdates
+
+    /**
+     * Asks Flathub which installed apps it has newer builds of, out of sight; unless [force],
+     * only when the last answer is older than [UPDATES_MAX_AGE_MS]. Waits for installs to finish.
+     */
+    fun checkUpdates(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        val current = _appUpdates.value
+        if (current.checking || (!force && now - current.checkedAt < UPDATES_MAX_AGE_MS)) return
+        if (_flathubReady.value != true || blocker(_status.value, _mode.value) != null) return
+        val backend = backend() ?: return
+        _appUpdates.value = current.copy(checking = true)
+        viewModelScope.launch {
+            val out = container.queue.capture(backend, Flatpak.UPDATES_SCRIPT)
+            if (out == null) {
+                _appUpdates.value = _appUpdates.value.copy(checking = false, failed = true)
+                return@launch
+            }
+            val ids = Flatpak.parseUpdates(out)
+            _appUpdates.value = AppUpdates(ids, now)
+            prefs.edit().putString(KEY_UPDATES, ids.joinToString("\n")).putLong(KEY_UPDATES_AT, now).apply()
+        }
+    }
+
+    /** Queues updating every Flathub app and runtime; afterwards, checks again. */
+    fun updateFlathubApps(): Boolean {
+        val backend = backend() ?: return false
+        if (blocker(_status.value, _mode.value) != null) return false
+        val store = configStore(_status.value, _mode.value)
+        container.queue.enqueue(
+            "Flathub updates", listOf(FLATHUB_UPDATE), QueueAction.INSTALL, null, backend,
+            script = Flatpak.updateScript(_flathubFsync.value, bwrapStandIn),
+            flatpakApp = com.daryan.tessera.store.FlatpakProgress.EVERYTHING,
+        ) {
+            _appUpdates.value = AppUpdates(emptyList(), System.currentTimeMillis())
+            prefs.edit().remove(KEY_UPDATES).putLong(KEY_UPDATES_AT, System.currentTimeMillis()).apply()
+            container.registry.refreshInstalled(store)
+        }
+        return true
+    }
+
+    /** Queues upgrading the Linux system's own packages (Debian's apt), Tessera's helpers with them. */
+    fun upgradeLinux(): Boolean {
+        val backend = backend() ?: return false
+        if (blocker(_status.value, _mode.value) != null) return false
+        container.queue.enqueue(
+            "Linux system updates", listOf(LINUX_UPGRADE), QueueAction.INSTALL, null, backend,
+            // A changed config file keeps the user's copy, as nobody is there to answer dpkg.
+            script = "export DEBIAN_FRONTEND=noninteractive; apt-get update && " +
+                "apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade",
+        ) {}
+        return true
+    }
+
     fun cancelJob(id: Int) = container.queue.cancel(id)
 
     fun clearFinishedJobs() = container.queue.clearFinished()
@@ -1541,6 +1618,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_FLATHUB_FSYNC = "flathub_fsync"
         /** What stands for Flathub's setup and its apps in the install queue's package lists. */
         const val FLATHUB_SETUP = "flathub-setup"
+        private const val KEY_UPDATES = "flathub_updates"
+        private const val KEY_UPDATES_AT = "flathub_updates_at"
+        /** How long an update check's answer stands before the Installs page asks again. */
+        private const val UPDATES_MAX_AGE_MS = 12L * 3600 * 1000
         fun flatpakJob(id: String) = "flathub:$id"
         fun appImageJob(slug: String) = "appimage:$slug"
     }

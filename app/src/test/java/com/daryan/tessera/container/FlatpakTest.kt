@@ -129,4 +129,10 @@ class FlatpakTest {
         // Chrome takes --no-sandbox right after its program, before cobalt's flags.
         assertTrue(FlatpakSkeleton.CHROMIUM_SCRIPT.endsWith("exec \"\$p\" --no-sandbox \"\$@\"\n"))
     }
+
+    @Test fun `the update check reads app ids, not flatpak's other words (#52)`() {
+        val out = "org.mozilla.firefox\r\ncom.visualstudio.code\nLooking for updates…\n\norg.mozilla.firefox\n"
+        assertEquals(listOf("org.mozilla.firefox", "com.visualstudio.code"), Flatpak.parseUpdates(out))
+        assertEquals(emptyList<String>(), Flatpak.parseUpdates(""))
+    }
 }
