@@ -424,6 +424,8 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
     ) { Text(if (applied == null) "Default ($default%)" else "Applied size ($applied%)") }
     if (desktop) return TitleBarChoices(actions)
     Spacer(Modifier.height(16.dp))
+    FullscreenSwitch(actions)
+    Spacer(Modifier.height(16.dp))
     if (applied == null) {
         BlurryHint(percent, actions)
     } else {
@@ -438,6 +440,28 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
         TextButton(onClick = { actions.restartAtScale(percent, ScaleRestart.STRETCHED) }) {
             Text("Restart with live scaling only")
         }
+    }
+}
+
+/** Whether the app always takes the whole screen; a window that asks for it gets it anyway (#48). */
+@Composable
+private fun FullscreenSwitch(actions: X11Actions) {
+    var on by remember { mutableStateOf(actions.alwaysFullscreen()) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .clickable { on = !on; actions.setAlwaysFullscreen(on) }.padding(vertical = 8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Always full screen", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Hides the phone's bars for this app. Videos and slide shows that go full screen hide them anyway; swipe from an edge to see them.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        androidx.compose.material3.Switch(checked = on, onCheckedChange = { on = it; actions.setAlwaysFullscreen(it) })
     }
 }
 

@@ -11,7 +11,7 @@ const val WINDOW_COMMANDS_NAME = "launcher-wincmd"
 /**
  * Runs next to a GUI app (see [guestCommand]) with python3-xlib. It keeps [WINDOWS_FILE_GUEST]
  * up to date with the app's windows as JSON, {"active": id, "windows": [{"id", "title",
- * "main", "class", "hidden", "maximized", "desktop"}], "screen": [width, height], "workspace":
+ * "main", "class", "hidden", "maximized", "fullscreen", "desktop"}], "screen": [width, height], "workspace":
  * n, "workspaces": n}, replaced atomically on every change, where "main" means a window of its
  * own rather than a dialog and "desktop" is its workspace (-1: on all of them). Commands come
  * one per line through the FIFO next to it: "activate <id>" brings a window to the front (and
@@ -36,6 +36,7 @@ CLIENTS, ACTIVE, CLOSE = A("_NET_CLIENT_LIST"), A("_NET_ACTIVE_WINDOW"), A("_NET
 NAME, TYPE, NORMAL = A("_NET_WM_NAME"), A("_NET_WM_WINDOW_TYPE"), A("_NET_WM_WINDOW_TYPE_NORMAL")
 STATE, HIDDEN = A("_NET_WM_STATE"), A("_NET_WM_STATE_HIDDEN")
 MAX_V, MAX_H = A("_NET_WM_STATE_MAXIMIZED_VERT"), A("_NET_WM_STATE_MAXIMIZED_HORZ")
+FULLSCREEN = A("_NET_WM_STATE_FULLSCREEN")
 CHANGE_STATE, WORKAREA = A("WM_CHANGE_STATE"), A("_NET_WORKAREA")
 MOVERESIZE, EXTENTS = A("_NET_MOVERESIZE_WINDOW"), A("_NET_FRAME_EXTENTS")
 WM_DESKTOP, CURRENT, COUNT = A("_NET_WM_DESKTOP"), A("_NET_CURRENT_DESKTOP"), A("_NET_NUMBER_OF_DESKTOPS")
@@ -81,7 +82,7 @@ def describe(wid):
     desk = (prop(w, WM_DESKTOP) or [0])[0]
     return {"id": wid, "title": name or "", "main": transient is None and (not types or NORMAL in types),
             "class": cls, "hidden": HIDDEN in states, "maximized": MAX_V in states and MAX_H in states,
-            "desktop": -1 if desk >= 0xFFFFFFFF else desk}
+            "fullscreen": FULLSCREEN in states, "desktop": -1 if desk >= 0xFFFFFFFF else desk}
 
 def cached(wid):
     if wid not in known:
