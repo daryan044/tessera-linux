@@ -933,6 +933,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             app = app,
             current = homeLayout.iconColors[app.id],
             onPick = { vm.homeLayout.setIconColor(app.id, it) },
+            currentShape = homeLayout.iconShapes[app.id],
+            onPickShape = { vm.homeLayout.setAppIconShape(app.id, it) },
             onDismiss = { iconColorApp = null },
         )
     } }

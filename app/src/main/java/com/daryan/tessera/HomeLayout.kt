@@ -6,6 +6,8 @@ package com.daryan.tessera
 import android.content.Context
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.ui.customIconColors
+import com.daryan.tessera.ui.customIconShape
+import com.daryan.tessera.ui.customIconShapes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -100,6 +102,10 @@ data class HomeLayout(
     val hidden: Set<String> = emptySet(),
     /** Each app's own icon color, as ARGB, by app id. */
     val iconColors: Map<String, Int> = emptyMap(),
+    /** One shape for every icon ([com.daryan.tessera.ui.IconShapes]), or null for a mix. */
+    val iconShape: String? = null,
+    /** Each app's own icon shape, by app id; ahead of [iconShape]. */
+    val iconShapes: Map<String, String> = emptyMap(),
     /** When each app last started, in ms, by app id, for [HomeSort.RECENT]. */
     val lastUsed: Map<String, Long> = emptyMap(),
     /** Widgets on the tabs, each with settings of its own. */
@@ -134,14 +140,14 @@ fun arrange(apps: List<PermissionManifest>, tab: String, layout: HomeLayout, pin
     return pins + sorted.filterNot { it.id in pinned }
 }
 
-/** Keeps the home screen's layout, and hands the icon colors to whatever draws an icon. */
+/** Keeps the home screen's layout, and hands the icon colors and shapes to whatever draws an icon. */
 class HomeLayoutStore(context: Context) {
     private val prefs = context.getSharedPreferences("home_layout", Context.MODE_PRIVATE)
     private val _layout = MutableStateFlow(load())
     val layout: StateFlow<HomeLayout> = _layout
 
     init {
-        customIconColors.value = _layout.value.iconColors
+        publish()
     }
 
     fun setColumns(columns: Int) = edit { it.copy(columns = columns) }
@@ -165,6 +171,14 @@ class HomeLayoutStore(context: Context) {
         it.copy(iconColors = if (argb == null) it.iconColors - appId else it.iconColors + (appId to argb))
     }
 
+    /** Gives every icon [shape]; null goes back to the mix. Apps with their own keep it. */
+    fun setIconShape(shape: String?) = edit { it.copy(iconShape = shape) }
+
+    /** Sets [appId]'s own icon shape; null goes back to the home screen's. */
+    fun setAppIconShape(appId: String, shape: String?) = edit {
+        it.copy(iconShapes = if (shape == null) it.iconShapes - appId else it.iconShapes + (appId to shape))
+    }
+
     fun addWidget(kind: WidgetKind, tab: String, target: WidgetTarget?) = edit {
         it.copy(widgets = it.widgets + HomeWidget(java.util.UUID.randomUUID().toString(), kind, tab, target))
     }
@@ -183,8 +197,15 @@ class HomeLayoutStore(context: Context) {
 
     private fun edit(change: (HomeLayout) -> HomeLayout) {
         _layout.update(change)
-        customIconColors.value = _layout.value.iconColors
+        publish()
         prefs.edit().putString(KEY, json.encodeToString(HomeLayout.serializer(), _layout.value)).apply()
+    }
+
+    /** Hands the icon colors and shapes to whatever draws an icon. */
+    private fun publish() {
+        customIconColors.value = _layout.value.iconColors
+        customIconShape.value = _layout.value.iconShape
+        customIconShapes.value = _layout.value.iconShapes
     }
 
     private fun load(): HomeLayout = prefs.getString(KEY, null)

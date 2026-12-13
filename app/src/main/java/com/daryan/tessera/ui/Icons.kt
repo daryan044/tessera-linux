@@ -387,16 +387,37 @@ fun appIcon(key: String): ImageVector = when (key) {
     else -> LauncherIcons.Terminal
 }
 
-private val AppShapes = listOf(
-    MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.SoftBurst,
-    MaterialShapes.Cookie12Sided, MaterialShapes.Sunny, MaterialShapes.Gem,
-    MaterialShapes.Slanted, MaterialShapes.Arch, MaterialShapes.Pill,
+/**
+ * The shapes an icon can have, by the name a choice is kept under. The first nine are the mixed
+ * set apps get by default, one each by id; the rest can only be picked (#60).
+ */
+val IconShapes = linkedMapOf(
+    "cookie9" to MaterialShapes.Cookie9Sided, "clover4" to MaterialShapes.Clover4Leaf, "softBurst" to MaterialShapes.SoftBurst,
+    "cookie12" to MaterialShapes.Cookie12Sided, "sunny" to MaterialShapes.Sunny, "gem" to MaterialShapes.Gem,
+    "slanted" to MaterialShapes.Slanted, "arch" to MaterialShapes.Arch, "pill" to MaterialShapes.Pill,
+    "circle" to MaterialShapes.Circle, "square" to MaterialShapes.Square, "cookie4" to MaterialShapes.Cookie4Sided,
+    "cookie6" to MaterialShapes.Cookie6Sided, "clover8" to MaterialShapes.Clover8Leaf, "flower" to MaterialShapes.Flower,
+    "puffy" to MaterialShapes.Puffy, "pentagon" to MaterialShapes.Pentagon, "diamond" to MaterialShapes.PuffyDiamond,
+    "ghost" to MaterialShapes.Ghostish, "bun" to MaterialShapes.Bun, "heart" to MaterialShapes.Heart,
 )
+private val MixedShapes = IconShapes.values.take(9)
 
-/** Each app keeps the same expressive shape and tone everywhere it appears. */
+/**
+ * Icon shapes the user picked ([com.daryan.tessera.HomeLayoutStore] keeps them): one for every
+ * app, or null for the mixed set, and each app's own, by app id. State of its own, as
+ * [customIconColors] is.
+ */
+internal val customIconShape = mutableStateOf<String?>(null)
+internal val customIconShapes = mutableStateOf<Map<String, String>>(emptyMap())
+
+/**
+ * Each app keeps the same expressive shape and tone everywhere it appears: its own if it has
+ * one, else the home screen's, else one of the mixed set picked by its id.
+ */
 @Composable
 fun appShape(app: PermissionManifest): Shape =
-    AppShapes[Math.floorMod(app.id.hashCode(), AppShapes.size)].toShape()
+    (customIconShapes.value[app.id] ?: customIconShape.value)?.let(IconShapes::get)?.toShape()
+        ?: MixedShapes[Math.floorMod(app.id.hashCode(), MixedShapes.size)].toShape()
 
 /**
  * Icon colors the user picked, as ARGB by app id ([com.daryan.tessera.HomeLayoutStore] keeps it).

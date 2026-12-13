@@ -730,7 +730,7 @@ private fun AppTile(
             )
         }
         DropdownMenuItem(
-            text = { Text("Icon color") },
+            text = { Text("Icon color and shape") },
             leadingIcon = { Icon(Icons.Rounded.Create, null) },
             onClick = { menu = false; onIconColor() },
         )
