@@ -36,12 +36,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -66,6 +67,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -197,14 +199,16 @@ fun X11Overlay(session: RunningSession?, actions: X11Actions) {
         }
 
         // The handle: a slim pill on the edge, with a wider invisible strip to grab. Hold it to
-        // move it; let go and it snaps to the nearer edge.
+        // move it; let go and it snaps to the nearer edge. Its edge is the screen's left or
+        // right, as fingers move, so it and the panel are placed with absolute (never mirrored)
+        // offsets and alignments, in a right-to-left language too (#49).
         val drag = moving
         val x = drag?.x ?: if (onLeft) 0f else w - handleW
         val y = drag?.y ?: (along * (h - handleH))
         Box(
-            contentAlignment = if (onLeft) Alignment.CenterStart else Alignment.CenterEnd,
+            contentAlignment = if (onLeft) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight,
             modifier = Modifier
-                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                .absoluteOffset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .width(HANDLE_WIDTH)
                 .height(HANDLE_HEIGHT)
                 .onGloballyPositioned { c ->
@@ -253,20 +257,20 @@ fun X11Overlay(session: RunningSession?, actions: X11Actions) {
         if (open.value > 0f) {
             val corner = 32.dp
             Surface(
-                shape = if (onLeft) RoundedCornerShape(topEnd = corner, bottomEnd = corner)
-                else RoundedCornerShape(topStart = corner, bottomStart = corner),
+                shape = if (onLeft) AbsoluteRoundedCornerShape(topRight = corner, bottomRight = corner)
+                else AbsoluteRoundedCornerShape(topLeft = corner, bottomLeft = corner),
                 color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
                 // Not derived from the color: it's a translucent copy, which matches no role.
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 tonalElevation = 6.dp,
                 shadowElevation = 12.dp,
                 modifier = Modifier
-                    .align(if (onLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                    .align(if (onLeft) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
                     .statusBarsPadding()
                     .navigationBarsPadding()
                     .width(panelWidth)
                     .fillMaxHeight(if (landscape) 0.94f else 0.82f)
-                    .offset {
+                    .absoluteOffset {
                         val hidden = ((1f - open.value) * widthPx).roundToInt()
                         IntOffset(if (onLeft) -hidden else hidden, 0)
                     }
