@@ -1228,6 +1228,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** What Flathub has newer builds of, as last checked (#52). */
     val appUpdates: StateFlow<AppUpdates> = _appUpdates
 
+    /** Whether Flathub is set up, looked at again when the Installs page opens: the Store may not have been. */
+    fun checkFlathubSetup() {
+        val store = configStore(_status.value, _mode.value) ?: return
+        viewModelScope.launch { checkFlathub(store) }
+    }
+
     /**
      * Asks Flathub which installed apps it has newer builds of, out of sight; unless [force],
      * only when the last answer is older than [UPDATES_MAX_AGE_MS]. Waits for installs to finish.

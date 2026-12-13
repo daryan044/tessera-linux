@@ -866,6 +866,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         SessionLogSheet(sessions, initial = logSession, onDismiss = { logSession = null; showLogs = false })
     }
 
+    // Flathub may have been set up without the Store being opened since: asked again here.
+    LaunchedEffect(showQueue) { if (showQueue) vm.checkFlathubSetup() }
     AnimatedVisibility(
         visible = showQueue,
         enter = slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()),
@@ -877,8 +879,9 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onRetry = vm::retryJob,
             onClearFinished = vm::clearFinishedJobs,
             onInstallFile = installFromFile,
-            updates = appUpdates.takeIf { flathubReady == true },
-            appName = { id -> apps.firstOrNull { it.id == "flathub-$id" }?.name ?: id },
+            updates = appUpdates.takeIf { blocker == null && status != null },
+            flathub = flathubReady == true,
+            appName = { id -> apps.firstOrNull { it.flatpak?.app == id }?.name ?: id },
             onCheckUpdates = vm::checkUpdates,
             onUpdateFlathub = { vm.updateFlathubApps() },
             onUpgradeLinux = { vm.upgradeLinux() },

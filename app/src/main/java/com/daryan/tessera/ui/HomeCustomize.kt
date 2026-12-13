@@ -161,7 +161,7 @@ private fun ShapeChoices(selected: String?, none: String, onPick: (String?) -> U
                 modifier = Modifier
                     .size(40.dp)
                     .clip(polygon.toShape())
-                    .background(if (chosen) c.primary else c.surfaceContainerHighest)
+                    .background(if (chosen) c.primary else c.secondaryContainer)
                     .clickable { onPick(key) }
                     .semantics { contentDescription = "Shape $key" },
             ) {

@@ -72,8 +72,10 @@ fun InstallsScreen(
     onClearFinished: () -> Unit,
     /** To the Files tab, to install a .deb, a .flatpak or an AppImage that was downloaded. */
     onInstallFile: () -> Unit = {},
-    /** Updates for what's installed (#52); none of it shown while [updates] is null. */
+    /** Updates for what's installed (#52); none of it shown while [updates] is null, as when Linux isn't ready. */
     updates: com.daryan.tessera.AppUpdates? = null,
+    /** Whether Flathub is set up, so its apps can be checked; without it, only Linux's own updates. */
+    flathub: Boolean = false,
     /** The name an installed Flathub app has in the launcher, by its Flatpak id. */
     appName: (String) -> String = { it },
     onCheckUpdates: (force: Boolean) -> Unit = {},
@@ -87,7 +89,7 @@ fun InstallsScreen(
     val waiting = jobs.filter { it.state == JobState.Queued }
     val finished = jobs.filter { !it.active }.sortedByDescending { it.finishedAt ?: it.queuedAt }
     // Asks Flathub on the way in, when the last answer is old.
-    LaunchedEffect(updates != null) { if (updates != null) onCheckUpdates(false) }
+    LaunchedEffect(updates != null, flathub) { if (updates != null && flathub) onCheckUpdates(false) }
     val updating = jobs.any { it.active && (com.daryan.tessera.FLATHUB_UPDATE in it.packages || com.daryan.tessera.LINUX_UPGRADE in it.packages) }
 
     Scaffold(
@@ -119,7 +121,7 @@ fun InstallsScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             if (updates != null) item(key = "updates") {
-                UpdatesCard(updates, appName, updating, onCheckUpdates, onUpdateFlathub, onUpgradeLinux, Modifier.animateItem())
+                UpdatesCard(updates, flathub, appName, updating, onCheckUpdates, onUpdateFlathub, onUpgradeLinux, Modifier.animateItem())
             }
             if (jobs.isEmpty()) item(key = "empty") {
                 Text(
@@ -146,6 +148,7 @@ fun InstallsScreen(
 @Composable
 private fun UpdatesCard(
     updates: com.daryan.tessera.AppUpdates,
+    flathub: Boolean,
     appName: (String) -> String,
     updating: Boolean,
     onCheck: (force: Boolean) -> Unit,
@@ -154,7 +157,7 @@ private fun UpdatesCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val waiting = updates.flathub.isNotEmpty()
+    val waiting = flathub && updates.flathub.isNotEmpty()
     Surface(
         shape = MaterialTheme.shapes.large,
         color = if (waiting) colors.primaryContainer else colors.surfaceContainer,
@@ -166,6 +169,7 @@ private fun UpdatesCard(
             val names = updates.flathub.map(appName)
             Text(
                 when {
+                    !flathub -> "Linux's own programs are updated with apt, which says what it changed when it's done."
                     updates.checking -> "Asking Flathub…"
                     waiting -> "Newer versions on Flathub: ${names.take(4).joinToString(", ")}" +
                         (if (names.size > 4) " and ${names.size - 4} more" else "")
@@ -180,7 +184,7 @@ private fun UpdatesCard(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text("Update all") }
-                TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text("Check now") }
+                if (flathub) TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text("Check now") }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text("Update Linux") }
             }
