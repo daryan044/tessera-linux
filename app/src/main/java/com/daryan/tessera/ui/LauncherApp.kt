@@ -1048,6 +1048,9 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     // Keyed by app: opening another app while one sheet is still sliding away gets a sheet of
     // its own, rather than taking over the closing one (whose end would then close it too).
     apps.firstOrNull { it.id == openApp?.id }?.let { app -> key(app.id) {
+        // A Flathub app's sheet asks Flathub again each time it opens, for a newer version.
+        val flatpakId = app.flatpak?.app?.takeIf { flathubReady == true }
+        LaunchedEffect(Unit) { if (app.flatpak != null) vm.checkFlathubSetup(thenUpdates = true) }
         AppSheet(
             app = app,
             backend = vm.backend(mode) ?: vm.backend(BackendMode.PROOT)!!,
@@ -1077,6 +1080,9 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             gpu = remember(app.id, gpuApps, gpuEnabled, mode) { vm.gpuFor(app) },
             onGpu = { vm.setGpuFor(app, it) },
             extras = if (app.desktop) ({ DesktopSheetNotes(running = sessions.any { it.app.id == app.id && it.running }) }) else null,
+            updateAvailable = flatpakId?.let { id -> if (appUpdates.checking) null else id in appUpdates.flathub } ?: false,
+            updating = flatpakId != null && queue.any { it.active && vm.flathubJobKey(flatpakId) in it.packages },
+            onUpdate = { if (vm.updateFlathubApp(app)) scope.launch { snackbar.showSnackbar("${app.name} update added to installs") } },
         )
     } }
 

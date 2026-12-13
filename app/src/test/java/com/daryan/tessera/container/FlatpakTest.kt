@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,5 +135,13 @@ class FlatpakTest {
         val out = "org.mozilla.firefox\r\ncom.visualstudio.code\nLooking for updates…\n\norg.mozilla.firefox\n"
         assertEquals(listOf("org.mozilla.firefox", "com.visualstudio.code"), Flatpak.parseUpdates(out))
         assertEquals(emptyList<String>(), Flatpak.parseUpdates(""))
+    }
+
+    @Test fun `one app's update names it, and is checked for it alone`() {
+        val one = Flatpak.updateScript(id = "org.gimp.GIMP")
+        assertTrue(one.contains("flatpak update -y --arch=aarch64 org.gimp.GIMP;"))
+        assertTrue(one.contains("grep -qx 'org.gimp.GIMP'"))
+        assertTrue(Flatpak.updateScript().contains("flatpak update -y --arch=aarch64;"))
+        assertThrows(IllegalArgumentException::class.java) { Flatpak.updateScript(id = "x; rm -rf /") }
     }
 }

@@ -97,15 +97,18 @@ object Flatpak {
     const val UPDATES_SCRIPT = "flatpak remote-ls --updates --app --columns=application $REMOTE"
 
     /**
-     * Updates every installed app and runtime. As with [installScript], flatpak's own exit code
-     * counts for little (its post-install steps fail without bubblewrap): it worked when Flathub
-     * lists no app updates afterwards.
+     * Updates every installed app and runtime, or only [id] and the runtimes it needs. As with
+     * [installScript], flatpak's own exit code counts for little (its post-install steps fail
+     * without bubblewrap): it worked when Flathub no longer lists the app(s) as out of date.
      */
-    fun updateScript(fsync: Boolean = true, bwrap: String? = null): String =
-        fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
-            "flatpak update -y --arch=aarch64; " +
-            "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); " +
-            "if [ -n \"\$left\" ]; then echo \"error: not updated: \$(echo \$left)\"; exit 1; fi"
+    fun updateScript(fsync: Boolean = true, bwrap: String? = null, id: String? = null): String {
+        require(id == null || validId(id)) { "not a Flathub id: $id" }
+        val left = "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); "
+        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
+            "flatpak update -y --arch=aarch64${id?.let { " $it" }.orEmpty()}; " + left +
+            if (id == null) "if [ -n \"\$left\" ]; then echo \"error: not updated: \$(echo \$left)\"; exit 1; fi"
+            else "if echo \"\$left\" | grep -qx '$id'; then echo \"error: $id not updated\"; exit 1; fi"
+    }
 
     /** The app ids in [UPDATES_SCRIPT]'s output. */
     fun parseUpdates(output: String): List<String> =
