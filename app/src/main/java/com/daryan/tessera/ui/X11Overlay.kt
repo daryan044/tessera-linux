@@ -489,7 +489,7 @@ private fun TitleBarChoices(actions: X11Actions) {
             Column {
                 Text(bars.label, style = MaterialTheme.typography.titleSmall)
                 if (bars.dp == null) Text(
-                    "Tessera stops setting one: pick a theme in Window Manager settings and it stays.",
+                    "Tessera's, until you pick one in Window Manager settings: then yours stays.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -410,10 +410,12 @@ class SessionManager(
     }
 
     private fun writeDesktopTheme(app: PermissionManifest, session: Session, look: Appearance, imported: LinuxTheme?) {
-        // The user's own xfwm4 theme: Tessera stops setting one, so what they pick stays (#57).
-        val title = desktopTitlePx(app) ?: return DesktopFiles.forgetTheme(paths.sessionTheme(session))
+        // The user's own xfwm4 theme (#57): Tessera's, at the middle size, is only a stand-in,
+        // used until they pick one of their own, which then stays.
+        val own = desktopTitlePx(app) == null
+        val title = desktopTitlePx(app) ?: desktopTitlePx(app, com.daryan.tessera.TitleBars.MEDIUM)!!
         val palette = imported?.let(Palette::from) ?: Palette.current(context, look.colorMode, look.dynamicColor)
-        DesktopFiles.writeTheme(paths.sessionTheme(session), palette, title)
+        DesktopFiles.writeTheme(paths.sessionTheme(session), palette, title, standIn = own)
     }
 
     /**
@@ -436,8 +438,11 @@ class SessionManager(
      * on the phone, through the scale its X screen is drawn at (X pixels are the view's × 100 /
      * scale). Null when the user keeps their own xfwm4 theme.
      */
-    private fun desktopTitlePx(app: PermissionManifest): Int? {
-        val dp = com.daryan.tessera.DesktopTitleBars.forApp(context, app.id).dp ?: return null
+    private fun desktopTitlePx(
+        app: PermissionManifest,
+        bars: com.daryan.tessera.TitleBars = com.daryan.tessera.DesktopTitleBars.forApp(context, app.id),
+    ): Int? {
+        val dp = bars.dp ?: return null
         val scale = com.daryan.tessera.X11Scale.forApp(context, app.id) ?: com.daryan.tessera.X11Scale.default(context)
         return (dp * context.resources.displayMetrics.density * 100 / scale.coerceAtLeast(1)).toInt()
     }
