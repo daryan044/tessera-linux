@@ -96,11 +96,17 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
     companion object {
         private const val APPSTREAM = "https://dl.flathub.org/repo/appstream/aarch64/appstream.xml.gz"
         private const val MAX_AGE_MS = 7L * 24 * 3600 * 1000
-        /** Raised when what's cached changes. 1: ids are Flatpak's, not AppStream's. */
-        private const val CACHE_VERSION = 1
+        /**
+         * Raised when what's cached changes. 1: ids are Flatpak's, not AppStream's. 2: no
+         * translations in descriptions marked translated on <description> rather than on each <p>,
+         * and no release notes.
+         */
+        private const val CACHE_VERSION = 2
         /** Screenshots closest to this width: about a phone's. */
         private const val SHOT_WIDTH = 624
         private val json = Json { ignoreUnknownKeys = true }
+        /** Markup inside a description's paragraphs, whose text belongs to the paragraph. */
+        private val INLINE = setOf("em", "code")
 
         /** The windowed apps in an AppStream XML document that Flatpak installs as apps. */
         fun parse(input: InputStream): List<StoreApp> {
@@ -134,16 +140,22 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
         private var bundle: String? = null
         private val shots = mutableListOf<List<Pair<Int, String>>>()
         private var shotImages = mutableListOf<Pair<Int, String>>()
+        // Each open element's own xml:lang, so a <p> inside <description xml:lang="de"> counts as
+        // translated: newer AppStream marks the whole description, not each paragraph (#53).
+        private val langs = ArrayDeque<String?>()
+        /** Whether the element being closed, or one around it, is a translation. */
+        private val translated get() = langs.any { it != null }
         // The element being read, when its text matters.
-        private var lang: String? = null
         private var imageWidth = 0
         private var imageType: String? = null
         private var iconAttrs: Triple<String?, Int, String?>? = null
 
         override fun startElement(uri: String?, localName: String?, qName: String, attrs: Attributes) {
             path.addLast(qName)
+            langs.addLast(attrs.getValue("xml:lang")?.takeIf { it.isNotEmpty() && it != "C" })
+            // <em> and <code> are part of their paragraph's text.
+            if (qName in INLINE) return
             text.setLength(0)
-            lang = attrs.getValue("xml:lang")
             when {
                 qName == "component" && path.size == 2 -> {
                     type = attrs.getValue("type")
@@ -165,15 +177,21 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
         }
 
         override fun endElement(uri: String?, localName: String?, qName: String) {
+            if (qName in INLINE) {
+                path.removeLast(); langs.removeLast()
+                return
+            }
             val value = text.toString().trim().replace(Regex("\\s+"), " ")
             val parent = path.elementAtOrNull(path.size - 2)
             val inComponent = path.size >= 3 && path.elementAt(1) == "component"
+            // The app's own description, not a release's (<releases><release><description>).
+            val inDescription = path.size >= 4 && path.elementAt(2) == "description" && !translated
             if (inComponent) when (qName) {
-                "name" -> if (parent == "component" && lang == null) name = value
-                "summary" -> if (parent == "component" && lang == null) summary = value
-                "p" -> if (parent == "description" && lang == null) description.append(value).append("\n\n")
-                "li" -> if (lang == null && "description" in path) description.append("• ").append(value).append('\n')
-                "ul", "ol" -> if ("description" in path) description.append('\n')
+                "name" -> if (parent == "component" && !translated) name = value
+                "summary" -> if (parent == "component" && !translated) summary = value
+                "p" -> if (inDescription) description.append(value).append("\n\n")
+                "li" -> if (inDescription) description.append("• ").append(value).append('\n')
+                "ul", "ol" -> if (inDescription) description.append('\n')
                 "category" -> categories += value
                 "icon" -> iconAttrs?.let { (t, w, scale) ->
                     if (t == "remote" && w == 128 && scale == null) icon = value
@@ -185,6 +203,7 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
             }
             if (qName == "component" && path.size == 2) finish()
             path.removeLast()
+            langs.removeLast()
             text.setLength(0)
         }
 

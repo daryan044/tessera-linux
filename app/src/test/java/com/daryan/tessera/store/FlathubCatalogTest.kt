@@ -95,6 +95,34 @@ class FlathubCatalogTest {
         assertEquals("org.kde.konsole.desktop", apps.first().desktopId)
     }
 
+    @Test fun `only the app's own untranslated description is kept (#53)`() {
+        // As KDE Itinerary's: xml:lang on <description>, none on its paragraphs.
+        val apps = FlathubCatalog.parse(
+            """<components origin="flathub">
+              <component type="desktop-application">
+                <id>org.kde.itinerary</id>
+                <name>KDE Itinerary</name>
+                <description xml:lang="ar">
+                  <p>مخطط رحلة</p>
+                  <ul><li>عرض زمني</li></ul>
+                </description>
+                <description>
+                  <p>KDE Itinerary is a digital <em>travel</em> assistant.</p>
+                  <ul><li>Timeline view</li></ul>
+                </description>
+                <description xml:lang="de">
+                  <p>KDE Itinerary ist ein digitaler Reiseassistent.</p>
+                </description>
+                <releases>
+                  <release version="25.12.0"><description><ul><li>New extractors</li></ul></description></release>
+                </releases>
+                <bundle type="flatpak">app/org.kde.itinerary/aarch64/stable</bundle>
+              </component>
+            </components>""".byteInputStream(),
+        )
+        assertEquals("KDE Itinerary is a digital travel assistant.\n\n• Timeline view", apps.single().description)
+    }
+
     @Test fun `a cache from before ids came from the Flatpak ref is not used`() {
         val apps = FlathubCatalog.parse(xml.byteInputStream())
         assertEquals(apps, FlathubCatalog.readCacheApps(FlathubCatalog.writeCacheApps(apps)))
