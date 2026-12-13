@@ -532,7 +532,32 @@ private fun InputPage(actions: X11Actions) {
         if (own) TextButton(onClick = { actions.resetTouchMode(); own = false }) { Text("Same as other apps") }
     }
     Spacer(Modifier.height(16.dp))
+    AutoKeyboardSwitch(actions)
+    Spacer(Modifier.height(16.dp))
     BackChoices(actions)
+}
+
+/** Whether the keyboard opens by itself in this app's text fields (#56). */
+@Composable
+private fun AutoKeyboardSwitch(actions: X11Actions) {
+    var on by remember { mutableStateOf(actions.autoKeyboard()) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .clickable { on = !on; actions.setAutoKeyboard(on) }.padding(vertical = 8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Keyboard opens in text fields", style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (on) "Opens when you tap a text field and closes when you leave it. Kept for this app."
+                else "Open it yourself: Keyboard in this panel, or Back when it shows the keyboard. Kept for this app.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        androidx.compose.material3.Switch(checked = on, onCheckedChange = { on = it; actions.setAutoKeyboard(it) })
+    }
 }
 
 /** What the phone's Back button does in this app (#40). A keyboard that's up still closes first. */
