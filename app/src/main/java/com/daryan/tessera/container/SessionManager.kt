@@ -410,8 +410,10 @@ class SessionManager(
     }
 
     private fun writeDesktopTheme(app: PermissionManifest, session: Session, look: Appearance, imported: LinuxTheme?) {
+        // The user's own xfwm4 theme: Tessera stops setting one, so what they pick stays (#57).
+        val title = desktopTitlePx(app) ?: return DesktopFiles.forgetTheme(paths.sessionTheme(session))
         val palette = imported?.let(Palette::from) ?: Palette.current(context, look.colorMode, look.dynamicColor)
-        DesktopFiles.writeTheme(paths.sessionTheme(session), palette, desktopTitlePx(app))
+        DesktopFiles.writeTheme(paths.sessionTheme(session), palette, title)
     }
 
     /**
@@ -430,12 +432,14 @@ class SessionManager(
     }
 
     /**
-     * A desktop's title bars in X pixels: [DESKTOP_TITLE_DP] on the phone, through the scale
-     * its X screen is drawn at (X pixels are the view's × 100 / scale).
+     * A desktop's title bars in X pixels: the height the user picked ([com.daryan.tessera.TitleBars])
+     * on the phone, through the scale its X screen is drawn at (X pixels are the view's × 100 /
+     * scale). Null when the user keeps their own xfwm4 theme.
      */
-    private fun desktopTitlePx(app: PermissionManifest): Int {
+    private fun desktopTitlePx(app: PermissionManifest): Int? {
+        val dp = com.daryan.tessera.DesktopTitleBars.forApp(context, app.id).dp ?: return null
         val scale = com.daryan.tessera.X11Scale.forApp(context, app.id) ?: com.daryan.tessera.X11Scale.default(context)
-        return (DESKTOP_TITLE_DP * context.resources.displayMetrics.density * 100 / scale.coerceAtLeast(1)).toInt()
+        return (dp * context.resources.displayMetrics.density * 100 / scale.coerceAtLeast(1)).toInt()
     }
 
     /**
@@ -703,8 +707,6 @@ class SessionManager(
             "DBUS_SESSION_BUS_ADDRESS", "QT_QPA_PLATFORMTHEME", "SAL_USE_VCLPLUGIN", "AT_SPI_BUS_ADDRESS",
         )
         const val TAG = "Sessions"
-        /** A desktop's title bars, tall enough to hit their buttons with a finger. */
-        const val DESKTOP_TITLE_DP = 40
         const val PREFS = "launcher"
         /** How long a restart waits for the old session to end before starting the new one anyway. */
         const val RESTART_WAIT_MS = 5_000L
