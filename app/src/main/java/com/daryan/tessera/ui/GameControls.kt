@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -71,9 +74,12 @@ private const val STICK_PRESS = 0.35f
  * moves the pointer by how far the finger goes (mouse-look). Games that poll the keyboard every
  * frame, as SFML and SDL ones often do, never see a tap from Android's keyboard: it presses and
  * lets go at once. Elsewhere touches go through to the app as usual.
+ *
+ * Laid out left to right in every language: the stick stays under the left thumb, as games
+ * expect, and its knob follows the finger rather than mirroring it (#49).
  */
 @Composable
-fun GameControls(sink: InputSink) {
+fun GameControls(sink: InputSink) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Box(Modifier.fillMaxSize().navigationBarsPadding()) {
         // The look area: the right half, behind the buttons.
         Box(

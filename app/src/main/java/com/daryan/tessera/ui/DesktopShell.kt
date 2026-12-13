@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -461,7 +462,8 @@ fun DesktopShell(actions: DesktopActions) {
         iconMenu?.let { event ->
             val item = items.firstOrNull { it.path == event.path }
             if ((item != null || event.path.isEmpty()) && ratio > 0f) {
-                Box(Modifier.offset { IntOffset((event.x / ratio).roundToInt(), (event.y / ratio).roundToInt()) }) {
+                // Absolute: X's coordinates aren't mirrored in a right-to-left language (#49).
+                Box(Modifier.absoluteOffset { IntOffset((event.x / ratio).roundToInt(), (event.y / ratio).roundToInt()) }) {
                     val close = { actions.dismissIconMenu(); actions.returnFocus() }
                     fun said(ok: Boolean) { if (!ok) message = stillStarting }
                     DropdownMenu(expanded = true, onDismissRequest = close, shape = RoundedCornerShape(16.dp)) {
@@ -586,7 +588,7 @@ fun DesktopShell(actions: DesktopActions) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .offset { dragAt.value.let { at -> IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half * 2) } }
+                    .absoluteOffset { dragAt.value.let { at -> IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half * 2) } }
                     .size(size)
                     .graphicsLayer {
                         scaleX = 1.1f
