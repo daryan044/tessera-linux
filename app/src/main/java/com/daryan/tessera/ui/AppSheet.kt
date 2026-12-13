@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,11 +41,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +68,17 @@ import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.Enforcement
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.container.Permissions
+
+/** A quiet line under the app's name about its update. */
+@Composable
+private fun UpdateNote(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 6.dp),
+    )
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -88,6 +102,11 @@ fun AppSheet(
     onGpu: (Boolean) -> Unit,
     /** What only this kind of app has to say, under its launch button (a desktop's way of working). */
     extras: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Whether Flathub has a newer version of this app; null while it's being asked, or for other apps. */
+    updateAvailable: Boolean? = false,
+    /** Its update is in the install queue. */
+    updating: Boolean = false,
+    onUpdate: () -> Unit = {},
 ) {
     // Follows the finger: opens to the Permissions heading, drags up for the rest, down to close.
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
@@ -109,6 +128,20 @@ fun AppSheet(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    when {
+                        updating -> UpdateNote("Updating, under Installs")
+                        updateAvailable == null -> UpdateNote("Checking for updates…")
+                        updateAvailable && installed != false -> FilledTonalButton(
+                            onClick = onUpdate,
+                            enabled = blocker == null,
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            modifier = Modifier.padding(top = 8.dp).height(36.dp),
+                        ) {
+                            Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Update available")
+                        }
                     }
                 }
             }

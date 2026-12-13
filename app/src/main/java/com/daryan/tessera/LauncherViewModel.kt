@@ -1090,6 +1090,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** What [app]'s jobs are called in the install queue's package lists. */
     fun storeJobKey(app: StoreApp) = if (app.source == StoreSource.FLATHUB) flatpakJob(app.id) else app.pkg
 
+    /** What the install queue calls the job that installs or updates Flathub app [id]. */
+    fun flathubJobKey(id: String) = flatpakJob(id)
+
     /** Flathub's setup job, while it's waiting or running. */
     fun flathubSetupJob(jobs: List<QueueJob>) = jobs.lastOrNull { FLATHUB_SETUP in it.packages }
 
@@ -1228,10 +1231,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** What Flathub has newer builds of, as last checked (#52). */
     val appUpdates: StateFlow<AppUpdates> = _appUpdates
 
-    /** Whether Flathub is set up, looked at again when the Installs page opens: the Store may not have been. */
-    fun checkFlathubSetup() {
+    /**
+     * Whether Flathub is set up, looked at again where the Store may not have been opened: the
+     * Installs page, and a Flathub app's sheet, which then [thenUpdates] asks for newer versions.
+     */
+    fun checkFlathubSetup(thenUpdates: Boolean = false) {
         val store = configStore(_status.value, _mode.value) ?: return
-        viewModelScope.launch { checkFlathub(store) }
+        viewModelScope.launch { if (checkFlathub(store) && thenUpdates) checkUpdates(force = true) }
     }
 
     /**
@@ -1269,6 +1275,24 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         ) {
             _appUpdates.value = AppUpdates(emptyList(), System.currentTimeMillis())
             prefs.edit().remove(KEY_UPDATES).putLong(KEY_UPDATES_AT, System.currentTimeMillis()).apply()
+            container.registry.refreshInstalled(store)
+        }
+        return true
+    }
+
+    /** Queues updating one Flathub [app], from its sheet; afterwards it's off the list of updates. */
+    fun updateFlathubApp(app: PermissionManifest): Boolean {
+        val id = app.flatpak?.app?.takeIf(Flatpak::validId) ?: return false
+        val backend = backend() ?: return false
+        if (blocker(_status.value, _mode.value) != null) return false
+        val store = configStore(_status.value, _mode.value)
+        container.queue.enqueue(
+            "${app.name} update", listOf(flatpakJob(id)), QueueAction.INSTALL, app.iconFile, backend,
+            script = Flatpak.updateScript(_flathubFsync.value, bwrapStandIn, id), flatpakApp = id,
+        ) {
+            val left = _appUpdates.value.flathub - id
+            _appUpdates.value = _appUpdates.value.copy(flathub = left)
+            prefs.edit().putString(KEY_UPDATES, left.joinToString("\n")).apply()
             container.registry.refreshInstalled(store)
         }
         return true
