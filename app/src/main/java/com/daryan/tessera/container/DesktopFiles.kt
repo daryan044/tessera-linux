@@ -30,7 +30,15 @@ const val DESKTOP_EVENTS_NAME = "launcher-desktop-events"
  * path: on the empty desktop), or with [dock], a tap in the dock's room from the X screen's own
  * pointer (a mouse or touchpad the dock didn't see); [x], [y] in X pixels.
  */
-data class DesktopEvent(val path: String, val menu: Boolean, val x: Int = 0, val y: Int = 0, val dock: Boolean = false)
+data class DesktopEvent(
+    val path: String,
+    val menu: Boolean,
+    val x: Int = 0,
+    val y: Int = 0,
+    val dock: Boolean = false,
+    /** With [dock], a wheel turn there instead of a tap: up (-1) or down (1). */
+    val scroll: Int = 0,
+)
 
 internal fun parseEvent(line: String): DesktopEvent? = runCatching {
     val (kind, arg) = line.split(" ", limit = 2).takeIf { it.size == 2 } ?: return null
@@ -44,6 +52,10 @@ internal fun parseEvent(line: String): DesktopEvent? = runCatching {
         "dock" -> {
             val o = Json.decodeFromString(JsonObject.serializer(), arg)
             DesktopEvent("", menu = false, x = at(o, "x"), y = at(o, "y"), dock = true)
+        }
+        "scroll" -> {
+            val o = Json.decodeFromString(JsonObject.serializer(), arg)
+            DesktopEvent("", menu = false, x = at(o, "x"), y = at(o, "y"), dock = true, scroll = at(o, "dy"))
         }
         else -> null
     }
@@ -742,6 +754,9 @@ def on_shield(e):
         shield_press = None
         if abs(e.root_x - x0) <= 24 and abs(e.root_y - y0) <= 24:
             emit("dock " + json.dumps({"x": e.root_x, "y": e.root_y}))
+    elif e.type == X.ButtonPress and e.detail in (4, 5):
+        # The wheel, or a touchpad's two fingers: the Start menu's list scrolls under the pointer.
+        emit("scroll " + json.dumps({"x": e.root_x, "y": e.root_y, "dy": -1 if e.detail == 4 else 1}))
 
 desk = None
 def ensure_desk(w, h):

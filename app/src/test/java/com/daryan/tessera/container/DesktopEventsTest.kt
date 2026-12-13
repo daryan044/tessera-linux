@@ -15,4 +15,12 @@ class DesktopEventsTest {
         assertNull(parseEvent("pointer {\"x\": 40, \"y\": 2600}"))
         assertNull(parseEvent("dock"))
     }
+
+    @Test fun `the X pointer's wheel over the Start menu is read as a scroll there`() {
+        assertEquals(
+            DesktopEvent("", menu = false, x = 300, y = 900, dock = true, scroll = 1),
+            parseEvent("scroll {\"x\": 300, \"y\": 900, \"dy\": 1}"),
+        )
+        assertEquals(-1, parseEvent("scroll {\"x\": 0, \"y\": 0, \"dy\": -1}")?.scroll)
+    }
 }

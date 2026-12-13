@@ -415,6 +415,25 @@ class X11Window : MainActivity.MainActivityTagged() {
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_UP) lastTouch = SystemClock.uptimeMillis()
+        // The desktop's Start menu or overview over the whole screen, in Touchpad mode: the finger
+        // stays a touchpad there too, and its taps reach them as the X pointer's clicks (through
+        // the desktop helper's shield, as a mouse's do), rather than being touches of their own.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            fingerIsTouchpad = !ev.isFromSource(InputDevice.SOURCE_MOUSE) && shellMouse && mouseEverywhere &&
+                cast == null && X11Input.mode(this) == TouchMode.TOUCHPAD
+        }
+        if (fingerIsTouchpad) {
+            val pad = lorieView.parent as? android.view.View
+            if (pad != null) {
+                pad.getLocationInWindow(shellAt)
+                val e = MotionEvent.obtain(ev)
+                e.offsetLocation(-shellAt[0].toFloat(), -shellAt[1].toFloat())
+                pad.dispatchTouchEvent(e)
+                e.recycle()
+                if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) fingerIsTouchpad = false
+                return true
+            }
+        }
         if (ev.isFromSource(InputDevice.SOURCE_MOUSE)) {
             if (ev.actionMasked == MotionEvent.ACTION_DOWN) mouseOnShell = shellHas(ev)
             if (mouseOnShell) {
@@ -460,6 +479,8 @@ class X11Window : MainActivity.MainActivityTagged() {
     @Volatile private var mouseEverywhere = false
     /** A mouse press began over the shell, which gets the rest of it. */
     private var mouseOnShell = false
+    /** A finger began on the Start menu or overview in Touchpad mode: the touchpad gets all of it. */
+    private var fingerIsTouchpad = false
     private var hoverOnShell = false
     private val shellAt = IntArray(2)
 
@@ -755,6 +776,7 @@ class X11Window : MainActivity.MainActivityTagged() {
              * gets it as a touch where it was.
              */
             fun onIconEvent(event: DesktopEvent) {
+                if (event.dock && event.scroll != 0) return scrollDock(event.x, event.y, event.scroll)
                 if (event.dock) return tapDock(event.x, event.y)
                 if (event.menu) {
                     iconMenu.value = event
@@ -763,6 +785,24 @@ class X11Window : MainActivity.MainActivityTagged() {
                 val item = items().firstOrNull { it.path == event.path } ?: return
                 val app = container.launcherApps.value.firstOrNull { it.id == item.app }.takeIf { item.isShortcut }
                 if (app != null) launch(app) else open(item)
+            }
+
+            /** A wheel turn the X pointer made over the shell: the list under it scrolls. */
+            private fun scrollDock(x: Int, y: Int, dy: Int) {
+                val view = shell ?: return
+                val screen = session.value?.windows?.screen?.takeIf { it.size == 2 && it[0] > 0 } ?: return
+                val ratio = view.width.toFloat() / screen[0]
+                val props = MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_MOUSE }
+                val coords = MotionEvent.PointerCoords().apply {
+                    this.x = x * ratio
+                    this.y = y * ratio
+                    setAxisValue(MotionEvent.AXIS_VSCROLL, -dy.toFloat())
+                }
+                val at = SystemClock.uptimeMillis()
+                val e = MotionEvent.obtain(at, at, MotionEvent.ACTION_SCROLL, 1, arrayOf(props), arrayOf(coords), 0, 0, 1f, 1f, 0, 0,
+                    InputDevice.SOURCE_MOUSE, 0)
+                view.dispatchGenericMotionEvent(e)
+                e.recycle()
             }
 
             private fun tapDock(x: Int, y: Int) {
