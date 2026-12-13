@@ -128,6 +128,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -168,6 +170,11 @@ interface DesktopActions {
     /** Whether the dock hides while windows are open, coming back from its edge (#58). */
     val autoHideDock: StateFlow<Boolean>
     fun setAutoHideDock(on: Boolean)
+    /** How big the Start menu and the dock are drawn, in percent of their own size. */
+    val startMenuScale: StateFlow<Int>
+    fun setStartMenuScale(percent: Int)
+    val dockScale: StateFlow<Int>
+    fun setDockScale(percent: Int)
     /** Launcher app ids opened from the desktop lately, the latest first. */
     val recent: StateFlow<List<String>>
     /** The apps that had windows open when a desktop was last used, to offer them again. */
@@ -339,6 +346,8 @@ fun DesktopShell(actions: DesktopActions) {
     // A hiding dock (#58): out of sight while a window is up, until a swipe or tap on its edge
     // brings it back for a while; each touch on it keeps it out longer.
     val autoHide by actions.autoHideDock.collectAsStateWithLifecycle()
+    val dockScale by actions.dockScale.collectAsStateWithLifecycle()
+    val startSize = actions.startMenuScale.collectAsStateWithLifecycle().value / 100f
     var revealed by remember { mutableStateOf(false) }
     var dockTouched by remember { mutableIntStateOf(0) }
     var edgeBounds by remember { mutableStateOf(Rect.Zero) }
@@ -530,7 +539,8 @@ fun DesktopShell(actions: DesktopActions) {
         }
 
         val hide by animateFloatAsState(if (dockHidden) 1f else 0f, motion.defaultSpatialSpec(), label = "dockHide")
-        Dock(
+        val dockSize = dockScale / 100f
+        Scaled(dockSize) { Dock(
             vertical = vertical,
             entries = entries,
             active = windows?.active ?: 0,
@@ -546,7 +556,8 @@ fun DesktopShell(actions: DesktopActions) {
             onOverview = { overview = true },
             dropHere = dropHere,
             actions = actions,
-            maxLength = with(density) { (if (vertical) viewHeight else viewWidth).toDp() } - 32.dp,
+            // In the dock's own (scaled) units, so it still fits the screen.
+            maxLength = (with(density) { (if (vertical) viewHeight else viewWidth).toDp() } - 32.dp) / dockSize,
             modifier = Modifier
                 .align(if (vertical) Alignment.CenterStart else Alignment.BottomCenter)
                 .then(if (vertical) Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(start = 12.dp) else Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(bottom = 12.dp))
@@ -568,7 +579,7 @@ fun DesktopShell(actions: DesktopActions) {
                         }
                     }
                 },
-        )
+        ) }
         // The hidden dock's edge: a swipe in from it, or a tap, brings the dock back.
         if (dockHidden) {
             Box(
@@ -605,7 +616,7 @@ fun DesktopShell(actions: DesktopActions) {
                 // Out of sight while an app is dragged out of it, but still there to carry the drag.
                 .graphicsLayer { alpha = if (dragApp != null) 0f else 1f },
         ) {
-            StartMenu(
+            Scaled(startSize) { StartMenu(
                 apps = apps,
                 pins = pins,
                 recent = recentApps,
@@ -639,8 +650,8 @@ fun DesktopShell(actions: DesktopActions) {
                 },
                 onDragCancel = { dragApp = null },
                 onEnd = actions::end,
-                maxHeight = with(density) { viewHeight.toDp() } * (if (vertical) 0.94f else 0.7f),
-            )
+                maxHeight = with(density) { viewHeight.toDp() } * (if (vertical) 0.94f else 0.7f) / startSize,
+            ) }
         }
 
         // The app being dragged, just above the finger.
@@ -1165,6 +1176,29 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
                 steps = (com.daryan.tessera.X11Scale.MAX - com.daryan.tessera.X11Scale.MIN) / 25 - 1,
             )
         }
+        // The Start menu's and the dock's own sizes, apart from the Linux apps' above.
+        val startScale by actions.startMenuScale.collectAsStateWithLifecycle()
+        var startShown by remember(startScale) { mutableStateOf(startScale.toFloat()) }
+        Labeled(LauncherIcons.Scale, "Start menu size", "${startShown.roundToInt()}%") {
+            Slider(
+                value = startShown,
+                onValueChange = { startShown = it },
+                onValueChangeFinished = { actions.setStartMenuScale(startShown.roundToInt()) },
+                valueRange = UI_SCALE_MIN.toFloat()..UI_SCALE_MAX.toFloat(),
+                steps = (UI_SCALE_MAX - UI_SCALE_MIN) / 10 - 1,
+            )
+        }
+        val barScale by actions.dockScale.collectAsStateWithLifecycle()
+        var barShown by remember(barScale) { mutableStateOf(barScale.toFloat()) }
+        Labeled(LauncherIcons.Scale, "Dock size", "${barShown.roundToInt()}%") {
+            Slider(
+                value = barShown,
+                onValueChange = { barShown = it },
+                onValueChangeFinished = { actions.setDockScale(barShown.roundToInt()) },
+                valueRange = UI_SCALE_MIN.toFloat()..UI_SCALE_MAX.toFloat(),
+                steps = (UI_SCALE_MAX - UI_SCALE_MIN) / 10 - 1,
+            )
+        }
         val autoHide by actions.autoHideDock.collectAsStateWithLifecycle()
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1575,5 +1609,17 @@ private fun WindowCard(
 
 /** How long a hiding dock stays out after it was brought back or last touched. */
 private const val DOCK_SHOWN_MS = 4_000L
+
+/** The Start menu's and the dock's sizes run from 70 to 150 percent, in tens. */
+const val UI_SCALE_MIN = 70
+const val UI_SCALE_MAX = 150
+
+/** Draws [content] [factor] times its size: text, spacing and touch targets alike. */
+@Composable
+private fun Scaled(factor: Float, content: @Composable () -> Unit) {
+    // Always through the provider: dropping it at 100% would rebuild what's inside, open menus too.
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density * factor, density.fontScale), content = content)
+}
 /** How wide the strip along a hidden dock's edge is, to bring it back from. */
 private val DOCK_EDGE = 12.dp

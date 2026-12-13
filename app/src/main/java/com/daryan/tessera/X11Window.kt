@@ -639,6 +639,20 @@ class X11Window : MainActivity.MainActivityTagged() {
                 prefs.edit().putBoolean(KEY_AUTO_HIDE, on).apply()
             }
 
+            override val startMenuScale = MutableStateFlow(uiScale(KEY_START_SCALE))
+            override fun setStartMenuScale(percent: Int) = setUiScale(startMenuScale, KEY_START_SCALE, percent)
+            override val dockScale = MutableStateFlow(uiScale(KEY_DOCK_SCALE))
+            override fun setDockScale(percent: Int) = setUiScale(dockScale, KEY_DOCK_SCALE, percent)
+
+            private fun uiScale(key: String) =
+                prefs.getInt(key, 100).coerceIn(com.daryan.tessera.ui.UI_SCALE_MIN, com.daryan.tessera.ui.UI_SCALE_MAX)
+
+            private fun setUiScale(flow: MutableStateFlow<Int>, key: String, percent: Int) {
+                val p = percent.coerceIn(com.daryan.tessera.ui.UI_SCALE_MIN, com.daryan.tessera.ui.UI_SCALE_MAX)
+                flow.value = p
+                prefs.edit().putInt(key, p).apply()
+            }
+
             override fun rememberOpen(appIds: List<String>) {
                 if (appIds.isNotEmpty()) keep(KEY_LAST_OPEN, appIds)
             }
@@ -1157,6 +1171,8 @@ private const val TAP_WINDOW_MS = 1500L
 private const val DESKTOP_PREFS = "desktop"
 private const val KEY_PINS = "dock_pins"
 private const val KEY_AUTO_HIDE = "dock_auto_hide"
+private const val KEY_START_SCALE = "start_menu_scale"
+private const val KEY_DOCK_SCALE = "dock_scale"
 private const val KEY_RECENT = "recent_apps"
 private const val KEY_LAST_OPEN = "last_open"
 private const val RECENT_COUNT = 6
