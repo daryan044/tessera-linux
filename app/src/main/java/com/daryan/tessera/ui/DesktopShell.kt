@@ -490,7 +490,8 @@ fun DesktopShell(actions: DesktopActions) {
             val item = items.firstOrNull { it.path == event.path }
             if ((item != null || event.path.isEmpty()) && ratio > 0f) {
                 // Absolute: X's coordinates aren't mirrored in a right-to-left language (#49).
-                Box(Modifier.absoluteOffset { IntOffset((event.x / ratio).roundToInt(), (event.y / ratio).roundToInt()) }) {
+                // From the left edge too: a Box starts its children on the right in RTL.
+                Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset((event.x / ratio).roundToInt(), (event.y / ratio).roundToInt()) }) {
                     val close = { actions.dismissIconMenu(); actions.returnFocus() }
                     fun said(ok: Boolean) { if (!ok) message = stillStarting }
                     DropdownMenu(expanded = true, onDismissRequest = close, shape = RoundedCornerShape(16.dp)) {
@@ -650,6 +651,7 @@ fun DesktopShell(actions: DesktopActions) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
+                    .align(AbsoluteAlignment.TopLeft)
                     .absoluteOffset { dragAt.value.let { at -> IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half * 2) } }
                     .size(size)
                     .graphicsLayer {

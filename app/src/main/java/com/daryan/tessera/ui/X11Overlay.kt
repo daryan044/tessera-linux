@@ -209,6 +209,8 @@ fun X11Overlay(session: RunningSession?, actions: X11Actions) {
         Box(
             contentAlignment = if (onLeft) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight,
             modifier = Modifier
+                // From the screen's left: a Box starts its children on the right in RTL.
+                .align(AbsoluteAlignment.TopLeft)
                 .absoluteOffset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .width(HANDLE_WIDTH)
                 .height(HANDLE_HEIGHT)
