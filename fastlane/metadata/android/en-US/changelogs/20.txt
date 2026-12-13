@@ -1,0 +1,8 @@
+0.9.0 (alpha)
+- Updates: install newer Flathub apps from Installs or an app's sheet; update Linux.
+- Pick the icons' shape, for every app or one.
+- Desktop: sizes for title bars, dock and Start menu; a dock that hides.
+- Full screen apps hide the phone's bars, or always full screen.
+- Per-app keyboard in text fields and Back. Double tap to double click.
+- Right-to-left languages, the phone's time zone, PipeWire audio.
+- Backups restore on a fresh install. Fixes for AppImages and Flathub text.
