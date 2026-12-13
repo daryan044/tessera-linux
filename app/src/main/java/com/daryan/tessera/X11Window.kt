@@ -567,6 +567,13 @@ class X11Window : MainActivity.MainActivityTagged() {
             override val recent = MutableStateFlow(list(KEY_RECENT))
             override val lastOpen: List<String> = list(KEY_LAST_OPEN)
 
+            override val autoHideDock = MutableStateFlow(prefs.getBoolean(KEY_AUTO_HIDE, false))
+
+            override fun setAutoHideDock(on: Boolean) {
+                autoHideDock.value = on
+                prefs.edit().putBoolean(KEY_AUTO_HIDE, on).apply()
+            }
+
             override fun rememberOpen(appIds: List<String>) {
                 if (appIds.isNotEmpty()) keep(KEY_LAST_OPEN, appIds)
             }
@@ -1058,6 +1065,7 @@ class X11Window : MainActivity.MainActivityTagged() {
 private const val TAP_WINDOW_MS = 1500L
 private const val DESKTOP_PREFS = "desktop"
 private const val KEY_PINS = "dock_pins"
+private const val KEY_AUTO_HIDE = "dock_auto_hide"
 private const val KEY_RECENT = "recent_apps"
 private const val KEY_LAST_OPEN = "last_open"
 private const val RECENT_COUNT = 6

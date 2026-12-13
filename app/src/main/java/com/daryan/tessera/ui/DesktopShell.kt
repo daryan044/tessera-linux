@@ -148,6 +148,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material3.Switch
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 /** What a desktop's dock, Start menu and icons ask of its session; see X11Window. */
 interface DesktopActions {
@@ -158,6 +165,9 @@ interface DesktopActions {
     /** Launcher app ids pinned to the dock, in order. */
     val pins: StateFlow<List<String>>
     fun setPinned(appId: String, pinned: Boolean)
+    /** Whether the dock hides while windows are open, coming back from its edge (#58). */
+    val autoHideDock: StateFlow<Boolean>
+    fun setAutoHideDock(on: Boolean)
     /** Launcher app ids opened from the desktop lately, the latest first. */
     val recent: StateFlow<List<String>>
     /** The apps that had windows open when a desktop was last used, to offer them again. */
@@ -326,14 +336,30 @@ fun DesktopShell(actions: DesktopActions) {
     // How far the dock reaches in from its edge, in this view's pixels, and where it is.
     var dockReach by remember { mutableIntStateOf(0) }
     var dockBounds by remember { mutableStateOf(Rect.Zero) }
+    // A hiding dock (#58): out of sight while a window is up, until a swipe or tap on its edge
+    // brings it back for a while; each touch on it keeps it out longer.
+    val autoHide by actions.autoHideDock.collectAsStateWithLifecycle()
+    var revealed by remember { mutableStateOf(false) }
+    var dockTouched by remember { mutableIntStateOf(0) }
+    var edgeBounds by remember { mutableStateOf(Rect.Zero) }
     // An app being dragged out of the Start menu, and where the finger has it, in root pixels:
     // read only where the app is drawn, so following the finger redraws it without recomposing
     // the whole shell.
     var dragApp by remember { mutableStateOf<PermissionManifest?>(null) }
     val dragAt = remember { mutableStateOf(Offset.Zero) }
     val dropHere by remember { derivedStateOf { dragApp != null && dockBounds.contains(dragAt.value) } }
+    val dockHidden = autoHide && !revealed && !startOpen && !overview && dragApp == null && main.any { !it.hidden }
+    LaunchedEffect(revealed, dockTouched, startOpen, overview) {
+        if (revealed && !startOpen && !overview) {
+            delay(DOCK_SHOWN_MS)
+            revealed = false
+        }
+    }
     // The Start menu and the overview lie over a scrim that closes them: the whole screen is theirs.
-    LaunchedEffect(dockBounds, startOpen, overview) { actions.mouseArea(dockBounds, startOpen || overview) }
+    // A hidden dock leaves the mouse only its edge.
+    LaunchedEffect(dockBounds, edgeBounds, dockHidden, startOpen, overview) {
+        actions.mouseArea(if (dockHidden) edgeBounds else dockBounds, startOpen || overview)
+    }
     var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(message) {
         if (message != null) {
@@ -417,9 +443,10 @@ fun DesktopShell(actions: DesktopActions) {
         // X pixels per pixel of this view (the X screen is the view at the app's scale).
         val ratio = if (screen.size == 2 && viewWidth > 0) screen[0].toFloat() / viewWidth else 0f
         val gap = with(density) { 8.dp.roundToPx() }
-        LaunchedEffect(ratio, dockReach, vertical) {
+        LaunchedEffect(ratio, dockReach, vertical, autoHide) {
             if (ratio <= 0f || dockReach <= 0) return@LaunchedEffect
-            retrying { actions.reserve(vertical, ceil((dockReach + gap) * ratio).toInt()) }
+            // A hiding dock keeps no room: maximized windows take the whole screen.
+            retrying { actions.reserve(vertical, if (autoHide) 0 else ceil((dockReach + gap) * ratio).toInt()) }
         }
         val top = colors.primaryContainer.toArgb()
         val bottom = colors.surface.toArgb()
@@ -501,6 +528,7 @@ fun DesktopShell(actions: DesktopActions) {
             )
         }
 
+        val hide by animateFloatAsState(if (dockHidden) 1f else 0f, motion.defaultSpatialSpec(), label = "dockHide")
         Dock(
             vertical = vertical,
             entries = entries,
@@ -525,8 +553,42 @@ fun DesktopShell(actions: DesktopActions) {
                     val b = c.boundsInRoot()
                     dockBounds = b
                     dockReach = if (vertical) b.right.toInt() else (viewHeight - b.top).toInt()
+                }
+                // Hiding slides it past its edge; where it was measured stays its place.
+                .graphicsLayer {
+                    alpha = 1f - hide * 0.6f
+                    if (vertical) translationX = -hide * (dockReach + gap) else translationY = hide * (dockReach + gap)
+                }
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent(PointerEventPass.Initial)
+                            dockTouched++
+                        }
+                    }
                 },
         )
+        // The hidden dock's edge: a swipe in from it, or a tap, brings the dock back.
+        if (dockHidden) {
+            Box(
+                Modifier
+                    .align(if (vertical) AbsoluteAlignment.CenterLeft else Alignment.BottomCenter)
+                    .then(if (vertical) Modifier.fillMaxHeight().width(DOCK_EDGE) else Modifier.fillMaxWidth().height(DOCK_EDGE))
+                    .pointerHoverIcon(PointerIcon.Default)
+                    .onGloballyPositioned { edgeBounds = it.boundsInRoot() }
+                    .pointerInput(vertical) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false).consume()
+                            revealed = true
+                            do {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
+                        }
+                    }
+                    .semantics { contentDescription = "Show the dock" },
+            )
+        }
 
         AnimatedVisibility(
             visible = startOpen,
@@ -1101,6 +1163,23 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
                 steps = (com.daryan.tessera.X11Scale.MAX - com.daryan.tessera.X11Scale.MIN) / 25 - 1,
             )
         }
+        val autoHide by actions.autoHideDock.collectAsStateWithLifecycle()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .clickable { actions.setAutoHideDock(!autoHide) }.padding(vertical = 4.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Hide the dock", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "While windows are open. Swipe in from its edge to show it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = autoHide, onCheckedChange = actions::setAutoHideDock)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = { onDone(); actions.pickWallpaper() }) { Text("Wallpaper") }
             Spacer(Modifier.weight(1f))
@@ -1491,3 +1570,8 @@ private fun WindowCard(
         }
     }
 }
+
+/** How long a hiding dock stays out after it was brought back or last touched. */
+private const val DOCK_SHOWN_MS = 4_000L
+/** How wide the strip along a hidden dock's edge is, to bring it back from. */
+private val DOCK_EDGE = 12.dp
