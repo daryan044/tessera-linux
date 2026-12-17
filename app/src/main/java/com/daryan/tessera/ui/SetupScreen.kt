@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import com.daryan.tessera.container.PhantomLimit
 import android.content.ClipData
@@ -106,7 +107,7 @@ fun SetupScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         item {
-            Text("Container engine", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
+            Text(zh("Container engine"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 BackendMode.entries.forEachIndexed { i, m ->
                     SegmentedButton(
@@ -127,7 +128,7 @@ fun SetupScreen(
                 ) {
                     ContainedLoadingIndicator(Modifier.size(72.dp))
                     Spacer(Modifier.height(16.dp))
-                    Text("Checking your device", style = MaterialTheme.typography.bodyLarge)
+                    Text(zh("Checking your device"), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             return@LazyColumn
@@ -136,9 +137,9 @@ fun SetupScreen(
         item {
             SetupItem(
                 state = if (status.prootBinary) ItemState.Done else ItemState.Todo,
-                title = "PRoot engine",
-                body = if (status.prootBinary) "Bundled and ready."
-                else "This build doesn't include libproot.so yet. See docs/native-binaries.md.",
+                title = zh("PRoot engine"),
+                body = if (status.prootBinary) zh("Bundled and ready.")
+                else zh("This build doesn't include libproot.so yet. See docs/native-binaries.md."),
             )
         }
         if (mode == BackendMode.DROIDSPACES) {
@@ -151,28 +152,28 @@ fun SetupScreen(
             val installed = if (chroot) status.chrootRootfs == true else status.prootRootfs
             SetupItem(
                 state = if (installed) ItemState.Done else ItemState.Todo,
-                title = if (chroot) "Linux system (chroot)" else "Linux system",
+                title = if (chroot) zh("Linux system (chroot)") else zh("Linux system"),
                 body = when {
-                    installed && chroot -> "${distro.label} is in place at /data/local/linux/debian."
-                    installed -> "${distro.label} is installed."
+                    installed && chroot -> "${distro.label} 已就位：/data/local/linux/debian。"
+                    installed -> "${distro.label} 已安装。"
                     // A reinstalled Tessera is a new app to Magisk, and a frozen Magisk app (HyperOS
                     // freezes it in the background) shows no prompt: the request just times out.
                     // KernelSU and its forks never prompt: an app not in their list is refused.
                     chroot && status.chrootRootfs == null ->
-                        "Root access wasn't granted, so /data/local/linux/debian couldn't be checked. " +
-                            "Magisk: allow Tessera when it asks; no prompt? Open Magisk first. " +
-                            "KernelSU, SukiSU or APatch: turn Tessera on in its Superuser list. Then ask again."
-                    install is InstallState.Failed -> "Install failed: ${install.message}"
-                    install.running -> "Installing ${distro.label}. You can leave the app; it keeps going."
-                    chroot -> "Chroot mode has no ${distro.label} yet. It's installed as root at /data/local/linux/debian, about ${distro.downloadMb} MB to download."
-                    else -> "${distro.label} isn't installed yet. About ${distro.downloadMb} MB to download."
+                        zh("Root access wasn't granted, so /data/local/linux/debian couldn't be checked. ") +
+                            zh("Magisk: allow Tessera when it asks; no prompt? Open Magisk first. ") +
+                            zh("KernelSU, SukiSU or APatch: turn Tessera on in its Superuser list. Then ask again.")
+                    install is InstallState.Failed -> "安装失败：${install.message}"
+                    install.running -> "正在安装 ${distro.label}。你可以离开应用，它会继续进行。"
+                    chroot -> "chroot 模式还没有 ${distro.label}。它会以 root 身份安装到 /data/local/linux/debian，约需下载 ${distro.downloadMb} MB。"
+                    else -> "${distro.label} 尚未安装。约需下载 ${distro.downloadMb} MB。"
                 },
             ) {
                 if (chroot && status.chrootRootfs == null) {
                     FilledTonalButton(onClick = onRefresh, modifier = Modifier.padding(top = 8.dp)) {
                         Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Ask for root again")
+                        Text(zh("Ask for root again"))
                     }
                 } else if (!installed) {
                     InstallControls(install, if (chroot) status.su != null else status.prootBinary, onInstall, onCancelInstall)
@@ -189,9 +190,9 @@ fun SetupScreen(
         item {
             SetupItem(
                 state = if (status.su != null) ItemState.Done else ItemState.Warn,
-                title = "Root access (optional)",
-                body = if (status.su != null) "Found ${status.su}. Chroot and Droidspaces modes can enforce every permission with the kernel."
-                else "Not rooted. PRoot mode still works, but its permissions are best-effort.",
+                title = zh("Root access (optional)"),
+                body = if (status.su != null) "找到 ${status.su}。chroot 和 Droidspaces 模式可以用内核强制执行每个权限。"
+                else zh("Not rooted. PRoot mode still works, but its permissions are best-effort."),
             )
         }
         if (status.phantomProcessLimit) {
@@ -202,32 +203,32 @@ fun SetupScreen(
         item {
             SetupItem(
                 state = if (diagnosticsEnabled) ItemState.Done else ItemState.Warn,
-                title = "Help and diagnostics",
+                title = zh("Help and diagnostics"),
                 body = if (diagnosticsEnabled) {
-                    "Tessera keeps notes on how it works, and what the last few apps printed as " +
-                        "they closed. The Claude Code shortcut reads both, so it can tell you why " +
-                        "an app won't start."
+                    zh("Tessera keeps notes on how it works, and what the last few apps printed as ") +
+                        zh("they closed. The Claude Code shortcut reads both, so it can tell you why ") +
+                        zh("an app won't start.")
                 } else {
-                    "Off. Nothing is kept, so anyone helping you has only what you can describe."
+                    zh("Off. Nothing is kept, so anyone helping you has only what you can describe.")
                 },
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Keep what apps print",
+                            zh("Keep what apps print"),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )
                         Switch(checked = diagnosticsEnabled, onCheckedChange = onDiagnostics)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onCopyDiagnostics) { Text("Copy diagnostics") }
-                        TextButton(onClick = onShowIntro) { Text("Show intro") }
+                        FilledTonalButton(onClick = onCopyDiagnostics) { Text(zh("Copy diagnostics")) }
+                        TextButton(onClick = onShowIntro) { Text(zh("Show intro")) }
                     }
                     Text(
-                        "Copy puts those notes and the recent logs on your clipboard, to paste " +
-                            "into any AI you like. It names your apps and folders, so read it " +
-                            "before sending it anywhere.",
+                        zh("Copy puts those notes and the recent logs on your clipboard, to paste ") +
+                            zh("into any AI you like. It names your apps and folders, so read it ") +
+                            zh("before sending it anywhere."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -239,7 +240,7 @@ fun SetupScreen(
                 FilledTonalButton(onClick = onRefresh, modifier = Modifier.padding(top = 8.dp)) {
                     Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Check again")
+                    Text(zh("Check again"))
                 }
             }
         }
@@ -263,24 +264,24 @@ private fun BackupItem(
     val context = androidx.compose.ui.platform.LocalContext.current
     SetupItem(
         state = ItemState.Done.takeIf { installed } ?: ItemState.Todo,
-        title = "Back up and restore",
+        title = zh("Back up and restore"),
         body = when {
-            progress != null -> (if (progress.restoring) "Restoring" else "Backing up") +
-                " · ${android.text.format.Formatter.formatShortFileSize(context, progress.bytes)} so far. Keep Tessera open."
-            chroot -> "Saves chroot mode's whole Linux system, apps and home folder included, as one file. " +
-                "Restoring needs the system removed first, and as much free space again as the backup."
-            else -> "Saves the whole Linux system, apps and home folder included, as one file to keep off the phone. " +
-                "Restore it after reinstalling Tessera, instead of downloading everything again."
+            progress != null -> (if (progress.restoring) zh("Restoring") else zh("Backing up")) +
+                " · 已下载 ${android.text.format.Formatter.formatShortFileSize(context, progress.bytes)}。请保持 Tessera 打开。"
+            chroot -> zh("Saves chroot mode's whole Linux system, apps and home folder included, as one file. ") +
+                zh("Restoring needs the system removed first, and as much free space again as the backup.")
+            else -> zh("Saves the whole Linux system, apps and home folder included, as one file to keep off the phone. ") +
+                zh("Restore it after reinstalling Tessera, instead of downloading everything again.")
         },
     ) {
         if (progress != null) {
             LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                FilledTonalButton(onClick = onBackup, enabled = installed && !installing) { Text("Back up") }
+                FilledTonalButton(onClick = onBackup, enabled = installed && !installing) { Text(zh("Back up")) }
                 // Chroot's restore never replaces a system; PRoot's does, so it asks.
                 TextButton(onClick = { if (installed && !chroot) confirmRestore = true else onRestore() }, enabled = !installing && !(chroot && installed)) {
-                    Text("Restore")
+                    Text(zh("Restore"))
                 }
             }
         }
@@ -288,10 +289,10 @@ private fun BackupItem(
     if (confirmRestore) {
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
-            title = { Text("Replace this Linux system?") },
-            text = { Text("Restoring a backup deletes the Linux system that's installed now, its apps and everything in its home folder, and puts the backup's in its place. Files on the phone's own storage aren't touched.") },
-            confirmButton = { TextButton(onClick = { confirmRestore = false; onRestore() }) { Text("Choose a backup") } },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } },
+            title = { Text(zh("Replace this Linux system?")) },
+            text = { Text(zh("Restoring a backup deletes the Linux system that's installed now, its apps and everything in its home folder, and puts the backup's in its place. Files on the phone's own storage aren't touched.")) },
+            confirmButton = { TextButton(onClick = { confirmRestore = false; onRestore() }) { Text(zh("Choose a backup")) } },
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(zh("Cancel")) } },
         )
     }
 }
@@ -310,26 +311,26 @@ private fun RemoveLinux(removing: Boolean, onRemove: (restoreLimit: Boolean) -> 
         enabled = !removing,
         colors = danger,
         modifier = Modifier.padding(top = 4.dp),
-    ) { Text(if (removing) "Removing Linux…" else "Remove Linux") }
+    ) { Text(if (removing) zh("Removing Linux…") else zh("Remove Linux")) }
     if (!asking) return
     AlertDialog(
         onDismissRequest = { asking = false },
-        title = { Text("Remove Linux from this phone?") },
+        title = { Text(zh("Remove Linux from this phone?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "This deletes /data/local/linux/debian: every Linux app installed in chroot mode, " +
-                        "their settings, and all files in the Linux home folder. It can't be undone. " +
-                        "Linux apps open in chroot mode will close. Your phone's own storage isn't touched.",
+                    zh("This deletes /data/local/linux/debian: every Linux app installed in chroot mode, ") +
+                        zh("their settings, and all files in the Linux home folder. It can't be undone. ") +
+                        zh("Linux apps open in chroot mode will close. Your phone's own storage isn't touched."),
                 )
                 Text(
-                    "To remove Tessera completely, uninstall it as usual afterwards.",
+                    zh("To remove Tessera completely, uninstall it as usual afterwards."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Also put back Android's limit on background processes. Leave this off if another app, like Termux, needs it lifted.",
+                        zh("Also put back Android's limit on background processes. Leave this off if another app, like Termux, needs it lifted."),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f).padding(end = 12.dp),
                     )
@@ -344,9 +345,9 @@ private fun RemoveLinux(removing: Boolean, onRemove: (restoreLimit: Boolean) -> 
                     onRemove(restoreLimit)
                 },
                 colors = danger,
-            ) { Text("Remove") }
+            ) { Text(zh("Remove")) }
         },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text("Keep it") } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(zh("Keep it")) } },
     )
 }
 
@@ -371,20 +372,20 @@ private fun DroidspacesEngineItem(status: HostStatus) {
         },
         title = "Droidspaces",
         body = when {
-            status.su == null -> "Droidspaces needs root, and none was found."
-            status.droidspacesContainers == null -> "Looking for Droidspaces."
-            found == null -> "Couldn't find Droidspaces. Install it (github.com/ravindu644/Droidspaces-OSS), " +
-                "make a Debian or Ubuntu container in it, then check again."
-            else -> "Found at $found.\n\n$DROIDSPACES_WARNING"
+            status.su == null -> zh("Droidspaces needs root, and none was found.")
+            status.droidspacesContainers == null -> zh("Looking for Droidspaces.")
+            found == null -> zh("Couldn't find Droidspaces. Install it (github.com/ravindu644/Droidspaces-OSS), ") +
+                zh("make a Debian or Ubuntu container in it, then check again.")
+            else -> "找到于 $found。\n\n$DROIDSPACES_WARNING"
         },
     )
 }
 
 /** Why Droidspaces mode is less safe than chroot; shown where the engine and its container are picked. */
-internal const val DROIDSPACES_WARNING =
+internal val DROIDSPACES_WARNING =
     "Less secure than chroot mode. Everything else running in the container (its services, your logins " +
         "into it) can reach every app's windows and keystrokes, and apps see all of the container's devices. " +
-        "Use chroot mode for apps you don't trust."
+        zh("Use chroot mode for apps you don't trust.")
 
 @Composable
 private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesActions?, busy: String?) {
@@ -398,17 +399,17 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
             picked != null -> ItemState.Warn
             else -> ItemState.Todo
         },
-        title = "Container",
+        title = zh("Container"),
         body = when {
-            containers.isEmpty() -> "Droidspaces has no containers yet. Make a Debian or Ubuntu one in the Droidspaces app, then check again."
-            picked == null -> "Pick the container Tessera runs apps in."
-            !picked.supported -> "${picked.name} is ${picked.release?.label}. Tessera installs and runs apps with apt and " +
-                "Debian's packages, so it can only use Debian and Ubuntu containers (and their derivatives) for now."
-            !picked.bridged -> "${picked.name} needs a one-time setup before Tessera can use it."
-            !picked.running -> "${picked.name} is stopped."
-            !picked.missingTools.isNullOrEmpty() -> "${picked.name} lacks ${picked.missingTools.joinToString()}, which Tessera " +
-                "needs to start apps in their own namespaces and as their own user."
-            else -> "${picked.name} is running. Apps open inside it, and the Apps tab lists what it has."
+            containers.isEmpty() -> zh("Droidspaces has no containers yet. Make a Debian or Ubuntu one in the Droidspaces app, then check again.")
+            picked == null -> zh("Pick the container Tessera runs apps in.")
+            !picked.supported -> "${picked.name} 是 ${picked.release?.label}。Tessera 使用 apt 安装和运行应用，并" +
+                zh("Debian's packages, so it can only use Debian and Ubuntu containers (and their derivatives) for now.")
+            !picked.bridged -> "${picked.name} 需要先进行一次设置，Tessera 才能使用它。"
+            !picked.running -> "${picked.name} 已停止。"
+            !picked.missingTools.isNullOrEmpty() -> "${picked.name} 缺少 ${picked.missingTools.joinToString()}，而 Tessera " +
+                zh("needs to start apps in their own namespaces and as their own user.")
+            else -> "${picked.name} 正在运行。应用在其中打开，“应用”标签页会列出它拥有的应用。"
         },
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -430,7 +431,7 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
                             listOfNotNull(
                                 c.release?.label,
                                 if (c.running) "running" else "stopped",
-                                if (!c.supported) "not supported" else if (c.bridged) "set up" else "needs setup",
+                                if (!c.supported) zh("not supported") else if (c.bridged) zh("set up") else zh("needs setup"),
                                 c.config.netMode,
                             ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
@@ -449,19 +450,19 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
                 when {
                     // Nothing to set up in a system Tessera can't install into.
                     !picked.supported -> {}
-                    !picked.bridged -> Button(onClick = { confirm = true }) { Text("Set up for Tessera") }
-                    !picked.running -> Button(onClick = actions.start) { Text("Start") }
+                    !picked.bridged -> Button(onClick = { confirm = true }) { Text(zh("Set up for Tessera")) }
+                    !picked.running -> Button(onClick = actions.start) { Text(zh("Start")) }
                     !picked.missingTools.isNullOrEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = actions.installTools) { Text("Install util-linux") }
-                        TextButton(onClick = actions.stop) { Text("Stop") }
+                        Button(onClick = actions.installTools) { Text(zh("Install util-linux")) }
+                        TextButton(onClick = actions.stop) { Text(zh("Stop")) }
                     }
-                    else -> FilledTonalButton(onClick = actions.stop) { Text("Stop") }
+                    else -> FilledTonalButton(onClick = actions.stop) { Text(zh("Stop")) }
                 }
                 val hints = listOfNotNull(
-                    "Phone storage isn't in this container, so apps won't see Android folders. Turn on Android storage for it in Droidspaces."
+                    zh("Phone storage isn't in this container, so apps won't see Android folders. Turn on Android storage for it in Droidspaces.")
                         .takeIf { !picked.config.androidStorage },
-                    "This container has no network, so apps in it won't either.".takeIf { picked.config.netMode == "none" },
-                    "Tessera installs apps with apt: use a Debian or Ubuntu container."
+                    zh("This container has no network, so apps in it won't either.").takeIf { picked.config.netMode == "none" },
+                    zh("Tessera installs apps with apt: use a Debian or Ubuntu container.")
                         .takeIf { picked.release == null },
                 )
                 hints.forEach {
@@ -474,23 +475,23 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
     if (confirm && picked != null) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Set up ${picked.name}?") },
+            title = { Text("设置 ${picked.name}？") },
             text = {
                 Text(
-                    "Tessera adds two folders to this container's settings in Droidspaces, so it can start apps inside it; " +
-                        "a copy of the original settings is kept. " +
-                        (if (picked.running) "The container restarts now, which ends everything running in it. " else "") +
-                        "Tessera then installs graphics and app libraries in it with apt, and its GPU driver and theme files " +
-                        "in /opt/tessera-gpu and /opt/tessera-theme.\n\n" +
-                        "Apps run as Tessera's own user, so the container's \"user\" account takes Tessera's uid and " +
+                    zh("Tessera adds two folders to this container's settings in Droidspaces, so it can start apps inside it; ") +
+                        zh("a copy of the original settings is kept. ") +
+                        (if (picked.running) zh("The container restarts now, which ends everything running in it. ") else "") +
+                        zh("Tessera then installs graphics and app libraries in it with apt, and its GPU driver and theme files ") +
+                        zh("in /opt/tessera-gpu and /opt/tessera-theme.\n\n") +
+                        zh("Apps run as Tessera's own user, so the container's \"user\" account takes Tessera's uid and ") +
                         "/home/user is handed over to it. Best on a container made for Tessera, not one you work in.\n\n" +
                         DROIDSPACES_WARNING,
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirm = false; actions.prepare() }) { Text(if (picked.running) "Set up and restart" else "Set up") }
+                TextButton(onClick = { confirm = false; actions.prepare() }) { Text(if (picked.running) zh("Set up and restart") else zh("Set up")) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(zh("Cancel")) } },
         )
     }
 }
@@ -541,11 +542,11 @@ private fun InstallControls(
     Spacer(Modifier.height(12.dp))
     if (install.running) {
         val label = when (install) {
-            InstallState.Resolving -> "Finding the image"
+            InstallState.Resolving -> zh("Finding the image")
             is InstallState.Downloading ->
-                "Downloading ${install.done / 1_000_000} of ${install.total / 1_000_000} MB"
-            InstallState.Extracting -> "Unpacking files"
-            InstallState.Configuring -> "Setting up"
+                "正在下载 ${install.done / 1_000_000} / ${install.total / 1_000_000} MB"
+            InstallState.Extracting -> zh("Unpacking files")
+            InstallState.Configuring -> zh("Setting up")
             else -> ""
         }
         Text(label, style = MaterialTheme.typography.labelLarge)
@@ -558,12 +559,12 @@ private fun InstallControls(
         } else {
             LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        TextButton(onClick = onCancel) { Text("Cancel") }
+        TextButton(onClick = onCancel) { Text(zh("Cancel")) }
     } else {
         Button(onClick = onInstall, enabled = canInstall) {
             Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (install is InstallState.Failed) "Try again" else "Install")
+            Text(if (install is InstallState.Failed) zh("Try again") else zh("Install"))
         }
     }
 }
@@ -574,13 +575,13 @@ private fun PhantomProcessItem(rooted: Boolean, onLift: () -> Unit) {
     val command = "adb shell \"" + PhantomLimit.COMMANDS.joinToString("; ") + "\""
     SetupItem(
         state = ItemState.Warn,
-        title = "Background process limit",
-        body = if (rooted) "Android 12+ kills apps that run more than 32 processes, which a busy Linux system does. With root, this can be lifted here."
-        else "Android 12+ kills apps that run more than 32 processes, which a busy Linux system does. Run this once from a computer:",
+        title = zh("Background process limit"),
+        body = if (rooted) zh("Android 12+ kills apps that run more than 32 processes, which a busy Linux system does. With root, this can be lifted here.")
+        else zh("Android 12+ kills apps that run more than 32 processes, which a busy Linux system does. Run this once from a computer:"),
     ) {
         if (rooted) {
             Spacer(Modifier.height(10.dp))
-            Button(onClick = onLift) { Text("Lift it") }
+            Button(onClick = onLift) { Text(zh("Lift it")) }
             return@SetupItem
         }
         Spacer(Modifier.height(10.dp))
@@ -596,7 +597,7 @@ private fun PhantomProcessItem(rooted: Boolean, onLift: () -> Unit) {
         )
         TextButton(onClick = {
             context.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("adb command", command))
-        }) { Text("Copy command") }
+                .setPrimaryClip(ClipData.newPlainText(zh("adb command"), command))
+        }) { Text(zh("Copy command")) }
     }
 }

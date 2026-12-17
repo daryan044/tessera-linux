@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.input
+import com.daryan.tessera.zh
 
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
@@ -115,7 +116,7 @@ class PcInput(private val context: Context, private val su: String?) {
                 onSuccess = {
                     sink = it
                     link = PcLink.USB
-                    status = "The PC sees a USB mouse and keyboard."
+                    status = zh("The PC sees a USB mouse and keyboard.")
                     watchCable()
                 },
                 onFailure = {

@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -61,7 +62,7 @@ fun ConfigEditor(
     store: ConfigStore,
     engine: String,
     onClose: () -> Unit,
-    savedMessage: String = "Saved. The original is kept as ${file.path.substringAfterLast('/')}.bak-launcher",
+    savedMessage: String = "已保存。原始文件保留为 ${file.path.substringAfterLast('/')}.bak-launcher",
 ) {
     var original by remember(file) { mutableStateOf<String?>(null) }
     var text by remember(file) { mutableStateOf("") }
@@ -95,13 +96,13 @@ fun ConfigEditor(
                 title = { Text(file.title) },
                 subtitle = { Text("${file.path} · $engine") },
                 navigationIcon = {
-                    IconButton(onClick = close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                    IconButton(onClick = close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Back")) }
                 },
                 actions = {
                     if (file.kind != ConfigKind.TEXT) {
                         IconButton(onClick = { showText = !showText }) {
-                            if (showText) Icon(Icons.Rounded.Edit, "Show form")
-                            else Icon(LauncherIcons.Code, "Show file text")
+                            if (showText) Icon(Icons.Rounded.Edit, zh("Show form"))
+                            else Icon(LauncherIcons.Code, zh("Show file text"))
                         }
                     }
                     Button(
@@ -121,12 +122,12 @@ fun ConfigEditor(
                                         original = saved
                                         snackbar.showSnackbar(savedMessage)
                                     }
-                                    .onFailure { snackbar.showSnackbar("Couldn't save: ${it.message}") }
+                                    .onFailure { snackbar.showSnackbar("无法保存：${it.message}") }
                                 saving = false
                             }
                         },
                         modifier = Modifier.padding(end = 8.dp),
-                    ) { Text("Save") }
+                    ) { Text(zh("Save")) }
                 },
             )
         },
@@ -135,14 +136,14 @@ fun ConfigEditor(
             when {
                 !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
                 error != null -> Text(
-                    "Couldn't open ${file.path}: $error",
+                    "无法打开 ${file.path}：$error",
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(24.dp),
                 )
                 !showText -> {
                     if (original == null) {
                         Text(
-                            "This file doesn't exist yet; saving creates it.",
+                            zh("This file doesn't exist yet; saving creates it."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -152,7 +153,7 @@ fun ConfigEditor(
                 }
                 else -> {
                     Text(
-                        if (original == null) "${file.hint}. This file doesn't exist yet; saving creates it."
+                        if (original == null) "${file.hint}。此文件尚不存在；保存时会创建。"
                         else file.hint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -185,10 +186,10 @@ fun ConfigEditor(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Discard changes?") },
-            text = { Text("Your edits to ${file.title} haven't been saved.") },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; onClose() }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+            title = { Text(zh("Discard changes?")) },
+            text = { Text("你对 ${file.title} 的修改尚未保存。") },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; onClose() }) { Text(zh("Discard")) } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(zh("Keep editing")) } },
         )
     }
 }

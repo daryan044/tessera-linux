@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -123,17 +124,17 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                title = { Text(zh("Settings")) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Back")) } },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
-            Group("How Linux apps look") {
+            Group(zh("How Linux apps look")) {
                 Row(
-                    LauncherIcons.Palette, "Match the phone's theme",
-                    if (appearance.enabled) "Apps take the phone's colors and dark mode. Hold an app's icon to leave it out"
-                    else "Off: apps look the way they do on a Linux desktop",
+                    LauncherIcons.Palette, zh("Match the phone's theme"),
+                    if (appearance.enabled) zh("Apps take the phone's colors and dark mode. Hold an app's icon to leave it out")
+                    else zh("Off: apps look the way they do on a Linux desktop"),
                     action = { androidx.compose.material3.Switch(checked = appearance.enabled, onCheckedChange = { onAppearance(appearance.copy(enabled = it)) }) },
                 )
                 if (appearance.enabled) {
@@ -151,29 +152,29 @@ fun SettingsScreen(
                     ThemePicker(appearance, linuxThemes, onAppearance, onImportTheme, onDeleteTheme)
                     if (Build.VERSION.SDK_INT >= 31 && appearance.linuxTheme == null) {
                         Row(
-                            LauncherIcons.Palette, "Wallpaper colors",
-                            if (appearance.dynamicColor) "Colors come from your wallpaper, like Android's own apps" else "A fixed blue palette",
+                            LauncherIcons.Palette, zh("Wallpaper colors"),
+                            if (appearance.dynamicColor) zh("Colors come from your wallpaper, like Android's own apps") else zh("A fixed blue palette"),
                             action = { androidx.compose.material3.Switch(checked = appearance.dynamicColor, onCheckedChange = { onAppearance(appearance.copy(dynamicColor = it)) }) },
                         )
                     }
                 }
             }
 
-            Group("Display") {
+            Group(zh("Display")) {
                 Row(
-                    LauncherIcons.Monitor, "GPU acceleration",
+                    LauncherIcons.Monitor, zh("GPU acceleration"),
                     when (gpuEnabled) {
-                        null -> "Not available on this phone: apps draw without the GPU"
-                        true -> "Apps draw with the phone's GPU. Hold an app's icon to turn it off for that app"
-                        false -> "Off: apps draw without the GPU, slower but always right"
+                        null -> zh("Not available on this phone: apps draw without the GPU")
+                        true -> zh("Apps draw with the phone's GPU. Hold an app's icon to turn it off for that app")
+                        false -> zh("Off: apps draw without the GPU, slower but always right")
                     },
                     action = gpuEnabled?.let { on -> { androidx.compose.material3.Switch(checked = on, onCheckedChange = onGpuEnabled) } },
                 )
-                Row(Icons.Rounded.Settings, "Size and resolution", "How big Linux windows draw, and more display options", onClick = onDisplaySettings)
+                Row(Icons.Rounded.Settings, zh("Size and resolution"), zh("How big Linux windows draw, and more display options"), onClick = onDisplaySettings)
             }
 
-            Group("Touch in Linux windows") {
-                Note("What a finger does in apps that haven't been given their own mode. An app's own is set from its window's panel.")
+            Group(zh("Touch in Linux windows")) {
+                Note(zh("What a finger does in apps that haven't been given their own mode. An app's own is set from its window's panel."))
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     InputChoices(
                         mode = X11Input.defaultMode(context),
@@ -184,61 +185,61 @@ fun SettingsScreen(
                 }
             }
 
-            Group("Linux and Android") {
+            Group(zh("Linux and Android")) {
                 Row(
-                    LauncherIcons.Apps, "Open links on the phone",
-                    if (androidLinks) "A web link tapped in a Linux app opens Android's Open with: the phone's browsers, or Open in Linux for a Linux one. Applies to apps opened from now on"
-                    else "Off: links open in a Linux browser, if one is installed",
+                    LauncherIcons.Apps, zh("Open links on the phone"),
+                    if (androidLinks) zh("A web link tapped in a Linux app opens Android's Open with: the phone's browsers, or Open in Linux for a Linux one. Applies to apps opened from now on")
+                    else zh("Off: links open in a Linux browser, if one is installed"),
                     action = { androidx.compose.material3.Switch(checked = androidLinks, onCheckedChange = onAndroidLinks) },
                 )
-                Note("Either way, Linux apps list Open in Android among the apps a file or link can be opened with, and phone numbers, mail addresses and map links go to the phone.")
+                Note(zh("Either way, Linux apps list Open in Android among the apps a file or link can be opened with, and phone numbers, mail addresses and map links go to the phone."))
             }
 
-            Group("Tessera's screens") {
+            Group(zh("Tessera's screens")) {
                 Row(
-                    LauncherIcons.Monitor, "Low power mode",
-                    if (lowPower) "On: no blur behind Tessera's bars, simpler transitions"
-                    else "For slow phones and tablets: turns off blur and other costly effects in Tessera. Linux apps aren't changed",
+                    LauncherIcons.Monitor, zh("Low power mode"),
+                    if (lowPower) zh("On: no blur behind Tessera's bars, simpler transitions")
+                    else zh("For slow phones and tablets: turns off blur and other costly effects in Tessera. Linux apps aren't changed"),
                     action = { androidx.compose.material3.Switch(checked = lowPower, onCheckedChange = onLowPower) },
                 )
                 customTabs.forEach { tab ->
-                    Row(LauncherIcons.Apps, "Tab: ${tab.name}", "${tab.appIds.size} apps", action = {
-                        IconButton(onClick = { onRemoveTab(tab.name) }) { Icon(Icons.Rounded.Delete, "Remove tab") }
+                    Row(LauncherIcons.Apps, "标签页：${tab.name}", "${tab.appIds.size} 个应用", action = {
+                        IconButton(onClick = { onRemoveTab(tab.name) }) { Icon(Icons.Rounded.Delete, zh("Remove tab")) }
                     })
                 }
-                Row(Icons.Rounded.Add, "New tab", "Your own group of apps, next to the category tabs", onClick = onAddTab)
+                Row(Icons.Rounded.Add, zh("New tab"), zh("Your own group of apps, next to the category tabs"), onClick = onAddTab)
             }
 
-            Group("Store and installs") {
-                Row(LauncherIcons.Store, "Installs", if (activeInstalls == 0) "Nothing installing. Tap for what was installed and removed" else "$activeInstalls installing or waiting", onClick = onOpenQueue)
+            Group(zh("Store and installs")) {
+                Row(LauncherIcons.Store, zh("Installs"), if (activeInstalls == 0) zh("Nothing installing. Tap for what was installed and removed") else "${activeInstalls} 个正在安装或等待", onClick = onOpenQueue)
                 Row(
-                    LauncherIcons.Store, "Debian's app list",
+                    LauncherIcons.Store, zh("Debian's app list"),
                     when (catalog) {
-                        is CatalogState.Ready -> "${catalog.apps.size} apps · updated ${DateUtils.getRelativeTimeSpanString(catalog.updated)}"
+                        is CatalogState.Ready -> "${catalog.apps.size} 个应用 · 更新于 ${DateUtils.getRelativeTimeSpanString(catalog.updated)}"
                         is CatalogState.Loading -> catalog.step
-                        is CatalogState.Failed -> "Couldn't load: ${catalog.message}"
-                        CatalogState.Empty -> "Not downloaded yet (about 20 MB)"
+                        is CatalogState.Failed -> "无法加载：${catalog.message}"
+                        CatalogState.Empty -> zh("Not downloaded yet (about 20 MB)")
                     },
-                    action = { IconButton(onClick = onRefreshCatalog) { Icon(Icons.Rounded.Refresh, "Refresh the list") } },
+                    action = { IconButton(onClick = onRefreshCatalog) { Icon(Icons.Rounded.Refresh, zh("Refresh the list")) } },
                 )
                 Row(
-                    LauncherIcons.Store, "Faster Flathub installs",
-                    if (flathubFsync) "Off: safe and slow, most of all without root"
-                    else "On. If the phone loses power during an install, install that app again",
+                    LauncherIcons.Store, zh("Faster Flathub installs"),
+                    if (flathubFsync) zh("Off: safe and slow, most of all without root")
+                    else zh("On. If the phone loses power during an install, install that app again"),
                     action = { androidx.compose.material3.Switch(checked = !flathubFsync, onCheckedChange = { onFlathubFsync(!it) }) },
                 )
             }
 
-            Group("Linux system") {
+            Group(zh("Linux system")) {
                 Row(
-                    LauncherIcons.Terminal, "Running apps", if (runningSessions == 0) "Nothing running" else "$runningSessions running",
-                    action = if (runningSessions > 0) ({ TextButton(onClick = onStopAll) { Text("Stop all") } }) else null,
+                    LauncherIcons.Terminal, zh("Running apps"), if (runningSessions == 0) zh("Nothing running") else "${runningSessions} 个正在运行",
+                    action = if (runningSessions > 0) ({ TextButton(onClick = onStopAll) { Text(zh("Stop all")) } }) else null,
                 )
                 // Eight rows few people need: folded away until asked for.
                 var showFiles by rememberSaveable { mutableStateOf(false) }
                 Row(
-                    LauncherIcons.Code, "System files",
-                    filesUnavailable ?: if (showFiles) "Tap one to edit it. The first save keeps a backup" else ".bashrc, apt sources, DNS, hosts and more, for editing",
+                    LauncherIcons.Code, zh("System files"),
+                    filesUnavailable ?: if (showFiles) zh("Tap one to edit it. The first save keeps a backup") else zh(".bashrc, apt sources, DNS, hosts and more, for editing"),
                     onClick = if (filesUnavailable == null) ({ showFiles = !showFiles }) else null,
                 )
                 if (showFiles && filesUnavailable == null) {
@@ -250,24 +251,24 @@ fun SettingsScreen(
                 val release = updates.available
                 Row(
                     Icons.Rounded.Refresh,
-                    if (release != null) "Tessera ${release.version} is out" else "Updates",
+                    if (release != null) "Tessera ${release.version} 已发布" else zh("Updates"),
                     when {
-                        updates.checking -> "Checking…"
-                        release != null -> "You have $currentVersion. Tap to see what's new and get it"
-                        updates.error != null -> "Couldn't check: ${updates.error}. Tap to try again"
-                        updates.checkedAt > 0 -> "$currentVersion is the latest · checked ${DateUtils.getRelativeTimeSpanString(updates.checkedAt)}. Tap to check now"
-                        else -> "You have $currentVersion. Tap to check now"
+                        updates.checking -> zh("Checking…")
+                        release != null -> "你当前是 $currentVersion。点击查看新内容并获取"
+                        updates.error != null -> "无法检查：${updates.error}。点击重试"
+                        updates.checkedAt > 0 -> "$currentVersion 已是最新 · 检查于 ${DateUtils.getRelativeTimeSpanString(updates.checkedAt)}。点击立即检查"
+                        else -> "你当前是 $currentVersion。点击立即检查"
                     },
                     onClick = if (release != null) onOpenUpdate else onCheckUpdates,
                 )
                 Row(
-                    Icons.Rounded.Refresh, "Tell me about new versions",
-                    if (updates.enabled) "Tessera looks once a day and tells you. Nothing is downloaded or installed by itself"
-                    else "Off: Tessera only looks when you tap Updates",
+                    Icons.Rounded.Refresh, zh("Tell me about new versions"),
+                    if (updates.enabled) zh("Tessera looks once a day and tells you. Nothing is downloaded or installed by itself")
+                    else zh("Off: Tessera only looks when you tap Updates"),
                     action = { androidx.compose.material3.Switch(checked = updates.enabled, onCheckedChange = onUpdateChecks) },
                 )
-                Row(Icons.Rounded.PlayArrow, "Introduction", "The tour from the first run", onClick = onIntro)
-                Row(Icons.Rounded.Info, "About", "Version, creator and licenses", onClick = onAbout)
+                Row(Icons.Rounded.PlayArrow, zh("Introduction"), zh("The tour from the first run"), onClick = onIntro)
+                Row(Icons.Rounded.Info, zh("About"), zh("Version, creator and licenses"), onClick = onAbout)
             }
         }
     }
@@ -288,7 +289,7 @@ private fun ThemePicker(
 ) {
     val families = themes.groupBy { it.family }
     Text(
-        "Theme",
+        zh("Theme"),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
@@ -300,8 +301,8 @@ private fun ThemePicker(
         if (dark) androidx.compose.material3.dynamicDarkColorScheme(context) else androidx.compose.material3.dynamicLightColorScheme(context)
     } else MaterialTheme.colorScheme
     ThemeChoice(
-        title = "Phone colors",
-        detail = "Material You, from your wallpaper",
+        title = zh("Phone colors"),
+        detail = zh("Material You, from your wallpaper"),
         selected = appearance.linuxTheme == null,
         swatches = listOf(phone.surface, phone.primary, phone.onSurface),
         onClick = { onAppearance(appearance.copy(linuxTheme = null)) },
@@ -311,9 +312,9 @@ private fun ThemePicker(
         ThemeChoice(
             title = family,
             detail = when {
-                variants.any { it.dark } && variants.any { !it.dark } -> "Light and dark"
-                shown.dark -> "Dark"
-                else -> "Light"
+                variants.any { it.dark } && variants.any { !it.dark } -> zh("Light and dark")
+                shown.dark -> zh("Dark")
+                else -> zh("Light")
             } + (shown.radius?.let { " · ${if (it == 0) "square" else "${it}px"} corners" } ?: ""),
             selected = appearance.linuxTheme == family,
             swatches = listOf(shown.colors.background, shown.colors.accent, shown.colors.foreground).map { Color(0xFF000000.toInt() or it) },
@@ -322,8 +323,8 @@ private fun ThemePicker(
         )
     }
     Row(
-        Icons.Rounded.Add, "Import a Linux theme",
-        "A GTK theme as shared online (.tar.xz, .tar.gz or .zip). Linux apps use it as it is; Tessera takes its colors and corners",
+        Icons.Rounded.Add, zh("Import a Linux theme"),
+        zh("A GTK theme as shared online (.tar.xz, .tar.gz or .zip). Linux apps use it as it is; Tessera takes its colors and corners"),
         onClick = onImport,
     )
 }
@@ -349,7 +350,7 @@ private fun ThemeChoice(
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape),
                     )
                 }
-                if (onDelete != null) IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, "Remove theme") }
+                if (onDelete != null) IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, zh("Remove theme")) }
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

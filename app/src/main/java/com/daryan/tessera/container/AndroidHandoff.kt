@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import android.content.Context
 import android.content.Intent
@@ -182,7 +183,7 @@ class AndroidOpener(private val context: Context, private val paths: ContainerPa
             is AndroidHandoff.Request.Path -> fileIntent(running, request.path, su)
         }
         if (view == null) return tell("Couldn't hand that file to Android; open it from Tessera's Files tab")
-        val chooser = Intent.createChooser(view, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val chooser = Intent.createChooser(view, zh("Open with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             runCatching { context.startActivity(chooser) }.onFailure {
                 Log.w(TAG, "nothing opened $request", it)

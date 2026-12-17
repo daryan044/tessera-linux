@@ -775,7 +775,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         fun tab(title: String, list: List<PermissionManifest>, custom: Boolean = false) =
             LauncherTab(title, arrange(list, title, layout, pinned), custom)
         return buildList {
-            add(tab("All", apps))
+            add(tab(zh("All"), apps))
             val favs = favorites.mapNotNull { byId[it] }
             if (favs.isNotEmpty()) add(tab(FAVORITES_TAB, favs))
             // Always there, even empty: it's where new shortcuts are made.
@@ -952,18 +952,18 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         refresh()
     }
 
-    fun startContainer() = controlContainer("Starting") { host, binary, c -> host.start(binary, c.name) }
+    fun startContainer() = controlContainer(zh("Starting")) { host, binary, c -> host.start(binary, c.name) }
 
     /** Installs what Tessera's launch script needs in the picked, running container ([Droidspaces.LAUNCH_TOOLS]). */
     fun installContainerTools() = controlContainer("Installing util-linux in") { host, binary, c -> host.installLaunchTools(binary, c.name) }
 
-    fun stopContainer() = controlContainer("Stopping") { host, binary, c -> host.stop(binary, c.name) }
+    fun stopContainer() = controlContainer(zh("Stopping")) { host, binary, c -> host.stop(binary, c.name) }
 
     /**
      * Shares Tessera's folders into the picked container (its saved config) and restarts it if it
      * runs: Droidspaces binds folders when a container boots, not into a running one.
      */
-    fun prepareContainer() = controlContainer("Setting up") { host, binary, c ->
+    fun prepareContainer() = controlContainer(zh("Setting up")) { host, binary, c ->
         host.prepare(binary, c.name, Droidspaces.bridgeBinds(paths), restart = c.running)
     }
 

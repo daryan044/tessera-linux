@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.widgets
+import com.daryan.tessera.zh
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -125,7 +126,7 @@ object PhoneWidgets {
         val target = widget.target
         if (target == null) {
             // Added from the phone's own widget list and not set up, or its setup was cancelled.
-            views.setTextViewText(R.id.widget_name, "Tap to choose")
+            views.setTextViewText(R.id.widget_name, zh("Tap to choose"))
             views.setImageViewResource(R.id.widget_icon, R.drawable.ic_launcher)
             views.setOnClickPendingIntent(R.id.widget_root, setup(context, id))
             return views
@@ -153,9 +154,9 @@ object PhoneWidgets {
 
     /** The Running widget's heading: how many, as its icons may not show them all. */
     internal fun runningTitle(count: Int, shown: Int = SLOTS.size): String = when {
-        count == 0 -> "Nothing's running"
-        count > shown -> "$count running, $shown shown"
-        else -> "$count running"
+        count == 0 -> zh("Nothing's running")
+        count > shown -> "$count 个正在运行，显示 $shown 个"
+        else -> "$count 个正在运行"
     }
 
     private fun opensTessera(context: Context, views: RemoteViews) {

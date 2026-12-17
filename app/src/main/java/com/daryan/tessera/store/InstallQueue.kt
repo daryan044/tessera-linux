@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.store
+import com.daryan.tessera.zh
 
 import android.os.ParcelFileDescriptor
 import com.daryan.tessera.container.ContainerBackend
@@ -147,7 +148,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             paths.sessionTmp(session).apply { deleteRecursively(); mkdirs() }
             paths.sessionShm(session).apply { deleteRecursively(); mkdirs() }
             val manifest = PermissionManifest(
-                id = "queue-check", name = "Check", exec = listOf("/bin/sh", "-c", script),
+                id = "queue-check", name = zh("Check"), exec = listOf("/bin/sh", "-c", script),
                 permissions = Permissions(network = true, root = true),
             )
             try {
@@ -171,7 +172,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
     }
 
     private fun run(job: QueueJob, backend: ContainerBackend): Boolean {
-        set(job.id, JobState.Running(null, "Starting"))
+        set(job.id, JobState.Running(null, zh("Starting")))
         val session = Session(id = "q${job.id}")
         paths.sessionTmp(session).apply { deleteRecursively(); mkdirs() }
         paths.sessionShm(session).apply { deleteRecursively(); mkdirs() }
@@ -192,7 +193,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             val flatpak = job.flatpakApp?.let(::FlatpakProgress)
             val tail = ArrayDeque<String>()
             val log = StringBuilder()
-            var state: JobState = JobState.Running(null, "Starting")
+            var state: JobState = JobState.Running(null, zh("Starting"))
             var published = 0L
             val pty = ParcelFileDescriptor.adoptFd(fd)
             val answer = java.io.FileOutputStream(pty.fileDescriptor)
@@ -268,7 +269,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
          * later) kills with SIGKILL and leaves no output, so a bare "Stopped" told no one anything.
          */
         fun ended(signal: Int, byUser: Boolean): String = when {
-            byUser -> "Stopped"
+            byUser -> zh("Stopped")
             signal == 9 -> "Killed (signal 9), most likely by Android's background process limit; see Setup"
             // SIGSYS: a system call Android's filter for apps doesn't allow.
             signal == 31 -> "Stopped by Android's system call filter (signal 31); please report it with Copy diagnostics"
@@ -457,7 +458,7 @@ class AptProgress {
     fun feed(line: String): Pair<Float?, String>? {
         if (line.startsWith("##phase ")) {
             phase = line.removePrefix("##phase ").trim()
-            return if (phase == "update") 0f to "Refreshing package lists" else 0.1f to "Preparing"
+            return if (phase == "update") 0f to "Refreshing package lists" else 0.1f to zh("Preparing")
         }
         val parts = line.split(':', limit = 4)
         if (parts.size < 4) return null
@@ -465,8 +466,8 @@ class AptProgress {
         val msg = parts[3].trim()
         return when {
             phase == "update" && parts[0] == "dlstatus" -> pct * 0.1f to "Refreshing package lists"
-            parts[0] == "dlstatus" -> 0.1f + pct * 0.45f to msg.ifBlank { "Downloading" }
-            parts[0] == "pmstatus" -> 0.55f + pct * 0.45f to msg.ifBlank { "Installing" }
+            parts[0] == "dlstatus" -> 0.1f + pct * 0.45f to msg.ifBlank { zh("Downloading") }
+            parts[0] == "pmstatus" -> 0.55f + pct * 0.45f to msg.ifBlank { zh("Installing") }
             else -> null
         }
     }

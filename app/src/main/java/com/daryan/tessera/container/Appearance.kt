@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,9 +14,9 @@ import java.io.File
 /** Light or dark for Linux apps. */
 @Serializable
 enum class ColorMode(val label: String) {
-    SYSTEM("System"),
-    LIGHT("Light"),
-    DARK("Dark"),
+    SYSTEM(zh("System")),
+    LIGHT(zh("Light")),
+    DARK(zh("Dark")),
 }
 
 /**

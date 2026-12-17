@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,54 +61,54 @@ fun HomeSettingsSheet(
 ) {
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text("Home settings", style = MaterialTheme.typography.titleLarge)
+            Text(zh("Home settings"), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
             FilledTonalButton(onClick = { onDismiss(); onEditLayout() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Drag icons into place")
+                Text(zh("Drag icons into place"))
             }
             Spacer(Modifier.height(8.dp))
             FilledTonalButton(onClick = { onDismiss(); onWidgets() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Add a widget")
+                Text(zh("Add a widget"))
             }
 
-            Section("Grid")
-            Choices(HomeLayout.COLUMNS, layout.columns, { if (it == 0) "Fit screen" else "$it across" }, store::setColumns)
+            Section(zh("Grid"))
+            Choices(HomeLayout.COLUMNS, layout.columns, { if (it == 0) zh("Fit screen") else "每行 $it 个" }, store::setColumns)
 
-            Section("Icon size")
+            Section(zh("Icon size"))
             Choices(HomeIconSize.entries, layout.iconSize, { it.label }, store::setIconSize)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Show names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(zh("Show names"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Switch(checked = layout.showLabels, onCheckedChange = store::setShowLabels)
             }
             Spacer(peek)
 
-            Section("Icon shape")
-            ShapeChoices(layout.iconShape, "Mixed", store::setIconShape)
+            Section(zh("Icon shape"))
+            ShapeChoices(layout.iconShape, zh("Mixed"), store::setIconShape)
             Text(
-                "Apps given a shape of their own keep it. Hold an app and choose Icon color and shape.",
+                zh("Apps given a shape of their own keep it. Hold an app and choose Icon color and shape."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
 
-            Section("Sort by")
+            Section(zh("Sort by"))
             Choices(HomeSort.entries, layout.sort, { it.label }, store::setSort)
             Text(
-                "Pinned apps stay first. “Your order” is what you drag, kept for each tab.",
+                zh("Pinned apps stay first. “Your order” is what you drag, kept for each tab."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
             if (layout.order.isNotEmpty()) {
-                TextButton(onClick = store::resetOrder) { Text("Forget my order") }
+                TextButton(onClick = store::resetOrder) { Text(zh("Forget my order")) }
             }
 
-            Section("Hidden apps")
+            Section(zh("Hidden apps"))
             val hidden = apps.filter { it.id in layout.hidden }.sortedBy { it.name.lowercase() }
             if (hidden.isEmpty()) {
                 Text(
-                    "None. Hold an app and choose Hide; search still finds it.",
+                    zh("None. Hold an app and choose Hide; search still finds it."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -115,7 +116,7 @@ fun HomeSettingsSheet(
             hidden.forEach { app ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Text(app.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { store.setHidden(app.id, false) }) { Text("Show") }
+                    TextButton(onClick = { store.setHidden(app.id, false) }) { Text(zh("Show")) }
                 }
             }
         }
@@ -163,9 +164,9 @@ private fun ShapeChoices(selected: String?, none: String, onPick: (String?) -> U
                     .clip(polygon.toShape())
                     .background(if (chosen) c.primary else c.secondaryContainer)
                     .clickable { onPick(key) }
-                    .semantics { contentDescription = "Shape $key" },
+                    .semantics { contentDescription = "形状 $key" },
             ) {
-                if (chosen) Icon(Icons.Rounded.Check, "Chosen", tint = c.onPrimary, modifier = Modifier.size(20.dp))
+                if (chosen) Icon(Icons.Rounded.Check, zh("Chosen"), tint = c.onPrimary, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -201,11 +202,11 @@ fun IconColorSheet(
                 ) { AppGlyph(app, 24.dp, onContainer) }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Icon", style = MaterialTheme.typography.titleLarge)
+                    Text(zh("Icon"), style = MaterialTheme.typography.titleLarge)
                     Text(app.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Section("Color")
+            Section(zh("Color"))
             FlowRow(
                 maxItemsInEachRow = 6,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -222,17 +223,17 @@ fun IconColorSheet(
                             .background(color)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             .clickable { onPick(argb) }
-                            .semantics { contentDescription = "Color ${i + 1}" },
+                            .semantics { contentDescription = "颜色 ${i + 1}" },
                     ) {
-                        if (current == argb) Icon(Icons.Rounded.Check, "Chosen", tint = contentColorOn(color))
+                        if (current == argb) Icon(Icons.Rounded.Check, zh("Chosen"), tint = contentColorOn(color))
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
-            TextButton(onClick = { onPick(null) }, enabled = current != null) { Text("Use the theme's color") }
+            TextButton(onClick = { onPick(null) }, enabled = current != null) { Text(zh("Use the theme's color")) }
             Spacer(peek)
-            Section("Shape")
-            ShapeChoices(currentShape, "Same as home", onPickShape)
+            Section(zh("Shape"))
+            ShapeChoices(currentShape, zh("Same as home"), onPickShape)
         }
     }
 }

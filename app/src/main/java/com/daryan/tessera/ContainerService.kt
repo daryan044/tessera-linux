@@ -41,7 +41,7 @@ class ContainerService : Service() {
                 NotificationChannel(CHANNEL, "Running Linux", NotificationManager.IMPORTANCE_LOW),
             )
         }
-        startForeground(NOTIFICATION_ID, notification("Starting"))
+        startForeground(NOTIFICATION_ID, notification(zh("Starting")))
         // apt and builds keep running with the screen off.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tessera:container")
@@ -80,7 +80,7 @@ class ContainerService : Service() {
     private fun describe(install: InstallState, running: Int, jobs: List<QueueJob>): String = buildList {
         jobs.firstOrNull { it.state is JobState.Running }?.let { job ->
             val p = (job.state as JobState.Running).progress
-            val verb = if (job.action == QueueAction.INSTALL) "Installing" else "Removing"
+            val verb = if (job.action == QueueAction.INSTALL) zh("Installing") else zh("Removing")
             add("$verb ${job.title}" + (p?.let { " ${(it * 100).toInt()}%" } ?: ""))
         }
         jobs.count { it.state == JobState.Queued }.takeIf { it > 0 }?.let { add("$it waiting") }
@@ -104,7 +104,7 @@ class ContainerService : Service() {
             ),
         )
         .addAction(
-            0, "Stop all",
+            0, zh("Stop all"),
             PendingIntent.getService(
                 this, 1, Intent(this, ContainerService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE,

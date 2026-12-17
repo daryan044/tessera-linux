@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,29 +73,29 @@ fun SideMenu(status: MenuStatus, actions: MenuActions) {
             Header(status)
 
             status.update?.let { version ->
-                Item("Tessera $version is out", "See what's new and get it", LauncherIcons.History, onClick = actions.update)
+                Item("Tessera $version 已发布", zh("See what's new and get it"), LauncherIcons.History, onClick = actions.update)
             }
 
-            Heading("Open")
-            Item("Terminal", "A Linux command line", LauncherIcons.Terminal, enabled = status.blocker == null, onClick = actions.terminal)
-            Item("Root shell", "For apt and changes to the system", LauncherIcons.Shield, enabled = status.blocker == null, onClick = actions.rootShell)
-            Item("PC trackpad", "Use this phone as a computer's mouse and keyboard", LauncherIcons.Mouse, onClick = actions.trackpad)
+            Heading(zh("Open"))
+            Item(zh("Terminal"), zh("A Linux command line"), LauncherIcons.Terminal, enabled = status.blocker == null, onClick = actions.terminal)
+            Item(zh("Root shell"), zh("For apt and changes to the system"), LauncherIcons.Shield, enabled = status.blocker == null, onClick = actions.rootShell)
+            Item(zh("PC trackpad"), zh("Use this phone as a computer's mouse and keyboard"), LauncherIcons.Mouse, onClick = actions.trackpad)
 
             Divider()
-            Heading("Install")
-            Item("Install from a file", "A .deb, a .flatpak or an AppImage you downloaded", Icons.Rounded.Add, enabled = status.blocker == null, onClick = actions.installFile)
+            Heading(zh("Install"))
+            Item(zh("Install from a file"), zh("A .deb, a .flatpak or an AppImage you downloaded"), Icons.Rounded.Add, enabled = status.blocker == null, onClick = actions.installFile)
             Item(
-                "Installs",
-                if (status.activeInstalls > 0) "${status.activeInstalls} going now" else "What was installed and removed, with its output",
+                zh("Installs"),
+                if (status.activeInstalls > 0) "当前有 ${status.activeInstalls} 个任务" else zh("What was installed and removed, with its output"),
                 LauncherIcons.History,
                 badge = status.activeInstalls.takeIf { it > 0 },
                 onClick = actions.installs,
             )
 
             Divider()
-            Item("Settings", "Look, display, touch, store, system files", Icons.Rounded.Settings, onClick = actions.settings)
-            Item("Copy diagnostics", "For reporting a problem: paste it where you ask for help", LauncherIcons.TextFile, onClick = actions.copyDiagnostics)
-            Item("About", "Version, creator and licenses", Icons.Rounded.Info, onClick = actions.about)
+            Item(zh("Settings"), zh("Look, display, touch, store, system files"), Icons.Rounded.Settings, onClick = actions.settings)
+            Item(zh("Copy diagnostics"), zh("For reporting a problem: paste it where you ask for help"), LauncherIcons.TextFile, onClick = actions.copyDiagnostics)
+            Item(zh("About"), zh("Version, creator and licenses"), Icons.Rounded.Info, onClick = actions.about)
         }
     }
 }
@@ -113,12 +114,12 @@ private fun Header(status: MenuStatus) {
         Column(Modifier.padding(20.dp)) {
             Text("Tessera", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(4.dp))
-            Text(status.blocker ?: "Linux is ready", style = MaterialTheme.typography.bodyMedium)
+            Text(status.blocker ?: zh("Linux is ready"), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Fact(status.mode.label)
                 Spacer(Modifier.width(16.dp))
-                Fact(if (status.running == 0) "Nothing running" else "${status.running} running")
+                Fact(if (status.running == 0) zh("Nothing running") else "${status.running} 个运行中")
             }
         }
     }

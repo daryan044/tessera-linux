@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,15 +22,15 @@ import androidx.compose.ui.unit.dp
 import com.daryan.tessera.container.GpuFix
 
 private fun GpuFix.title() = when (this) {
-    GpuFix.NO_COMPRESSION -> "Fix black blocks"
-    GpuFix.DIRECT_RENDERING -> "Fix missing or wrong parts"
-    GpuFix.SYNC_DRAWS -> "Fix flicker"
+    GpuFix.NO_COMPRESSION -> zh("Fix black blocks")
+    GpuFix.DIRECT_RENDERING -> zh("Fix missing or wrong parts")
+    GpuFix.SYNC_DRAWS -> zh("Fix flicker")
 }
 
 private fun GpuFix.detail() = when (this) {
-    GpuFix.NO_COMPRESSION -> "Turns off the GPU's image compression. For windows that show a grid of black squares (VS Code and other Chromium apps)"
-    GpuFix.DIRECT_RENDERING -> "Draws the whole window at once instead of in tiles, for parts that are drawn wrong or not at all"
-    GpuFix.SYNC_DRAWS -> "Waits for every draw to finish, for flicker and half-drawn frames. Much slower"
+    GpuFix.NO_COMPRESSION -> zh("Turns off the GPU's image compression. For windows that show a grid of black squares (VS Code and other Chromium apps)")
+    GpuFix.DIRECT_RENDERING -> zh("Draws the whole window at once instead of in tiles, for parts that are drawn wrong or not at all")
+    GpuFix.SYNC_DRAWS -> zh("Waits for every draw to finish, for flicker and half-drawn frames. Much slower")
 }
 
 /**
@@ -55,15 +56,15 @@ fun GraphicsFixesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Look and graphics for $appName") },
+        title = { Text("$appName 的外观与图形") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (themed != null) {
-                    FixLine("Phone's theme", "Colors and dark mode from Android. Off for apps that look wrong themed", themed, enabled = true, onThemed)
+                    FixLine(zh("Phone's theme"), zh("Colors and dark mode from Android. Off for apps that look wrong themed"), themed, enabled = true, onThemed)
                 }
                 if (themed != null && gpu != null) HorizontalDivider()
                 if (gpu != null) {
-                    FixLine("GPU acceleration", "Off draws in software: slower, but always right", gpu, enabled = true, onGpu)
+                    FixLine(zh("GPU acceleration"), zh("Off draws in software: slower, but always right"), gpu, enabled = true, onGpu)
                     HorizontalDivider()
                     GpuFix.entries.forEach { fix ->
                         FixLine(fix.title(), fix.detail(), fix in fixes, enabled = gpu) { onFix(fix, it) }
@@ -72,19 +73,19 @@ fun GraphicsFixesDialog(
                 if (compositing != null) {
                     if (themed != null || gpu != null) HorizontalDivider()
                     FixLine(
-                        "Compositing",
-                        "For black boxes where something should be see-through: selection handles, rounded corners, shadows around menus. Uses a little more power",
+                        zh("Compositing"),
+                        zh("For black boxes where something should be see-through: selection handles, rounded corners, shadows around menus. Uses a little more power"),
                         compositing, enabled = true, onCompositing,
                     )
                 }
                 Text(
-                    "Changes apply the next time the app opens.",
+                    zh("Changes apply the next time the app opens."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(zh("Done")) } },
     )
 }
 

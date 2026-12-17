@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalLayoutApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,18 +70,18 @@ fun ConfigForm(kind: ConfigKind, text: String, onText: (String) -> Unit, modifie
 fun formProblem(kind: ConfigKind, text: String): String? = when (kind) {
     ConfigKind.SHELL -> ShellRc.parse(text).lines.let { lines ->
         when {
-            lines.any { it is RcLine.Export && it.key.isEmpty() } -> "Give every variable a name"
-            lines.any { it is RcLine.Alias && it.name.isEmpty() } -> "Give every alias a name"
+            lines.any { it is RcLine.Export && it.key.isEmpty() } -> zh("Give every variable a name")
+            lines.any { it is RcLine.Alias && it.name.isEmpty() } -> zh("Give every alias a name")
             else -> null
         }
     }
-    ConfigKind.ENVIRONMENT -> "Give every variable a name".takeIf { EnvironmentFile.parse(text).lines.any { it is RcLine.Export && it.key.isEmpty() } }
+    ConfigKind.ENVIRONMENT -> zh("Give every variable a name").takeIf { EnvironmentFile.parse(text).lines.any { it is RcLine.Export && it.key.isEmpty() } }
     ConfigKind.SOURCES -> AptSources.parse(text).sources.let { s ->
         when {
-            s.any { it.uris.isBlank() } -> "Every source needs an address"
-            s.any { it.suites.isBlank() } -> "Every source needs a release, like trixie"
-            s.any { it.components.isEmpty() } -> "Pick at least one component for every source"
-            s.any { it.types.isEmpty() } -> "Pick binary and/or source packages for every source"
+            s.any { it.uris.isBlank() } -> zh("Every source needs an address")
+            s.any { it.suites.isBlank() } -> zh("Every source needs a release, like trixie")
+            s.any { it.components.isEmpty() } -> zh("Pick at least one component for every source")
+            s.any { it.types.isEmpty() } -> zh("Pick binary and/or source packages for every source")
             else -> null
         }
     }
@@ -93,25 +94,25 @@ fun formProblem(kind: ConfigKind, text: String): String? = when (kind) {
 private fun ShellForm(rc: ShellRc, onChange: (ShellRc) -> Unit) {
     fun set(i: Int, line: RcLine?) = onChange(rc.copy(lines = rc.lines.toMutableList().also { if (line == null) it.removeAt(i) else it[i] = line }))
 
-    Section("Environment variables", "Set for every shell that reads this file. Use \$HOME or \$PATH to build on existing values.")
+    Section(zh("Environment variables"), zh("Set for every shell that reads this file. Use \$HOME or \$PATH to build on existing values."))
     rc.lines.forEachIndexed { i, line ->
         if (line is RcLine.Export) {
-            PairRow(line.key, "Name", line.value, "Value", onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
+            PairRow(line.key, zh("Name"), line.value, zh("Value"), onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
                 onSecond = { set(i, line.copy(value = it)) }, onDelete = { set(i, null) }, firstWeight = 0.4f)
         }
     }
-    AddButton("Add variable") { onChange(rc.copy(lines = rc.lines + RcLine.Export("", ""))) }
+    AddButton(zh("Add variable")) { onChange(rc.copy(lines = rc.lines + RcLine.Export("", ""))) }
 
-    Section("Aliases", "Short names for commands, like ll for ls -l.")
+    Section(zh("Aliases"), zh("Short names for commands, like ll for ls -l."))
     rc.lines.forEachIndexed { i, line ->
         if (line is RcLine.Alias) {
-            PairRow(line.name, "Name", line.command, "Command", onFirst = { set(i, line.copy(name = it.filterNot(Char::isWhitespace))) },
+            PairRow(line.name, zh("Name"), line.command, zh("Command"), onFirst = { set(i, line.copy(name = it.filterNot(Char::isWhitespace))) },
                 onSecond = { set(i, line.copy(command = it)) }, onDelete = { set(i, null) }, firstWeight = 0.3f)
         }
     }
-    AddButton("Add alias") { onChange(rc.copy(lines = rc.lines + RcLine.Alias("", ""))) }
+    AddButton(zh("Add alias")) { onChange(rc.copy(lines = rc.lines + RcLine.Alias("", ""))) }
 
-    if (rc.otherCount > 0) KeptNote("${rc.otherCount} other lines (comments, functions, conditions) are kept as written. Edit them in the text view.")
+    if (rc.otherCount > 0) KeptNote("另外 ${rc.otherCount} 行（注释、函数、条件）保持原样。可在文本视图中编辑。")
 }
 
 private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_'
@@ -119,14 +120,14 @@ private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_'
 @Composable
 private fun EnvironmentForm(env: EnvironmentFile, onChange: (EnvironmentFile) -> Unit) {
     fun set(i: Int, line: RcLine?) = onChange(env.copy(lines = env.lines.toMutableList().also { if (line == null) it.removeAt(i) else it[i] = line }))
-    Section("Variables", "Set for every login session. Plain values: no \$VARIABLES here.")
+    Section(zh("Variables"), zh("Set for every login session. Plain values: no \$VARIABLES here."))
     env.lines.forEachIndexed { i, line ->
         if (line is RcLine.Export) {
-            PairRow(line.key, "Name", line.value, "Value", onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
+            PairRow(line.key, zh("Name"), line.value, zh("Value"), onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
                 onSecond = { set(i, line.copy(value = it)) }, onDelete = { set(i, null) }, firstWeight = 0.4f)
         }
     }
-    AddButton("Add variable") { onChange(env.copy(lines = env.lines + RcLine.Export("", ""))) }
+    AddButton(zh("Add variable")) { onChange(env.copy(lines = env.lines + RcLine.Export("", ""))) }
 }
 
 // ---------------------------------------------------------------- apt sources
@@ -135,22 +136,22 @@ private fun EnvironmentForm(env: EnvironmentFile, onChange: (EnvironmentFile) ->
 private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
     fun set(i: Int, s: AptSource?) = onChange(model.copy(sources = model.sources.toMutableList().also { if (s == null) it.removeAt(i) else it[i] = s }))
 
-    Section("Repositories", "Where apt finds packages. Turn one off instead of deleting it if you might want it back.")
+    Section(zh("Repositories"), zh("Where apt finds packages. Turn one off instead of deleting it if you might want it back."))
     model.sources.forEachIndexed { i, s ->
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(s.uris.substringAfter("://").ifBlank { "New source" }, style = MaterialTheme.typography.titleMedium)
-                        Text(if (s.enabled) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(s.uris.substringAfter("://").ifBlank { zh("New source") }, style = MaterialTheme.typography.titleMedium)
+                        Text(if (s.enabled) zh("On") else zh("Off"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = s.enabled, onCheckedChange = { set(i, s.copy(enabled = it)) })
-                    IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, "Delete source") }
+                    IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, zh("Delete source")) }
                 }
                 Spacer(Modifier.height(8.dp))
-                Field(s.uris, "Address", { set(i, s.copy(uris = it.trim())) })
-                Field(s.suites, "Releases (e.g. trixie trixie-updates)", { set(i, s.copy(suites = it)) })
-                Label("Components")
+                Field(s.uris, zh("Address"), { set(i, s.copy(uris = it.trim())) })
+                Field(s.suites, zh("Releases (e.g. trixie trixie-updates)"), { set(i, s.copy(suites = it)) })
+                Label(zh("Components"))
                 val components = (AptSources.KNOWN_COMPONENTS + s.components).distinct()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     components.forEach { c ->
@@ -159,19 +160,19 @@ private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
                         })
                     }
                 }
-                Label("Packages")
+                Label(zh("Packages"))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("deb" to "Apps (binary)", "deb-src" to "Source code").forEach { (t, label) ->
+                    listOf("deb" to "Apps (binary)", "deb-src" to zh("Source code")).forEach { (t, label) ->
                         FilterChip(selected = t in s.types, label = { Text(label) }, onClick = {
                             set(i, s.copy(types = if (t in s.types) s.types - t else listOf("deb", "deb-src").filter { it in s.types || it == t }))
                         })
                     }
                 }
-                Field(s.signedBy, "Signing key file", { set(i, s.copy(signedBy = it.trim())) })
+                Field(s.signedBy, zh("Signing key file"), { set(i, s.copy(signedBy = it.trim())) })
             }
         }
     }
-    AddButton("Add source") { onChange(model.copy(sources = model.sources + AptSource(suites = model.sources.firstOrNull()?.suites?.substringBefore(' ') ?: "trixie"))) }
+    AddButton(zh("Add source")) { onChange(model.copy(sources = model.sources + AptSource(suites = model.sources.firstOrNull()?.suites?.substringBefore(' ') ?: "trixie"))) }
 }
 
 // ---------------------------------------------------------------- resolv.conf, hosts
@@ -179,32 +180,32 @@ private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
 @Composable
 private fun ResolvForm(model: ResolvConf, onChange: (ResolvConf) -> Unit) {
     fun set(i: Int, l: ResolvLine?) = onChange(model.copy(lines = model.lines.toMutableList().also { if (l == null) it.removeAt(i) else it[i] = l }))
-    Section("DNS servers", "Asked in order to turn names like debian.org into addresses.")
+    Section(zh("DNS servers"), zh("Asked in order to turn names like debian.org into addresses."))
     model.lines.forEachIndexed { i, l ->
         if (l is ResolvLine.Server) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(l.address, { set(i, ResolvLine.Server(it.trim())) }, label = { Text("Server address") },
+                OutlinedTextField(l.address, { set(i, ResolvLine.Server(it.trim())) }, label = { Text(zh("Server address")) },
                     singleLine = true, textStyle = mono(), modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-                IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, "Remove") }
+                IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, zh("Remove")) }
             }
         }
     }
-    AddButton("Add server") { onChange(model.copy(lines = model.lines + ResolvLine.Server(""))) }
+    AddButton(zh("Add server")) { onChange(model.copy(lines = model.lines + ResolvLine.Server(""))) }
     val other = model.lines.count { it is ResolvLine.Other && it.text.isNotBlank() }
-    if (other > 0) KeptNote("$other other lines (search domains, options, comments) are kept as written.")
+    if (other > 0) KeptNote("另外 $other 行（搜索域、选项、注释）保持原样。")
 }
 
 @Composable
 private fun HostsForm(model: HostsFile, onChange: (HostsFile) -> Unit) {
     fun set(i: Int, l: HostsLine?) = onChange(model.copy(lines = model.lines.toMutableList().also { if (l == null) it.removeAt(i) else it[i] = l }))
-    Section("Host names", "Names that resolve to a fixed address without asking DNS.")
+    Section(zh("Host names"), zh("Names that resolve to a fixed address without asking DNS."))
     model.lines.forEachIndexed { i, l ->
         if (l is HostsLine.Entry) {
-            PairRow(l.address, "Address", l.names, "Names", onFirst = { set(i, l.copy(address = it.trim())) },
+            PairRow(l.address, zh("Address"), l.names, zh("Names"), onFirst = { set(i, l.copy(address = it.trim())) },
                 onSecond = { set(i, l.copy(names = it)) }, onDelete = { set(i, null) }, firstWeight = 0.45f)
         }
     }
-    AddButton("Add host") { onChange(model.copy(lines = model.lines + HostsLine.Entry("", ""))) }
+    AddButton(zh("Add host")) { onChange(model.copy(lines = model.lines + HostsLine.Entry("", ""))) }
 }
 
 // ---------------------------------------------------------------- pieces
@@ -240,7 +241,7 @@ private fun PairRow(
         OutlinedTextField(first, onFirst, label = { Text(firstLabel) }, singleLine = true, textStyle = mono(), modifier = Modifier.weight(firstWeight))
         Spacer(Modifier.width(8.dp))
         OutlinedTextField(second, onSecond, label = { Text(secondLabel) }, singleLine = true, textStyle = mono(), modifier = Modifier.weight(1f - firstWeight))
-        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, "Remove") }
+        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, zh("Remove")) }
     }
 }
 

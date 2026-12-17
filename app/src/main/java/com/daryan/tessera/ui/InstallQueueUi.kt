@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
@@ -53,16 +54,16 @@ import com.daryan.tessera.store.QueueJob
 
 /** What the queue says about [job], in a few words. */
 fun QueueJob.statusText(): String = when (val s = state) {
-    JobState.Queued -> "Waiting"
+    JobState.Queued -> zh("Waiting")
     is JobState.Running -> buildString {
         append(s.message)
         s.progress?.let { append(" · ${(it * 100).toInt()}%") }
     }
-    JobState.Done -> if (action == QueueAction.INSTALL) "Installed" else "Removed"
-    is JobState.Failed -> "Failed: ${s.message}"
+    JobState.Done -> if (action == QueueAction.INSTALL) zh("Installed") else zh("Removed")
+    is JobState.Failed -> "失败：${s.message}"
 }
 
-internal fun QueueJob.verb() = if (action == QueueAction.INSTALL) "Installing" else "Removing"
+internal fun QueueJob.verb() = if (action == QueueAction.INSTALL) zh("Installing") else zh("Removing")
 
 /**
  * The bar under the app bar while installs are queued: the current one with its progress, and
@@ -92,12 +93,12 @@ fun QueueStrip(jobs: List<QueueJob>, onOpenQueue: () -> Unit) {
             // the strip's rounded end cut it off.
             if (active > 1) {
                 FilledTonalButton(onClick = onOpenQueue, contentPadding = PaddingValues(start = 12.dp, end = 14.dp)) {
-                    Icon(LauncherIcons.Store, "Install queue", Modifier.size(20.dp))
+                    Icon(LauncherIcons.Store, zh("Install queue"), Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("+${active - 1}", maxLines = 1)
                 }
             } else {
-                FilledTonalIconButton(onClick = onOpenQueue) { Icon(LauncherIcons.Store, "Install queue") }
+                FilledTonalIconButton(onClick = onOpenQueue) { Icon(LauncherIcons.Store, zh("Install queue")) }
             }
         }
     }

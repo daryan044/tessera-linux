@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import com.daryan.tessera.container.GuestProcess
 import androidx.compose.foundation.background
@@ -69,8 +70,8 @@ fun SessionsScreen(
     val background = processes.orEmpty().filter { it.session !in ids }.groupBy { it.session }
     if (sessions.isEmpty() && background.isEmpty()) {
         EmptyState(
-            title = "No sessions running",
-            body = "Open an app from the Apps tab. Running apps stay here, even when you leave.",
+            title = zh("No sessions running"),
+            body = zh("Open an app from the Apps tab. Running apps stay here, even when you leave."),
             padding = padding,
         )
         return
@@ -100,7 +101,7 @@ fun SessionsScreen(
                     modifier = Modifier.fillMaxWidth().animateItem(),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("In the background", style = MaterialTheme.typography.titleMedium)
+                        Text(zh("In the background"), style = MaterialTheme.typography.titleMedium)
                         background.toSortedMap().forEach { (session, procs) ->
                             Spacer(Modifier.height(12.dp))
                             Text(backgroundLabel(session), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -148,17 +149,17 @@ private fun SessionCard(
                         buildString {
                             append(s.statusLabel)
                             append(" · ${s.backend}")
-                            s.session.display?.let { append(" · display :$it") }
+                            s.session.display?.let { append(" · 显示 :$it") }
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (s.running) {
-                    ConfirmButton("End task", onConfirm = { onStop(s.session.id) })
+                    ConfirmButton(zh("End task"), onConfirm = { onStop(s.session.id) })
                 } else {
                     IconButton(onClick = { onDismiss(s.session.id) }) {
-                        Icon(Icons.Rounded.Close, "Dismiss")
+                        Icon(Icons.Rounded.Close, zh("Dismiss"))
                     }
                 }
             }
@@ -174,13 +175,13 @@ private fun SessionCard(
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Missing ${missing.label}",
+                        "缺少 ${missing.label}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
-                    androidx.compose.material3.FilledTonalButton(onClick = { onInstallMissing(s.app, missing) }) { Text("Find and install") }
+                    androidx.compose.material3.FilledTonalButton(onClick = { onInstallMissing(s.app, missing) }) { Text(zh("Find and install")) }
                 }
             }
         }
@@ -207,13 +208,13 @@ fun SessionLogSheet(sessions: List<RunningSession>, initial: String?, onDismiss:
     ) {
         if (s == null) {
             Text(
-                "Nothing has run yet. Apps' output shows here while they run and after they stop.",
+                zh("Nothing has run yet. Apps' output shows here while they run and after they stop."),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp),
             )
             return@ModalBottomSheet
         }
-        val text = s.log.replace(ANSI, "").trim().ifEmpty { "${s.app.name} printed nothing." }
+        val text = s.log.replace(ANSI, "").trim().ifEmpty { "${s.app.name} 没有任何输出。" }
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             if (sessions.size > 1) {
                 Row(
@@ -236,8 +237,8 @@ fun SessionLogSheet(sessions: List<RunningSession>, initial: String?, onDismiss:
                 }
                 FilledTonalButton(onClick = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("${s.app.name} log", "${s.app.name}: ${s.statusLabel}\n$text"))
-                }) { Text("Copy") }
+                        .setPrimaryClip(android.content.ClipData.newPlainText("${s.app.name} 日志", "${s.app.name}: ${s.statusLabel}\n$text"))
+                }) { Text(zh("Copy")) }
             }
             Spacer(Modifier.height(12.dp))
             // The last lines first; a tap opens all of it, selectable (Copy takes all either way).
@@ -269,7 +270,7 @@ fun SessionLogSheet(sessions: List<RunningSession>, initial: String?, onDismiss:
             }
             if (lines.size > PREVIEW_LINES) {
                 androidx.compose.material3.TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Show less" else "Show all ${lines.size} lines")
+                    Text(if (expanded) zh("Show less") else "显示全部 ${lines.size} 行")
                 }
             }
         }

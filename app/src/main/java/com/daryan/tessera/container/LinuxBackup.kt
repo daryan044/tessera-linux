@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import android.system.ErrnoException
 import android.system.Os
@@ -81,7 +82,7 @@ object LinuxBackup {
             // The marker first, so restoring can read it before it touches anything; tar then
             // meets it again inside the folder, which does no harm.
             val tar = ProcessBuilder(TAR, "-cf", "-", "-X", exclude.path, "-C", parent.path, "${rootfs.name}/$MARKER", rootfs.name).start()
-            pump(tar, out, progress, "Backing up")
+            pump(tar, out, progress, zh("Backing up"))
         } finally {
             // Deepest first, so each folder is still open while what's in it is closed again.
             opened.asReversed().forEach { (path, mode) -> runCatching { Os.chmod(path, mode) } }
@@ -209,7 +210,7 @@ object LinuxBackup {
      */
     fun backupChroot(su: String, root: String, out: OutputStream, progress: (Long) -> Unit) {
         val script = "cd ${shellQuote(root)} && [ -e usr/bin/env ] && exec $TAR --numeric-owner -cf - ."
-        pump(ProcessBuilder(su, "-c", script).start(), out, progress, "Backing up")
+        pump(ProcessBuilder(su, "-c", script).start(), out, progress, zh("Backing up"))
     }
 
     /**

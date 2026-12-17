@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
@@ -169,7 +170,7 @@ fun TabPills(
             color = colors.surfaceContainerHighest,
             contentColor = colors.onSurfaceVariant,
         ) {
-            Icon(Icons.Rounded.Add, "New tab", Modifier.padding(8.dp).size(20.dp))
+            Icon(Icons.Rounded.Add, zh("New tab"), Modifier.padding(8.dp).size(20.dp))
         }
     }
 }
@@ -246,9 +247,9 @@ fun AppsPager(
                     .padding(bottom = padding.calculateBottomPadding() + 12.dp, start = 16.dp, end = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
-                    Text("Hold an icon and drag it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                    Text(zh("Hold an icon and drag it"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.size(12.dp))
-                    TextButton(onClick = { onEditing(false) }) { Text("Done") }
+                    TextButton(onClick = { onEditing(false) }) { Text(zh("Done")) }
                 }
             }
         }
@@ -309,11 +310,11 @@ fun AppsSearchBar(
             textFieldState = query,
             searchBarState = state,
             onSearch = { results.firstOrNull()?.let(open) },
-            placeholder = { Text(if (count == 1) "Search 1 app" else "Search $count apps") },
+            placeholder = { Text(if (count == 1) zh("Search 1 app") else "搜索 $count 个应用") },
             leadingIcon = {
                 if (expanded) {
                     IconButton(onClick = { scope.launch { state.animateToCollapsed() } }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close search")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Close search"))
                     }
                 } else {
                     Icon(LauncherIcons.Search, null)
@@ -321,7 +322,7 @@ fun AppsSearchBar(
             },
             trailingIcon = {
                 if (expanded && query.text.isNotEmpty()) {
-                    IconButton(onClick = { query.clearText() }) { Icon(Icons.Rounded.Close, "Clear") }
+                    IconButton(onClick = { query.clearText() }) { Icon(Icons.Rounded.Close, zh("Clear")) }
                 }
             },
         )
@@ -335,7 +336,7 @@ fun AppsSearchBar(
     )
     ExpandedFullScreenContainedSearchBar(state = state, inputField = input) {
         if (results.isEmpty()) {
-            EmptyState(title = "No apps match", body = "Apps not installed yet are in the Store.", padding = PaddingValues(0.dp))
+            EmptyState(title = zh("No apps match"), body = zh("Apps not installed yet are in the Store."), padding = PaddingValues(0.dp))
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
@@ -394,8 +395,8 @@ private fun TabsPager(
         if (tab.apps.isEmpty() && !shortcuts && layout.widgets.none { it.tab == tab.title }) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onLongPress = onHeld) }) {
                 EmptyState(
-                    title = "Nothing here yet",
-                    body = if (tab.custom) "Open an app and add it to “${tab.title}”." else "No apps in this category.",
+                    title = zh("Nothing here yet"),
+                    body = if (tab.custom) "打开一个应用并将其添加到“${tab.title}”。" else zh("No apps in this category."),
                     padding = padding,
                 )
             }
@@ -431,17 +432,17 @@ private fun TabsPager(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 DropdownMenuItem(
-                    text = { Text("Edit layout") },
+                    text = { Text(zh("Edit layout")) },
                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                     onClick = { heldAt = null; onEditing(true) },
                 )
                 DropdownMenuItem(
-                    text = { Text("Home settings") },
+                    text = { Text(zh("Home settings")) },
                     leadingIcon = { Icon(Icons.Rounded.Settings, null) },
                     onClick = { heldAt = null; onHomeSettings() },
                 )
                 DropdownMenuItem(
-                    text = { Text("Widgets") },
+                    text = { Text(zh("Widgets")) },
                     leadingIcon = { Icon(LauncherIcons.Apps, null) },
                     onClick = { heldAt = null; onWidgets() },
                 )
@@ -684,8 +685,8 @@ private fun AppTile(
         if (pinned || favorite) {
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 val tint = MaterialTheme.colorScheme.primary
-                if (pinned) Icon(LauncherIcons.Pin, "Pinned", Modifier.size(14.dp), tint = tint)
-                if (favorite) Icon(Icons.Rounded.Star, "Favorite", Modifier.size(14.dp), tint = tint)
+                if (pinned) Icon(LauncherIcons.Pin, zh("Pinned"), Modifier.size(14.dp), tint = tint)
+                if (favorite) Icon(Icons.Rounded.Star, zh("Favorite"), Modifier.size(14.dp), tint = tint)
             }
             Spacer(Modifier.height(2.dp))
         } else {
@@ -700,7 +701,7 @@ private fun AppTile(
                 textAlign = TextAlign.Center,
             )
             Text(
-                if (app.gui) "Window" else "Terminal",
+                if (app.gui) zh("Window") else zh("Terminal"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -713,12 +714,12 @@ private fun AppTile(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         DropdownMenuItem(
-            text = { Text(if (pinned) "Unpin" else "Pin to top") },
+            text = { Text(if (pinned) zh("Unpin") else zh("Pin to top")) },
             leadingIcon = { Icon(LauncherIcons.Pin, null) },
             onClick = { menu = false; onTogglePin() },
         )
         DropdownMenuItem(
-            text = { Text(if (favorite) "Remove from favorites" else "Add to favorites") },
+            text = { Text(if (favorite) zh("Remove from favorites") else zh("Add to favorites")) },
             leadingIcon = { Icon(Icons.Rounded.Star, null) },
             onClick = { menu = false; onToggleFavorite() },
         )
@@ -726,36 +727,36 @@ private fun AppTile(
             val context = LocalContext.current
             val homeIcon = rememberHomeIcon(app)
             DropdownMenuItem(
-                text = { Text("Add to home screen") },
+                text = { Text(zh("Add to home screen")) },
                 leadingIcon = { Icon(Icons.Rounded.Home, null) },
                 onClick = { menu = false; HomeShortcuts.pin(context, app, homeIcon()) },
             )
         }
         DropdownMenuItem(
-            text = { Text("Icon color and shape") },
+            text = { Text(zh("Icon color and shape")) },
             leadingIcon = { Icon(Icons.Rounded.Create, null) },
             onClick = { menu = false; onIconColor() },
         )
         DropdownMenuItem(
-            text = { Text("Hide") },
+            text = { Text(zh("Hide")) },
             leadingIcon = { Icon(Icons.Rounded.Close, null) },
             onClick = { menu = false; onHide() },
         )
         DropdownMenuItem(
-            text = { Text("Customize home") },
+            text = { Text(zh("Customize home")) },
             leadingIcon = { Icon(Icons.Rounded.Settings, null) },
             onClick = { menu = false; onCustomize() },
         )
         if (onGraphics != null) {
             DropdownMenuItem(
-                text = { Text("Look and graphics") },
+                text = { Text(zh("Look and graphics")) },
                 leadingIcon = { Icon(LauncherIcons.Monitor, null) },
                 onClick = { menu = false; onGraphics() },
             )
         }
         if (onEditExec != null) {
             DropdownMenuItem(
-                text = { Text("Edit command") },
+                text = { Text(zh("Edit command")) },
                 leadingIcon = { Icon(LauncherIcons.Code, null) },
                 onClick = { menu = false; onEditExec() },
             )
@@ -763,13 +764,13 @@ private fun AppTile(
         HorizontalDivider()
         if (onEdit != null) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(zh("Edit")) },
                 leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                 onClick = { menu = false; onEdit() },
             )
         }
         DropdownMenuItem(
-            text = { Text(if (onEdit != null) "Delete" else "Uninstall") },
+            text = { Text(if (onEdit != null) zh("Delete") else zh("Uninstall")) },
             leadingIcon = { Icon(Icons.Rounded.Delete, null) },
             onClick = { menu = false; onUninstall() },
         )
@@ -791,8 +792,8 @@ private fun NewShortcutTile(onClick: () -> Unit, modifier: Modifier = Modifier) 
             Icon(Icons.Rounded.Add, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
         }
         Spacer(Modifier.height(10.dp))
-        Text("New shortcut", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        Text("A command", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(zh("New shortcut"), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(zh("A command"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -810,8 +811,8 @@ private fun TrackpadTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Icon(LauncherIcons.Mouse, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Trackpad", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        Text("For a PC", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(zh("Trackpad"), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(zh("For a PC"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

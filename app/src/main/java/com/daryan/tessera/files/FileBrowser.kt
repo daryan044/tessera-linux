@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.files
+import com.daryan.tessera.zh
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -179,7 +180,7 @@ class FileBrowser(
             val label = v.getDescription(context).orEmpty()
             Volume(
                 path = dir,
-                title = if (v.isPrimary) "Phone storage" else label.ifBlank { dir.substringAfterLast('/') },
+                title = if (v.isPrimary) zh("Phone storage") else label.ifBlank { dir.substringAfterLast('/') },
                 usb = !v.isPrimary && isUsb(v, label),
                 primary = v.isPrimary,
                 readOnly = v.state == Environment.MEDIA_MOUNTED_READ_ONLY,
@@ -187,7 +188,7 @@ class FileBrowser(
         }
         // Internal storage under the path every app and the container use for it.
         val others = found.filterNot { it.primary }.distinctBy { it.path }
-        return listOf(Volume(PHONE, "Phone storage", usb = false, primary = true, readOnly = false)) + others
+        return listOf(Volume(PHONE, zh("Phone storage"), usb = false, primary = true, readOnly = false)) + others
     }
 
     private fun volumePath(v: android.os.storage.StorageVolume): String? = runCatching {
@@ -245,7 +246,7 @@ class FileBrowser(
     }
 
     fun places(): List<Place> = buildList {
-        add(Place("Phone storage", PHONE, PlaceKind.PHONE, true))
+        add(Place(zh("Phone storage"), PHONE, PlaceKind.PHONE, true))
         add(Place("Downloads", DOWNLOADS, PlaceKind.DOWNLOADS, true))
         add(Place("Camera", "$PHONE/DCIM", PlaceKind.CAMERA, true))
         add(Place("Pictures", "$PHONE/Pictures", PlaceKind.PICTURES, true))
@@ -332,7 +333,7 @@ class FileBrowser(
             } catch (e: Exception) {
                 if (dir == target) {
                     entries = emptyList()
-                    error = e.message ?: "Couldn't open this folder"
+                    error = e.message ?: zh("Couldn't open this folder")
                 }
             } finally {
                 if (dir == target) loading = false

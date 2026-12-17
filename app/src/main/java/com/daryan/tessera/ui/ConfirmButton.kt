@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -90,5 +91,5 @@ fun ConfirmLabel(armed: Boolean, label: String, style: androidx.compose.ui.text.
                 .using(SizeTransform(clip = false))
         },
         label = "confirmLabel",
-    ) { a -> Text(if (a) "Sure?" else label, style = style) }
+    ) { a -> Text(if (a) zh("Sure?") else label, style = style) }
 }

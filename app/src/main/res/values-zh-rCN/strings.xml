@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Tessera</string>
+    <string name="linux_window_label">Linux 应用</string>
+    <string name="linux_terminal_label">Linux 终端</string>
+    <string name="widget_app_label">Linux 应用</string>
+    <string name="widget_app_description">启动一个 Linux 应用</string>
+    <string name="widget_running_label">运行中的 Linux 应用</string>
+    <string name="widget_running_description">当前在 Linux 中打开的内容</string>
+    <string name="widget_stats_label">手机与 Linux</string>
+    <string name="widget_stats_description">内存、存储和运行中的 Linux 应用</string>
+    <string name="widget_command_label">快捷命令</string>
+    <string name="widget_command_description">运行一个 Tessera 快捷方式</string>
+</resources>

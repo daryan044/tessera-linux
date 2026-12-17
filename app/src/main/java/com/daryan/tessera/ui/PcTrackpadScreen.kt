@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -102,7 +103,7 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
         ContextCompat.checkSelfPermission(context, NEARBY) != PackageManager.PERMISSION_GRANTED
     val askNearby = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted[NEARBY] == true) pc.startBluetooth()
-        else pc.note("Bluetooth needs the Nearby devices permission, which was declined.")
+        else pc.note(zh("Bluetooth needs the Nearby devices permission, which was declined."))
     }
     // A PC finds the phone only while it's discoverable, which Android asks the user about.
     val askVisible = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -157,21 +158,21 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
                         }
                     },
                     enabled = pc.bluetoothSupported || pc.link == PcLink.BLUETOOTH,
-                    label = { Text("Bluetooth", style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(zh("Bluetooth"), style = MaterialTheme.typography.labelMedium) },
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { showSettings = true }) {
-                    Icon(Icons.Rounded.Settings, "Settings", Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Settings, zh("Settings"), Modifier.size(20.dp))
                 }
-                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Done", Modifier.size(20.dp)) }
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, zh("Done"), Modifier.size(20.dp)) }
             }
 
             // Whatever there is to say, in one line: progress, a refusal, or the PC's name.
             val note = pc.host ?: pc.status.ifBlank {
                 when (pc.link) {
-                    PcLink.USB -> "The PC sees a USB mouse and keyboard."
-                    PcLink.BLUETOOTH -> "Waiting for the PC to connect."
-                    PcLink.OFF -> "Pick USB or Bluetooth. Nothing to install on the PC."
+                    PcLink.USB -> zh("The PC sees a USB mouse and keyboard.")
+                    PcLink.BLUETOOTH -> zh("Waiting for the PC to connect.")
+                    PcLink.OFF -> zh("Pick USB or Bluetooth. Nothing to install on the PC.")
                 }
             }
             Text(
@@ -187,7 +188,7 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
                 // No pad at all rather than one that goes nowhere.
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Not connected",
+                        zh("Not connected"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -228,19 +229,19 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
     Column(modifier.verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(color = colors.secondaryContainer, shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("A new PC", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                Text(zh("A new PC"), style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
-                    "Make the phone visible, then add a Bluetooth device on the PC and pick this phone. If the PC " +
-                        "paired with this phone before Tessera was set up, remove it there first and pair again.",
+                    zh("Make the phone visible, then add a Bluetooth device on the PC and pick this phone. If the PC ") +
+                        zh("paired with this phone before Tessera was set up, remove it there first and pair again."),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSecondaryContainer,
                 )
                 Spacer(Modifier.height(10.dp))
-                FilledTonalButton(onClick = onMakeVisible) { Text("Make visible") }
+                FilledTonalButton(onClick = onMakeVisible) { Text(zh("Make visible")) }
             }
         }
         if (pc.pairedPcs.isNotEmpty()) {
-            Text("Paired computers", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            Text(zh("Paired computers"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             pc.pairedPcs.forEach { device ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -254,7 +255,7 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { pc.connect(device) }) { Text("Connect") }
+                    TextButton(onClick = { pc.connect(device) }) { Text(zh("Connect")) }
                 }
             }
         }
@@ -269,31 +270,31 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
 private fun PcSettingsDialog(settings: PcSettings, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Trackpad") },
+        title = { Text(zh("Trackpad")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SpeedSlider("Pointer speed", settings.pointerSpeed) { settings.pointerSpeed = it }
-                SpeedSlider("Scroll speed", settings.scrollSpeed) { settings.scrollSpeed = it }
-                SpeedSlider("Zoom speed", settings.pinchSpeed) { settings.pinchSpeed = it }
+                SpeedSlider(zh("Pointer speed"), settings.pointerSpeed) { settings.pointerSpeed = it }
+                SpeedSlider(zh("Scroll speed"), settings.scrollSpeed) { settings.scrollSpeed = it }
+                SpeedSlider(zh("Zoom speed"), settings.pinchSpeed) { settings.pinchSpeed = it }
                 HorizontalDivider(Modifier.padding(vertical = 6.dp))
                 SettingSwitch(
-                    "Natural scrolling",
-                    "Content follows your fingers",
+                    zh("Natural scrolling"),
+                    zh("Content follows your fingers"),
                     settings.naturalScroll,
                 ) { settings.naturalScroll = it }
                 SettingSwitch(
-                    "Pinch to zoom",
-                    "Off, two fingers only ever scroll",
+                    zh("Pinch to zoom"),
+                    zh("Off, two fingers only ever scroll"),
                     settings.pinchZoom,
                 ) { settings.pinchZoom = it }
                 SettingSwitch(
-                    "Open the keyboard",
-                    "As soon as a PC is connected",
+                    zh("Open the keyboard"),
+                    zh("As soon as a PC is connected"),
                     settings.autoKeyboard,
                 ) { settings.autoKeyboard = it }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(zh("Done")) } },
     )
 }
 
@@ -383,7 +384,7 @@ private fun TypeField(sink: InputSink, focus: FocusRequester) {
             Box(Modifier.weight(1f)) {
                 if (field.text.length <= SENTINEL.length) {
                     Text(
-                        "Type to the PC",
+                        zh("Type to the PC"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )

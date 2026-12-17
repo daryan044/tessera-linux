@@ -17,27 +17,27 @@ import kotlinx.serialization.json.Json
 /** How a tab's apps are put in order. Pinned apps lead whichever it is. */
 @Serializable
 enum class HomeSort(val label: String) {
-    DEFAULT("Default"),
+    DEFAULT(zh("Default")),
     NAME("A to Z"),
     NAME_REVERSED("Z to A"),
     RECENT("Recently used"),
-    CATEGORY("Category"),
+    CATEGORY(zh("Category")),
     MANUAL("Your order"),
 }
 
 /** How big icons are on the home screen. */
 @Serializable
 enum class HomeIconSize(val label: String, val iconDp: Int, val glyphDp: Int) {
-    SMALL("Small", 56, 24),
-    MEDIUM("Medium", 72, 30),
-    LARGE("Large", 88, 36),
+    SMALL(zh("Small"), 56, 24),
+    MEDIUM(zh("Medium"), 72, 30),
+    LARGE(zh("Large"), 88, 36),
 }
 
 /** The widgets Tessera has, on its own home screen and the phone's alike. */
 @Serializable
 enum class WidgetKind(val label: String, val description: String, val needsTarget: Boolean = false) {
-    APP("App", "Start one app", needsTarget = true),
-    RUNNING("Running apps", "What's open in Linux now"),
+    APP(zh("App"), "Start one app", needsTarget = true),
+    RUNNING(zh("Running apps"), "What's open in Linux now"),
     STATS("This phone", "Memory, storage and running apps"),
     COMMAND("Quick command", "Run one of your shortcuts", needsTarget = true),
 }

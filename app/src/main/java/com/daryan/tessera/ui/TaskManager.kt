@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.app.ActivityManager
 import android.text.format.Formatter
@@ -106,31 +107,31 @@ fun TaskSummary(processes: List<GuestProcess>?, running: Int, onCloseAll: () -> 
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Task manager", style = MaterialTheme.typography.titleMedium)
+                    Text(zh("Task manager"), style = MaterialTheme.typography.titleMedium)
                     Text(
                         when {
-                            load == null -> "Measuring…"
-                            load.count == 0 -> "Nothing running in Linux"
+                            load == null -> zh("Measuring…")
+                            load.count == 0 -> zh("Nothing running in Linux")
                             else -> "${load.count} ${if (load.count == 1) "process" else "processes"}"
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                ConfirmButton("Close all", onConfirm = onCloseAll, enabled = running > 0)
+                ConfirmButton(zh("Close all"), onConfirm = onCloseAll, enabled = running > 0)
             }
             if (load != null) {
                 Spacer(Modifier.height(16.dp))
                 // CPU against every core, memory against the whole phone's.
                 val cpuShare by animateFloatAsState((load.cpu / (cores * 100f)).coerceIn(0f, 1f), motion.defaultEffectsSpec(), label = "cpu")
                 val memShare by animateFloatAsState(if (total > 0) (load.memory.toFloat() / total).coerceIn(0f, 1f) else 0f, motion.defaultEffectsSpec(), label = "mem")
-                Meter("CPU", "${"%.0f".format(load.cpu)}% of one core · $cores cores", cpuShare)
+                Meter("CPU", "单核 ${"%.0f".format(load.cpu)}% · 共 $cores 核", cpuShare)
                 Spacer(Modifier.height(12.dp))
-                Meter("Memory", "${Formatter.formatShortFileSize(context, load.memory)} of ${Formatter.formatShortFileSize(context, total)}", memShare)
+                Meter(zh("Memory"), "已用 ${Formatter.formatShortFileSize(context, load.memory)} / 共 ${Formatter.formatShortFileSize(context, total)}", memShare)
             }
             if (gpu != null) {
                 Spacer(Modifier.height(12.dp))
                 val gpuShare by animateFloatAsState(gpu, motion.defaultEffectsSpec(), label = "gpu")
-                Meter("GPU", "${"%.0f".format(gpu * 100)}% busy · the whole phone", gpuShare)
+                Meter("GPU", "${"%.0f".format(gpu * 100)}% 占用 · 整机", gpuShare)
             }
         }
     }
@@ -162,13 +163,13 @@ fun SessionMeters(processes: List<GuestProcess>, gpu: Boolean) {
     val load = Load.of(processes)
     val cpuShare by animateFloatAsState((load.cpu / (cores * 100f)).coerceIn(0f, 1f), motion.defaultEffectsSpec(), label = "cpu")
     val memShare by animateFloatAsState(if (total > 0) (load.memory.toFloat() / total).coerceIn(0f, 1f) else 0f, motion.defaultEffectsSpec(), label = "mem")
-    Meter("CPU", "${"%.0f".format(load.cpu)}% of one core · $cores cores", cpuShare)
+    Meter("CPU", "单核 ${"%.0f".format(load.cpu)}% · 共 $cores 核", cpuShare)
     Spacer(Modifier.height(12.dp))
-    Meter("RAM", "${Formatter.formatShortFileSize(context, load.memory)} of ${Formatter.formatShortFileSize(context, total)}", memShare)
+    Meter("RAM", "已用 ${Formatter.formatShortFileSize(context, load.memory)} / 共 ${Formatter.formatShortFileSize(context, total)}", memShare)
     if (gpu) {
         Spacer(Modifier.height(8.dp))
         Text(
-            "Draws with the GPU",
+            zh("Draws with the GPU"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp),
@@ -199,8 +200,8 @@ fun SessionLoad(processes: List<GuestProcess>, onEndProcess: (GuestProcess) -> U
         ) {
             if (totals) {
                 Stat("CPU", "${"%.0f".format(load.cpu)}%")
-                Stat("Memory", Formatter.formatShortFileSize(context, load.memory))
-                Stat("Processes", "${load.count}")
+                Stat(zh("Memory"), Formatter.formatShortFileSize(context, load.memory))
+                Stat(zh("Processes"), "${load.count}")
             } else {
                 Text(
                     "${load.count} ${if (load.count == 1) "process" else "processes"}",
@@ -209,7 +210,7 @@ fun SessionLoad(processes: List<GuestProcess>, onEndProcess: (GuestProcess) -> U
                 )
             }
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Rounded.KeyboardArrowDown, if (open) "Hide processes" else "Show processes", Modifier.rotate(turn))
+            Icon(Icons.Rounded.KeyboardArrowDown, if (open) zh("Hide processes") else zh("Show processes"), Modifier.rotate(turn))
         }
         AnimatedVisibility(
             visible = open,
@@ -226,15 +227,15 @@ fun SessionLoad(processes: List<GuestProcess>, onEndProcess: (GuestProcess) -> U
     ending?.let { p ->
         AlertDialog(
             onDismissRequest = { ending = null },
-            title = { Text("End ${p.name}?") },
+            title = { Text("结束 ${p.name}？") },
             text = {
                 Text(
-                    "Process ${p.pid}${if (p.root) ", running as root" else ""}. It's asked to quit, then stopped if it doesn't. " +
-                        "Ending a helper (the window manager, D-Bus) can take the app down with it.",
+                    "进程 ${p.pid}${if (p.root) "（以 root 运行）" else ""}。会先请求它退出，若不退出则强制停止。" +
+                        zh("Ending a helper (the window manager, D-Bus) can take the app down with it."),
                 )
             },
-            confirmButton = { TextButton(onClick = { ending = null; onEndProcess(p) }) { Text("End task", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { ending = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { ending = null; onEndProcess(p) }) { Text(zh("End task"), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { ending = null }) { Text(zh("Cancel")) } },
         )
     }
 }
@@ -283,7 +284,7 @@ private fun ProcessRow(p: GuestProcess, onEnd: () -> Unit) {
             }
             Text(
                 "${p.pid} · ${"%.1f".format(p.cpu)}% · ${Formatter.formatShortFileSize(context, p.memory)}" +
-                    (if (p.threads > 1) " · ${p.threads} threads" else "") + " · ${stateLabel(p.state)}",
+                    (if (p.threads > 1) " · ${p.threads} 个线程" else "") + " · ${stateLabel(p.state)}",
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,14 +292,14 @@ private fun ProcessRow(p: GuestProcess, onEnd: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onEnd) { Icon(Icons.Rounded.Close, "End task") }
+        IconButton(onClick = onEnd) { Icon(Icons.Rounded.Close, zh("End task")) }
     }
 }
 
 private fun stateLabel(s: Char) = when (s) {
     'R' -> "running"
     'S' -> "sleeping"
-    'D' -> "waiting on disk"
+    'D' -> zh("waiting on disk")
     'Z' -> "zombie"
     'T', 't' -> "stopped"
     'I' -> "idle"
@@ -307,9 +308,9 @@ private fun stateLabel(s: Char) = when (s) {
 
 /** What a session id outside the launcher's sessions is: the Files tab's shells, apt's jobs. */
 fun backgroundLabel(session: String): String = when {
-    session == com.daryan.tessera.container.HELPERS -> "Tessera itself: X servers and helpers"
-    session == "files" -> "Files tab"
-    session.startsWith("files-op") -> "Files: copying or extracting"
-    session.startsWith("q") && session.drop(1).all(Char::isDigit) -> "Installs (apt)"
-    else -> "Session $session"
+    session == com.daryan.tessera.container.HELPERS -> zh("Tessera itself: X servers and helpers")
+    session == "files" -> zh("Files tab")
+    session.startsWith("files-op") -> zh("Files: copying or extracting")
+    session.startsWith("q") && session.drop(1).all(Char::isDigit) -> zh("Installs (apt)")
+    else -> "会话 $session"
 }

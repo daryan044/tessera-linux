@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.content.Context
 import android.view.KeyEvent
@@ -105,13 +106,13 @@ fun GameControls(sink: InputSink) = CompositionLocalProvider(LocalLayoutDirectio
             Row {
                 HoldButton("R", 52.dp) { sink.key(KeyEvent.KEYCODE_R, it) }
                 Spacer(Modifier.width(14.dp))
-                HoldButton("Jump", 52.dp) { sink.key(KeyEvent.KEYCODE_SPACE, it) }
+                HoldButton(zh("Jump"), 52.dp) { sink.key(KeyEvent.KEYCODE_SPACE, it) }
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.Bottom) {
-                HoldButton("Run", 52.dp) { sink.key(KeyEvent.KEYCODE_SHIFT_LEFT, it) }
+                HoldButton(zh("Run"), 52.dp) { sink.key(KeyEvent.KEYCODE_SHIFT_LEFT, it) }
                 Spacer(Modifier.width(14.dp))
-                HoldButton("Fire", 84.dp) { sink.press(MouseButton.LEFT, it) }
+                HoldButton(zh("Fire"), 84.dp) { sink.press(MouseButton.LEFT, it) }
             }
         }
     }

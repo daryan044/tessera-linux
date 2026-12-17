@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -97,20 +98,20 @@ fun InstallsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Installs") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                title = { Text(zh("Installs")) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Back")) } },
                 actions = {
-                    if (finished.isNotEmpty()) TextButton(onClick = onClearFinished) { Text("Clear finished") }
-                    TextButton(onClick = onInstallFile) { Text("Install a file") }
+                    if (finished.isNotEmpty()) TextButton(onClick = onClearFinished) { Text(zh("Clear finished")) }
+                    TextButton(onClick = onInstallFile) { Text(zh("Install a file")) }
                 },
             )
         },
     ) { padding ->
         if (jobs.isEmpty() && updates == null) {
             EmptyState(
-                title = "No installs",
-                body = "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
-                    "Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.",
+                title = zh("No installs"),
+                body = zh("Apps you install or remove wait here, one after another, and stay listed until you clear them. ") +
+                    zh("Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage."),
                 padding = padding,
             )
             return@Scaffold
@@ -125,16 +126,16 @@ fun InstallsScreen(
             }
             if (jobs.isEmpty()) item(key = "empty") {
                 Text(
-                    "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
-                        "Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.",
+                    zh("Apps you install or remove wait here, one after another, and stay listed until you clear them. ") +
+                        zh("Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(8.dp),
                 )
             }
-            section("Now", running, onCancel, onRetry) { logFor = it }
-            section("Waiting", waiting, onCancel, onRetry) { logFor = it }
-            section("Finished", finished, onCancel, onRetry) { logFor = it }
+            section(zh("Now"), running, onCancel, onRetry) { logFor = it }
+            section(zh("Waiting"), waiting, onCancel, onRetry) { logFor = it }
+            section(zh("Finished"), finished, onCancel, onRetry) { logFor = it }
         }
     }
 
@@ -164,18 +165,18 @@ private fun UpdatesCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("Updates", style = MaterialTheme.typography.titleMedium)
+            Text(zh("Updates"), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             val names = updates.flathub.map(appName)
             Text(
                 when {
-                    !flathub -> "Linux's own programs are updated with apt, which says what it changed when it's done."
-                    updates.checking -> "Asking Flathub…"
-                    waiting -> "Newer versions on Flathub: ${names.take(4).joinToString(", ")}" +
-                        (if (names.size > 4) " and ${names.size - 4} more" else "")
-                    updates.failed -> "Couldn't reach Flathub. Check again when you're online."
-                    updates.checkedAt == 0L -> "Flathub apps are checked for newer versions when you come here."
-                    else -> "Flathub apps are up to date, as of " +
+                    !flathub -> zh("Linux's own programs are updated with apt, which says what it changed when it's done.")
+                    updates.checking -> zh("Asking Flathub…")
+                    waiting -> "Flathub 上有新版本：${names.take(4).joinToString(", ")}" +
+                        (if (names.size > 4) " 以及另外 ${names.size - 4} 个" else "")
+                    updates.failed -> zh("Couldn't reach Flathub. Check again when you're online.")
+                    updates.checkedAt == 0L -> zh("Flathub apps are checked for newer versions when you come here.")
+                    else -> zh("Flathub apps are up to date, as of ") +
                         DateUtils.getRelativeTimeSpanString(updates.checkedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) + "."
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -183,10 +184,10 @@ private fun UpdatesCard(
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text("Update all") }
-                if (flathub) TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text("Check now") }
+                if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text(zh("Update all")) }
+                if (flathub) TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text(zh("Check now")) }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text("Update Linux") }
+                TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text(zh("Update Linux")) }
             }
         }
     }
@@ -226,7 +227,7 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (job.action == QueueAction.INSTALL) job.title else "Remove ${job.title}",
+                        if (job.action == QueueAction.INSTALL) job.title else "移除 ${job.title}",
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -240,8 +241,8 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
                     )
                 }
                 when {
-                    job.active -> IconButton(onClick = { onCancel(job.id) }) { Icon(Icons.Rounded.Close, "Cancel") }
-                    failed -> IconButton(onClick = { onRetry(job.id) }) { Icon(Icons.Rounded.Refresh, "Retry") }
+                    job.active -> IconButton(onClick = { onCancel(job.id) }) { Icon(Icons.Rounded.Close, zh("Cancel")) }
+                    failed -> IconButton(onClick = { onRetry(job.id) }) { Icon(Icons.Rounded.Refresh, zh("Retry")) }
                     else -> Icon(Icons.Rounded.Check, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -268,7 +269,7 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
 @Composable
 private fun JobLogSheet(job: QueueJob, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val text = job.log.trim().ifEmpty { if (job.state == JobState.Queued) "Not started yet." else "No output yet." }
+    val text = job.log.trim().ifEmpty { if (job.state == JobState.Queued) zh("Not started yet.") else zh("No output yet.") }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
@@ -281,15 +282,15 @@ private fun JobLogSheet(job: QueueJob, onDismiss: () -> Unit) {
                 }
                 FilledTonalButton(onClick = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("${job.title} log", "${job.title}: ${job.statusText()}\n$text"))
-                }) { Text("Copy") }
+                        .setPrimaryClip(android.content.ClipData.newPlainText("${job.title} 日志", "${job.title}: ${job.statusText()}\n$text"))
+                }) { Text(zh("Copy")) }
             }
             if (job.state is JobState.Failed) {
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Warning, null, tint = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.width(8.dp))
-                    Text("The last lines usually say why.", style = MaterialTheme.typography.bodyMedium)
+                    Text(zh("The last lines usually say why."), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(12.dp))

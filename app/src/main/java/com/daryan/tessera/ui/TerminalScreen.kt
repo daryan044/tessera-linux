@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -89,7 +90,7 @@ fun TerminalScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Back"), tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
                 Text(session.app.name, color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -104,7 +105,7 @@ fun TerminalScreen(
                 FilledTonalButton(onClick = onStop, modifier = Modifier.padding(end = 8.dp)) {
                     Icon(Icons.Rounded.Close, null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Stop")
+                    Text(zh("Stop"))
                 }
             }
         }

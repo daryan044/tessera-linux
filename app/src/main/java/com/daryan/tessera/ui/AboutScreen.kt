@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.content.Intent
 import android.net.Uri
@@ -53,16 +54,16 @@ private const val REPO = "https://github.com/daryan044/tessera-linux"
 
 /** What the app is built on, and under which license. Mirrors the README's table. */
 private val CREDITS = listOf(
-    Triple("PRoot (Termux fork)", "GPL-2.0-or-later", "Runs Linux without root"),
-    Triple("talloc", "LGPL-3.0-or-later", "Memory library used by PRoot"),
-    Triple("Termux:X11", "GPL-3.0", "X server and app windows"),
-    Triple("Termux terminal-view", "Apache-2.0", "The terminal"),
-    Triple("Debian", "Various free licenses", "The Linux system, its packages and app catalog"),
-    Triple("adw-gtk3", "LGPL-2.1", "The modern look of GTK 3 apps"),
-    Triple("Haze", "Apache-2.0", "Background blur"),
-    Triple("AndroidX, Jetpack Compose, Material 3", "Apache-2.0", "User interface"),
-    Triple("kotlinx.serialization", "Apache-2.0", "Reading app manifests"),
-    Triple("XZ for Java", "0BSD", "Reading Linux theme archives"),
+    Triple("PRoot (Termux fork)", "GPL-2.0-or-later", zh("Runs Linux without root")),
+    Triple("talloc", "LGPL-3.0-or-later", zh("Memory library used by PRoot")),
+    Triple("Termux:X11", "GPL-3.0", zh("X server and app windows")),
+    Triple("Termux terminal-view", "Apache-2.0", zh("The terminal")),
+    Triple("Debian", zh("Various free licenses"), zh("The Linux system, its packages and app catalog")),
+    Triple("adw-gtk3", "LGPL-2.1", zh("The modern look of GTK 3 apps")),
+    Triple("Haze", "Apache-2.0", zh("Background blur")),
+    Triple("AndroidX, Jetpack Compose, Material 3", "Apache-2.0", zh("User interface")),
+    Triple("kotlinx.serialization", "Apache-2.0", zh("Reading app manifests")),
+    Triple("XZ for Java", "0BSD", zh("Reading Linux theme archives")),
 )
 
 @Composable
@@ -79,8 +80,8 @@ fun AboutScreen(onClose: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("About") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                title = { Text(zh("About")) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Back")) } },
             )
         },
     ) { padding ->
@@ -98,11 +99,11 @@ fun AboutScreen(onClose: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text("Tessera", style = MaterialTheme.typography.headlineMedium)
             if (version.isNotEmpty()) {
-                Text("Version $version", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("版本 $version", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Linux apps on Android, each in its own container and window, with the permissions you give it.",
+                zh("Linux apps on Android, each in its own container and window, with the permissions you give it."),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
@@ -118,7 +119,7 @@ fun AboutScreen(onClose: () -> Unit) {
                     }
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("Created by", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(zh("Created by"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         Text("Daryan Kamaran Karim", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
@@ -126,22 +127,22 @@ fun AboutScreen(onClose: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { open(REPO) }, modifier = Modifier.weight(1f)) { Text("Source code") }
-                OutlinedButton(onClick = { open("$REPO/issues") }, modifier = Modifier.weight(1f)) { Text("Report a problem") }
+                FilledTonalButton(onClick = { open(REPO) }, modifier = Modifier.weight(1f)) { Text(zh("Source code")) }
+                OutlinedButton(onClick = { open("$REPO/issues") }, modifier = Modifier.weight(1f)) { Text(zh("Report a problem")) }
             }
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("License")
+            SectionTitle(zh("License"))
             Text(
-                "Copyright © 2026 Daryan Kamaran Karim. Free software under the GNU General Public License, " +
-                    "version 3 or later: you can use, study, share and change it. It comes with no warranty.",
+                zh("Copyright © 2026 Daryan Kamaran Karim. Free software under the GNU General Public License, ") +
+                    zh("version 3 or later: you can use, study, share and change it. It comes with no warranty."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { open("$REPO/blob/main/LICENSE") }) { Text("Read the license") }
+            OutlinedButton(onClick = { open("$REPO/blob/main/LICENSE") }) { Text(zh("Read the license")) }
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("Built on")
+            SectionTitle(zh("Built on"))
             CREDITS.forEach { (name, license, what) ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(name, style = MaterialTheme.typography.titleSmall)

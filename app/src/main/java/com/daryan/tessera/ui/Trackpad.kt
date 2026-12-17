@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -141,13 +142,13 @@ fun TrackpadScreen(cast: CastState, actions: X11Actions) {
                 Icon(LauncherIcons.Cast, null, tint = colors.primary)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Casting", style = MaterialTheme.typography.titleMedium)
+                    Text(zh("Casting"), style = MaterialTheme.typography.titleMedium)
                     Text(cast.display, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
                 }
                 FilledTonalButton(
                     onClick = actions::stopCast,
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.errorContainer, contentColor = colors.onErrorContainer),
-                ) { Text("Stop") }
+                ) { Text(zh("Stop")) }
             }
             if (windows.size > 1) {
                 Spacer(Modifier.height(10.dp))
@@ -157,7 +158,7 @@ fun TrackpadScreen(cast: CastState, actions: X11Actions) {
                         FilterChip(
                             selected = shown == w.id,
                             onClick = { shown = w.id; actions.showWindow(w.id) },
-                            label = { Text(w.title.ifBlank { "Window" }, maxLines = 1) },
+                            label = { Text(w.title.ifBlank { zh("Window") }, maxLines = 1) },
                         )
                     }
                 }
@@ -472,7 +473,7 @@ fun TrackpadSurface(
         DotField(fingers.values.toList(), trails, ripples, now, dragging)
         if (!animating) {
             Text(
-                "Move with one finger · tap to click\nTap, then hold to drag · two fingers scroll or right-click",
+                zh("Move with one finger · tap to click\nTap, then hold to drag · two fingers scroll or right-click"),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center,
@@ -496,10 +497,10 @@ fun TrackpadKeys(sink: InputSink) {
 @Composable
 fun TrackpadButtons(sink: InputSink, onKeyboard: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PadButton("Left", MouseButton.LEFT, sink, RoundedCornerShape(topStart = 12.dp, bottomStart = 28.dp, topEnd = 12.dp, bottomEnd = 12.dp), Modifier.weight(1f))
+        PadButton(zh("Left"), MouseButton.LEFT, sink, RoundedCornerShape(topStart = 12.dp, bottomStart = 28.dp, topEnd = 12.dp, bottomEnd = 12.dp), Modifier.weight(1f))
         FilledTonalIconButton(onClick = onKeyboard, modifier = Modifier.size(64.dp)) {
-            Icon(LauncherIcons.Keyboard, "Keyboard")
+            Icon(LauncherIcons.Keyboard, zh("Keyboard"))
         }
-        PadButton("Right", MouseButton.RIGHT, sink, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, topEnd = 12.dp, bottomEnd = 28.dp), Modifier.weight(1f))
+        PadButton(zh("Right"), MouseButton.RIGHT, sink, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, topEnd = 12.dp, bottomEnd = 28.dp), Modifier.weight(1f))
     }
 }

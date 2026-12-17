@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,13 +46,13 @@ fun ExecDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Command for $appName") },
+        title = { Text("$appName 的命令") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it; problems = emptyList() },
-                    label = { Text("Command") },
+                    label = { Text(zh("Command")) },
                     isError = problems.isNotEmpty(),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth(),
@@ -64,21 +65,21 @@ fun ExecDialog(
                     )
                 }
                 Text(
-                    "Run as it is written, without a shell: no pipes, no variables. Quote an " +
-                        "argument that contains spaces.",
+                    zh("Run as it is written, without a shell: no pipes, no variables. Quote an ") +
+                        zh("argument that contains spaces."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (changed) {
                     Text(
-                        "The app asks for: $defaultLine",
+                        "应用请求：$defaultLine",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { onReset(); onDismiss() }) { Text("Reset to default") }
+                    TextButton(onClick = { onReset(); onDismiss() }) { Text(zh("Reset to default")) }
                 }
                 Text(
-                    "Changes apply the next time the app opens.",
+                    zh("Changes apply the next time the app opens."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -88,8 +89,8 @@ fun ExecDialog(
             TextButton(onClick = {
                 problems = onSave(ExecLine.parse(text))
                 if (problems.isEmpty()) onDismiss()
-            }) { Text("Save") }
+            }) { Text(zh("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(zh("Cancel")) } },
     )
 }

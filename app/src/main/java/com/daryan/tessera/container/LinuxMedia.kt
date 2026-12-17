@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -140,9 +141,9 @@ class LinuxMediaControls(private val context: Context, private val command: (ses
         @Suppress("DEPRECATION")
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else Notification.Builder(context)
         val buttons = buildList {
-            if (media.previous) add(Triple(android.R.drawable.ic_media_previous, "Previous", "previous"))
-            add(if (media.playing) Triple(android.R.drawable.ic_media_pause, "Pause", "pause") else Triple(android.R.drawable.ic_media_play, "Play", "play"))
-            if (media.next) add(Triple(android.R.drawable.ic_media_next, "Next", "next"))
+            if (media.previous) add(Triple(android.R.drawable.ic_media_previous, zh("Previous"), "previous"))
+            add(if (media.playing) Triple(android.R.drawable.ic_media_pause, zh("Pause"), "pause") else Triple(android.R.drawable.ic_media_play, zh("Play"), "play"))
+            if (media.next) add(Triple(android.R.drawable.ic_media_next, zh("Next"), "next"))
         }
         builder.setSmallIcon(R.drawable.ic_stat_terminal)
             .setContentTitle(media.title.ifBlank { running.app.name })

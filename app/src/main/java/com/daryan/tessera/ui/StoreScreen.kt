@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ import com.daryan.tessera.store.StoreRegistry
 import com.daryan.tessera.store.StoreSource
 import java.io.File
 
-private val CATEGORIES = listOf("All") + StoreRegistry.CATEGORY_LABELS.values.distinct()
+private val CATEGORIES = listOf(zh("All")) + StoreRegistry.CATEGORY_LABELS.values.distinct()
 
 @Composable
 fun StoreScreen(
@@ -105,7 +106,7 @@ fun StoreScreen(
     onInstallFile: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("All") }
+    var category by rememberSaveable { mutableStateOf(zh("All")) }
     val contentPadding = PaddingValues(
         start = 16.dp, end = 16.dp,
         top = padding.calculateTopPadding() + 8.dp,
@@ -134,7 +135,7 @@ fun StoreScreen(
             val shown = remember(catalog.apps, query, category) {
                 val q = query.trim().lowercase()
                 catalog.apps.filter { app ->
-                    (category == "All" || StoreRegistry.launcherCategory(app.categories) == category) &&
+                    (category == zh("All") || StoreRegistry.launcherCategory(app.categories) == category) &&
                         (q.isEmpty() || q in app.name.lowercase() || q in app.summary.lowercase() || q in app.pkg.lowercase())
                 }.let { list ->
                     // Name matches first when searching.
@@ -156,7 +157,7 @@ fun StoreScreen(
                     }
                     CommandLineHint()
                     Text(
-                        "${shown.size} apps from ${source.label}",
+                        "来自 ${source.label} 的 ${shown.size} 个应用",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
@@ -187,8 +188,8 @@ fun StoreScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             when (source) {
-                                StoreSource.DEBIAN -> "First time only: about 20 MB of app listings and icons from Debian."
-                                StoreSource.FLATHUB -> "First time only: about 10 MB of app listings from Flathub. Icons come as you scroll."
+                                StoreSource.DEBIAN -> zh("First time only: about 20 MB of app listings and icons from Debian.")
+                                StoreSource.FLATHUB -> zh("First time only: about 10 MB of app listings from Flathub. Icons come as you scroll.")
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -196,14 +197,14 @@ fun StoreScreen(
                         )
                     }
                     is CatalogState.Failed -> {
-                        Text("Couldn't load the store", style = MaterialTheme.typography.titleLarge)
+                        Text(zh("Couldn't load the store"), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(catalog.message, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(onClick = onRetry) {
                             Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Try again")
+                            Text(zh("Try again"))
                         }
                     }
                     else -> ContainedLoadingIndicator(Modifier.size(72.dp))
@@ -228,8 +229,8 @@ private fun CommandLineHint() {
             Icon(LauncherIcons.Terminal, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Text(
-                "Prefer the command line? Open Root shell or Terminal from your apps and install the usual Linux way: " +
-                    "apt install, wget or curl a .deb or an AppImage, pip, and so on. Apps that add a menu entry show up in your apps.",
+                zh("Prefer the command line? Open Root shell or Terminal from your apps and install the usual Linux way: ") +
+                    zh("apt install, wget or curl a .deb or an AppImage, pip, and so on. Apps that add a menu entry show up in your apps."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -243,7 +244,7 @@ private fun InstallFromFile(onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Icon(LauncherIcons.Folder, null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Install from a file (.deb, .flatpak, AppImage)", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(zh("Install from a file (.deb, .flatpak, AppImage)"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -274,18 +275,18 @@ private fun FlathubSetup(job: QueueJob?, onSetUp: () -> Unit) {
                 modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.primaryContainer),
             ) { Icon(LauncherIcons.Store, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Spacer(Modifier.height(16.dp))
-            Text("Apps from Flathub", style = MaterialTheme.typography.headlineSmall)
+            Text(zh("Apps from Flathub"), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Optional. Flathub has apps Debian doesn't, often in newer versions, built by their makers. " +
-                    "Setting it up installs flatpak in this Linux system and adds Flathub; it's done once per system.",
+                zh("Optional. Flathub has apps Debian doesn't, often in newer versions, built by their makers. ") +
+                    zh("Setting it up installs flatpak in this Linux system and adds Flathub; it's done once per system."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(12.dp))
             listOf(
-                "Only apps built for this phone's processor (arm64) are listed.",
-                "Apps share runtimes; the first app on a runtime downloads it too, often 0.5 to 2 GB.",
-                "Tessera starts the apps itself, with the permissions you give them here, instead of Flatpak's sandbox, which Android can't run.",
+                zh("Only apps built for this phone's processor (arm64) are listed."),
+                zh("Apps share runtimes; the first app on a runtime downloads it too, often 0.5 to 2 GB."),
+                zh("Tessera starts the apps itself, with the permissions you give them here, instead of Flatpak's sandbox, which Android can't run."),
             ).forEach { line ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
@@ -303,11 +304,11 @@ private fun FlathubSetup(job: QueueJob?, onSetUp: () -> Unit) {
                 }
                 else -> {
                     if (state is JobState.Failed) {
-                        Text("Setup failed: ${state.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Text("设置失败：${state.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(8.dp))
                     }
                     Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text(if (state is JobState.Failed) "Try again" else "Set up Flathub")
+                        Text(if (state is JobState.Failed) zh("Try again") else zh("Set up Flathub"))
                     }
                 }
             }
@@ -322,10 +323,10 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         singleLine = true,
         shape = CircleShape,
-        placeholder = { Text("Search apps") },
+        placeholder = { Text(zh("Search apps")) },
         leadingIcon = { Icon(Icons.Rounded.Search, null) },
         trailingIcon = {
-            if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Clear, "Clear") }
+            if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Clear, zh("Clear")) }
         },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -347,7 +348,7 @@ private fun StoreRow(app: StoreApp, icon: suspend () -> File?, installed: Boolea
             }
             if (installed) {
                 Spacer(Modifier.width(8.dp))
-                Icon(Icons.Rounded.Check, "Installed", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Rounded.Check, zh("Installed"), tint = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -415,11 +416,11 @@ fun StoreAppSheet(
                         Button(onClick = onOpen, modifier = Modifier.weight(1f).height(52.dp)) {
                             Icon(Icons.Rounded.PlayArrow, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Open")
+                            Text(zh("Open"))
                         }
                     }
                     OutlinedButton(onClick = onUninstall, enabled = blocker == null, modifier = Modifier.weight(1f).height(52.dp)) {
-                        Text("Uninstall")
+                        Text(zh("Uninstall"))
                     }
                 }
             } else {
@@ -428,17 +429,17 @@ fun StoreAppSheet(
                         Icon(Icons.Rounded.Add, null)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(blocker ?: "Install")
+                    Text(blocker ?: zh("Install"))
                 }
                 if (blocker == null) {
                     Text(
                         if (app.source == StoreSource.FLATHUB) {
-                            "Installs ${app.name} from Flathub with flatpak, with the runtime it needs, then adds it to your apps." +
-                                if (firstFlathub) " As the first Flathub app here, it also downloads the runtimes Flathub apps share, " +
-                                    "often several hundred MB, so it takes longer. Apps after it that use the same runtimes install faster." else ""
+                            "使用 flatpak 从 Flathub 安装 ${app.name} 及其所需的运行时，然后将其添加到你的应用。" +
+                                if (firstFlathub) zh(" As the first Flathub app here, it also downloads the runtimes Flathub apps share, ") +
+                                    zh("often several hundred MB, so it takes longer. Apps after it that use the same runtimes install faster.") else ""
                         } else {
-                            "Installs ${app.pkg} from Debian ${app.component} with apt, in a terminal you can watch, " +
-                                "then adds it to your apps."
+                            "在可查看的终端中用 apt 安装 Debian ${app.component} 的 ${app.pkg}，" +
+                                zh("then adds it to your apps.")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -457,7 +458,7 @@ fun StoreAppSheet(
                         if (bitmap != null) {
                             Image(
                                 bitmap,
-                                contentDescription = "Screenshot",
+                                contentDescription = zh("Screenshot"),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.height(200.dp)
                                     .aspectRatio(bitmap.width.toFloat() / bitmap.height)
@@ -478,13 +479,13 @@ fun StoreAppSheet(
             }
             if (app.description.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
-                Text("About", style = MaterialTheme.typography.titleMedium)
+                Text(zh("About"), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(app.description, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                if (app.source == StoreSource.FLATHUB) "Flathub · ${app.id}" else "Package ${app.pkg} · Debian ${app.component}",
+                if (app.source == StoreSource.FLATHUB) "Flathub · ${app.id}" else "软件包 ${app.pkg} · Debian ${app.component}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

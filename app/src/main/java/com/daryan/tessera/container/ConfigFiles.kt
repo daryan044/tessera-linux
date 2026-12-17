@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,7 +24,7 @@ object ConfigCatalog {
         ConfigFile("Shell", "Environment", "/etc/environment", "KEY=value variables for every session", ConfigKind.ENVIRONMENT),
         ConfigFile("Packages", "Package sources", "/etc/apt/sources.list.d/debian.sources", "Repositories apt installs from", ConfigKind.SOURCES),
         ConfigFile("Packages", "apt settings", "/etc/apt/apt.conf.d/99launcher", "apt options set by the launcher", ConfigKind.TEXT),
-        ConfigFile("Network", "DNS servers", "/etc/resolv.conf", "Name servers used inside the container", ConfigKind.RESOLV),
+        ConfigFile("Network", zh("DNS servers"), "/etc/resolv.conf", "Name servers used inside the container", ConfigKind.RESOLV),
         ConfigFile("Network", "Hosts", "/etc/hosts", "Static host names", ConfigKind.HOSTS),
     )
 }

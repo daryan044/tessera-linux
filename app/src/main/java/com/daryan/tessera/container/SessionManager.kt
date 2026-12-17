@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -50,8 +51,8 @@ data class RunningSession(
     /** "Running", "Stopped", "Killed by user" or "Exited (code)". */
     val statusLabel: String
         get() = when {
-            running && endedBy != null -> "Stopping"
-            running -> "Running"
+            running && endedBy != null -> zh("Stopping")
+            running -> zh("Running")
             endedBy != null -> endedBy.label
             else -> "Exited ($exitCode)"
         }
@@ -62,7 +63,7 @@ data class RunningSession(
 
 enum class EndReason(val label: String) {
     /** Stop button, notification's Stop all, or dismissing the card. */
-    STOPPED("Stopped"),
+    STOPPED(zh("Stopped")),
     /** The app's card was swiped away in Recents. */
     CLOSED_FROM_RECENTS("Killed by user"),
 }
@@ -681,7 +682,7 @@ class SessionManager(
 
         override fun onCopyTextToClipboard(session: TerminalSession, text: String?) {
             context.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("Terminal", text ?: return))
+                .setPrimaryClip(ClipData.newPlainText(zh("Terminal"), text ?: return))
         }
 
         override fun onPasteTextFromClipboard(session: TerminalSession?) {

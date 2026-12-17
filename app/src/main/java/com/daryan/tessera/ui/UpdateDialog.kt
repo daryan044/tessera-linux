@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -30,21 +31,21 @@ fun UpdateDialog(release: Release, current: String, onGet: () -> Unit, onLater: 
     AlertDialog(
         onDismissRequest = onLater,
         icon = { Icon(Icons.Rounded.Refresh, null) },
-        title = { Text("Tessera ${release.version} is out") },
+        title = { Text("Tessera ${release.version} 已发布") },
         text = {
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                Text("You have $current. Get the new version where you got this one: its release page has the APK, and Obtainium or F-Droid will offer it too.")
+                Text("你当前是 $current。请到获取此应用的来源获取新版本：其发布页有 APK，Obtainium 或 F-Droid 也会提供。")
                 val notes = releaseNotes(release.notes)
                 if (notes.isNotEmpty()) {
-                    Text("What's new", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                    Text(zh("What's new"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                     Text(notes, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onGet) { Text("See the release") } },
+        confirmButton = { TextButton(onClick = onGet) { Text(zh("See the release")) } },
         dismissButton = {
-            TextButton(onClick = onSkip) { Text("Skip this version") }
-            TextButton(onClick = onLater) { Text("Later") }
+            TextButton(onClick = onSkip) { Text(zh("Skip this version")) }
+            TextButton(onClick = onLater) { Text(zh("Later")) }
         },
     )
 }

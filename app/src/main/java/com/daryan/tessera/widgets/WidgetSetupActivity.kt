@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.widgets
+import com.daryan.tessera.zh
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -50,7 +51,7 @@ class WidgetSetupActivity : ComponentActivity() {
                 val vm: LauncherViewModel = viewModel()
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                        Text(if (kind == WidgetKind.COMMAND) "Choose a shortcut" else "Choose an app", style = MaterialTheme.typography.titleLarge)
+                        Text(if (kind == WidgetKind.COMMAND) zh("Choose a shortcut") else zh("Choose an app"), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(16.dp))
                         WidgetTargetPicker(kind, vm.widgetTargets(kind)) { app, icon ->
                             PhoneWidgets.saveIcon(this@WidgetSetupActivity, app.id, icon)

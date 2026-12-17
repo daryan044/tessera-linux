@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -52,95 +53,95 @@ private data class Slide(
 private val SLIDES = listOf(
     Slide(
         LauncherIcons.Apps,
-        "Linux apps on your phone",
-        "Firefox, VS Code, GIMP, LibreOffice, all of Debian and Flathub, each with its own icon " +
-            "and its own window, on your phone's GPU and in your phone's colors. No terminal " +
-            "setup, no VNC, no guides to follow.",
+        zh("Linux apps on your phone"),
+        zh("Firefox, VS Code, GIMP, LibreOffice, all of Debian and Flathub, each with its own icon ") +
+            zh("and its own window, on your phone's GPU and in your phone's colors. No terminal ") +
+            zh("setup, no VNC, no guides to follow."),
     ),
     Slide(
         LauncherIcons.Terminal,
-        "Set it up once",
-        "Open Setup and tap Install. Tessera downloads Debian and gets it ready; everything after " +
-            "that happens on its own.",
+        zh("Set it up once"),
+        zh("Open Setup and tap Install. Tessera downloads Debian and gets it ready; everything after ") +
+            zh("that happens on its own."),
         listOf(
-            "Allow it to lift Android's background limit when asked, so your apps don't get stopped.",
-            "Root is optional. Without it everything still works; with it, apps are better isolated and run faster.",
+            zh("Allow it to lift Android's background limit when asked, so your apps don't get stopped."),
+            zh("Root is optional. Without it everything still works; with it, apps are better isolated and run faster."),
         ),
     ),
     Slide(
         LauncherIcons.Store,
-        "Pick apps from the Store",
-        "Nearly 2,000 Debian desktop apps, and with one switch Flathub's 2,800 more, with icons, " +
-            "screenshots and search. Installs run in the background while you keep using your phone.",
+        zh("Pick apps from the Store"),
+        zh("Nearly 2,000 Debian desktop apps, and with one switch Flathub's 2,800 more, with icons, ") +
+            zh("screenshots and search. Installs run in the background while you keep using your phone."),
         listOf(
-            "Flathub is optional: the first time, one tap sets it up. Its apps run like any other, GPU included, no root needed.",
-            "Anything you install yourself with apt or a .deb shows up in the launcher too.",
+            zh("Flathub is optional: the first time, one tap sets it up. Its apps run like any other, GPU included, no root needed."),
+            zh("Anything you install yourself with apt or a .deb shows up in the launcher too."),
         ),
     ),
     Slide(
         LauncherIcons.Keyboard,
-        "They behave like Android apps",
-        "Each app gets its own window and its own card in Recents, and can be pinned to your home " +
-            "screen next to everything else.",
+        zh("They behave like Android apps"),
+        zh("Each app gets its own window and its own card in Recents, and can be pinned to your home ") +
+            zh("screen next to everything else."),
         listOf(
-            "The keyboard opens by itself when you tap a text field.",
-            "Clipboard works both ways, and sound plays through Android.",
-            "Scroll and pinch with your fingers, or switch to touchpad or mouse mode, where touch and hold right-clicks.",
-            "Swipe in from the edge for the window panel: right click, keys, Scale (bigger or smaller, live, kept per app), cast and USB.",
+            zh("The keyboard opens by itself when you tap a text field."),
+            zh("Clipboard works both ways, and sound plays through Android."),
+            zh("Scroll and pinch with your fingers, or switch to touchpad or mouse mode, where touch and hold right-clicks."),
+            zh("Swipe in from the edge for the window panel: right click, keys, Scale (bigger or smaller, live, kept per app), cast and USB."),
         ),
     ),
     Slide(
         LauncherIcons.Palette,
-        "Your phone's look, on Linux",
-        "Linux apps take your wallpaper's colors and follow dark mode, live: flip Android to dark " +
-            "and every open Linux app follows within seconds.",
+        zh("Your phone's look, on Linux"),
+        zh("Linux apps take your wallpaper's colors and follow dark mode, live: flip Android to dark ") +
+            zh("and every open Linux app follows within seconds."),
         listOf(
-            "Prefer a Linux theme? Import one in Settings → Appearance, and Linux apps and Tessera itself both wear it, colors and corners.",
-            "A white, rounded pointer in every app.",
-            "An app looks wrong themed? Hold its icon, Look and graphics, and leave it out.",
+            zh("Prefer a Linux theme? Import one in Settings → Appearance, and Linux apps and Tessera itself both wear it, colors and corners."),
+            zh("A white, rounded pointer in every app."),
+            zh("An app looks wrong themed? Hold its icon, Look and graphics, and leave it out."),
         ),
     ),
     Slide(
         LauncherIcons.Monitor,
-        "Real GPU acceleration",
-        "On Snapdragon phones Tessera brings its own graphics driver, so apps get OpenGL and " +
-            "Vulkan with no setup.",
+        zh("Real GPU acceleration"),
+        zh("On Snapdragon phones Tessera brings its own graphics driver, so apps get OpenGL and ") +
+            zh("Vulkan with no setup."),
         listOf(
-            "If something draws wrong, hold the app's icon and open Look and graphics.",
-            "Each fix is named after what you see: black blocks, flicker, missing parts.",
+            zh("If something draws wrong, hold the app's icon and open Look and graphics."),
+            zh("Each fix is named after what you see: black blocks, flicker, missing parts."),
         ),
     ),
     Slide(
         Icons.Rounded.Lock,
-        "Every app in its own sandbox",
-        "An app only gets what you grant it: certain folders, the network, sound, a display, " +
-            "devices. Change any of it from the app's page.",
-        listOf("Tessera tells you honestly which permissions it can enforce and which are best-effort."),
+        zh("Every app in its own sandbox"),
+        zh("An app only gets what you grant it: certain folders, the network, sound, a display, ") +
+            zh("devices. Change any of it from the app's page."),
+        listOf(zh("Tessera tells you honestly which permissions it can enforce and which are best-effort.")),
     ),
     Slide(
         LauncherIcons.Folder,
-        "And the tools around them",
-        "The dock has more than apps.",
+        zh("And the tools around them"),
+        zh("The dock has more than apps."),
         listOf(
-            "Files: your phone's storage and the Linux system side by side. Copy, compress, edit, open with any app, install a .deb.",
-            "Sessions: a task manager with every Linux process, live CPU and memory, and End task (tap twice to be sure).",
-            "PC trackpad, in the side menu: your phone becomes a trackpad and keyboard for a computer, over Bluetooth (or USB, with root).",
+            zh("Files: your phone's storage and the Linux system side by side. Copy, compress, edit, open with any app, install a .deb."),
+            zh("Sessions: a task manager with every Linux process, live CPU and memory, and End task (tap twice to be sure)."),
+            zh("PC trackpad, in the side menu: your phone becomes a trackpad and keyboard for a computer, over Bluetooth (or USB, with root)."),
         ),
     ),
     Slide(
         LauncherIcons.Spark,
-        "If something goes wrong",
-        "Running desktop Linux on a phone is not always tidy, so Tessera comes with a way to get " +
-            "help that knows how it works.",
+        zh("If something goes wrong"),
+        zh("Running desktop Linux on a phone is not always tidy, so Tessera comes with a way to get ") +
+            zh("help that knows how it works."),
         listOf(
-            "Open the Claude Code shortcut and sign in with your own Anthropic account. It " +
-                "installs itself the first time.",
-            "It is given Tessera's architecture and its known problems, and it reads the logs of " +
-                "apps that just failed, so it can usually name the fix.",
-            "No account, or you'd rather use something else? Setup → Copy diagnostics puts the " +
-                "same notes and logs on your clipboard, ready to paste into any AI.",
-            "If it turns out to be a real bug, it will write the report and hand it to you to " +
-                "post. Nothing is ever sent anywhere without you.",
+            zh("Open the Claude Code shortcut and sign in with your own Anthropic account. It ") +
+                zh("installs itself the first time."),
+            zh("It is given Tessera's architecture and its known problems, and it reads the logs of ") +
+                zh("apps that just failed, so it can usually name the fix."),
+            zh("No account, or you'd rather use something else? Setup → Copy diagnostics puts the ") +
+                zh("same notes and logs on your clipboard, ready to paste into any AI."),
+            zh("If it turns out to be a real bug, it will write the report and hand it to you to ") +
+                zh("post. Nothing is ever sent anywhere without you."),
         ),
     ),
 )
@@ -165,13 +166,13 @@ fun IntroScreen(onDone: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Keeps the dots centred once Skip is gone on the last page.
-                if (last) Spacer(Modifier.width(1.dp)) else TextButton(onClick = onDone) { Text("Skip") }
+                if (last) Spacer(Modifier.width(1.dp)) else TextButton(onClick = onDone) { Text(zh("Skip")) }
                 Spacer(Modifier.weight(1f))
                 Dots(pager.currentPage, SLIDES.size)
                 Spacer(Modifier.weight(1f))
                 Button(onClick = {
                     if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                }) { Text(if (last) "Get started" else "Next") }
+                }) { Text(if (last) zh("Get started") else zh("Next")) }
             }
         }
     }

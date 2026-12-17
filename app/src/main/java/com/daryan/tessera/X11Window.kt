@@ -685,7 +685,7 @@ class X11Window : MainActivity.MainActivityTagged() {
                 listOf("sh", "-c", "command -v thunar >/dev/null && exec thunar \"\$HOME\"; exec xdg-open \"\$HOME\""),
             ) ?: false
 
-            override fun makeFolder(): Boolean = desktop?.makeFolder("New folder") ?: false
+            override fun makeFolder(): Boolean = desktop?.makeFolder(zh("New folder")) ?: false
 
             private fun items(): List<DesktopItem> = session.value?.desktopItems.orEmpty()
 
@@ -1225,7 +1225,7 @@ data class UsbEntry(val path: String, val label: String, val detail: String, val
 /** Termux:X11's touchMode preference values. */
 enum class TouchMode(val pref: String, val label: String, val detail: String) {
     DIRECT("3", "Direct touch", "Like a phone app: tap, swipe to scroll, pinch to zoom."),
-    TOUCHPAD("1", "Touchpad", "The screen is a touchpad: move a pointer, tap to click, two fingers to scroll."),
+    TOUCHPAD("1", zh("Touchpad"), "The screen is a touchpad: move a pointer, tap to click, two fingers to scroll."),
     SIMULATED("2", "Touchscreen mouse", "Taps click where you touch, drag to drag. For apps without touch support."),
 }
 
@@ -1313,9 +1313,9 @@ object X11Back {
  * Tessera's, leaving xfwm4 on whatever theme the user sets in its own settings.
  */
 enum class TitleBars(val label: String, val dp: Int?) {
-    SMALL("Small", 28),
-    MEDIUM("Medium", 34),
-    LARGE("Large", 40),
+    SMALL(zh("Small"), 28),
+    MEDIUM(zh("Medium"), 34),
+    LARGE(zh("Large"), 40),
     OWN("Your xfwm4 theme", null),
 }
 

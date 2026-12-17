@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -227,7 +228,7 @@ fun FilesTopBar(
             val last = remember { mutableIntStateOf(count) }
             SideEffect { if (count > 0) last.intValue = count }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = { b.selection = emptySet() }) { Icon(Icons.Rounded.Close, "Clear selection") } },
+                navigationIcon = { IconButton(onClick = { b.selection = emptySet() }) { Icon(Icons.Rounded.Close, zh("Clear selection")) } },
                 title = {
                     AnimatedContent(
                         targetState = if (count > 0) count else last.intValue,
@@ -237,41 +238,41 @@ fun FilesTopBar(
                                 .togetherWith(slideOutVertically(motion.fastSpatialSpec()) { if (up) -it else it } + fadeOut(motion.fastEffectsSpec()))
                         },
                         label = "selectedCount",
-                    ) { n -> Text("$n selected") }
+                    ) { n -> Text("已选 $n 项") }
                 },
                 actions = {
-                    IconButton(onClick = b::selectAll) { Icon(LauncherIcons.SelectAll, "Select all") }
-                    IconButton(onClick = { b.copySelection(cut = false); onMessage("Copied. Open a folder and paste") }) { Icon(LauncherIcons.Copy, "Copy") }
-                    IconButton(onClick = { b.copySelection(cut = true); onMessage("Cut. Open a folder and paste") }) { Icon(LauncherIcons.Cut, "Cut") }
-                    IconButton(onClick = { ui.dialog = FilesDialog.Delete(selected) }) { Icon(Icons.Rounded.Delete, "Delete") }
+                    IconButton(onClick = b::selectAll) { Icon(LauncherIcons.SelectAll, zh("Select all")) }
+                    IconButton(onClick = { b.copySelection(cut = false); onMessage(zh("Copied. Open a folder and paste")) }) { Icon(LauncherIcons.Copy, zh("Copy")) }
+                    IconButton(onClick = { b.copySelection(cut = true); onMessage(zh("Cut. Open a folder and paste")) }) { Icon(LauncherIcons.Cut, zh("Cut")) }
+                    IconButton(onClick = { ui.dialog = FilesDialog.Delete(selected) }) { Icon(Icons.Rounded.Delete, zh("Delete")) }
                     Box {
-                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, "More") }
+                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, zh("More")) }
                         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                             val one = selected.singleOrNull()
                             if (one != null) {
-                                MenuItem("Rename", Icons.Rounded.Edit) { more = false; ui.dialog = FilesDialog.Rename(one) }
-                                MenuItem("Properties", Icons.Rounded.Info) { more = false; ui.dialog = FilesDialog.Properties(one) }
+                                MenuItem(zh("Rename"), Icons.Rounded.Edit) { more = false; ui.dialog = FilesDialog.Rename(one) }
+                                MenuItem(zh("Properties"), Icons.Rounded.Info) { more = false; ui.dialog = FilesDialog.Properties(one) }
                             }
                             if (selected.any { !it.isDir }) {
-                                MenuItem("Share", Icons.Rounded.Share) {
+                                MenuItem(zh("Share"), Icons.Rounded.Share) {
                                     more = false
                                     scope.launch {
-                                        ui.busy = "Getting files ready"
+                                        ui.busy = zh("Getting files ready")
                                         runCatching { b.export(selected) }
                                             .onSuccess { share(context, it, onMessage) }
-                                            .onFailure { onMessage(it.message ?: "Couldn't share") }
+                                            .onFailure { onMessage(it.message ?: zh("Couldn't share")) }
                                         ui.busy = null
                                     }
                                 }
                             }
-                            MenuItem("Compress", LauncherIcons.Archive) { more = false; ui.dialog = FilesDialog.Compress(selected) }
-                            MenuItem("Copy path", LauncherIcons.Link) {
+                            MenuItem(zh("Compress"), LauncherIcons.Archive) { more = false; ui.dialog = FilesDialog.Compress(selected) }
+                            MenuItem(zh("Copy path"), LauncherIcons.Link) {
                                 more = false
                                 copyText(context, selected.joinToString("\n") { it.path })
-                                onMessage(if (selected.size == 1) "Path copied" else "Paths copied")
+                                onMessage(if (selected.size == 1) zh("Path copied") else zh("Paths copied"))
                             }
                             if (one?.isDir == true) {
-                                MenuItem("Open terminal here", LauncherIcons.Terminal) { more = false; onTerminalHere(one.path) }
+                                MenuItem(zh("Open terminal here"), LauncherIcons.Terminal) { more = false; onTerminalHere(one.path) }
                             }
                         }
                     }
@@ -282,13 +283,13 @@ fun FilesTopBar(
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = b::closeSearch) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close search") } },
+                navigationIcon = { IconButton(onClick = b::closeSearch) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, zh("Close search")) } },
                 title = {
                     val q = b.query.orEmpty()
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (q.isEmpty()) {
                             Text(
-                                "Search ${b.dir.substringAfterLast('/').ifEmpty { "/" }}",
+                                "搜索 ${b.dir.substringAfterLast('/').ifEmpty { "/" }}",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -305,16 +306,16 @@ fun FilesTopBar(
                     }
                 },
                 actions = {
-                    if (!b.query.isNullOrEmpty()) IconButton(onClick = { b.search("") }) { Icon(Icons.Rounded.Close, "Clear") }
+                    if (!b.query.isNullOrEmpty()) IconButton(onClick = { b.search("") }) { Icon(Icons.Rounded.Close, zh("Clear")) }
                 },
             )
         }
         BarMode.BROWSE -> {
             var more by remember { mutableStateOf(false) }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Rounded.Menu, "Configuration") } },
+                navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Rounded.Menu, zh("Configuration")) } },
                 title = {
-                    val title = if (inFolder) prettyName(b.dir, b.dir.substringAfterLast('/').ifEmpty { "Linux" }) else "Files"
+                    val title = if (inFolder) prettyName(b.dir, b.dir.substringAfterLast('/').ifEmpty { "Linux" }) else zh("Files")
                     AnimatedContent(
                         targetState = title,
                         transitionSpec = {
@@ -324,10 +325,10 @@ fun FilesTopBar(
                         label = "folderTitle",
                     ) { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 },
-                subtitle = { Text(if (inFolder) prettyPath(b.dir) else "Android and Linux", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                subtitle = { Text(if (inFolder) prettyPath(b.dir) else zh("Android and Linux"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (inFolder) {
-                        IconButton(onClick = b::openSearch) { Icon(LauncherIcons.Search, "Search") }
+                        IconButton(onClick = b::openSearch) { Icon(LauncherIcons.Search, zh("Search")) }
                         IconButton(onClick = { b.showAs(if (b.view == FileView.LIST) FileView.GRID else FileView.LIST) }) {
                             AnimatedContent(
                                 targetState = b.view,
@@ -337,16 +338,16 @@ fun FilesTopBar(
                                 },
                                 label = "viewToggle",
                             ) { v ->
-                                if (v == FileView.LIST) Icon(LauncherIcons.Grid, "Show as grid") else Icon(LauncherIcons.Rows, "Show as list")
+                                if (v == FileView.LIST) Icon(LauncherIcons.Grid, zh("Show as grid")) else Icon(LauncherIcons.Rows, zh("Show as list"))
                             }
                         }
                     }
                     Box {
-                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, "More") }
+                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, zh("More")) }
                         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                             if (inFolder) {
                                 Text(
-                                    "Sort by",
+                                    zh("Sort by"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -359,23 +360,23 @@ fun FilesTopBar(
                                     )
                                 }
                                 HorizontalDivider()
-                                CheckItem("Folders first", b.foldersFirst) { b.groupFolders(it) }
+                                CheckItem(zh("Folders first"), b.foldersFirst) { b.groupFolders(it) }
                             }
-                            CheckItem("Show hidden files", b.showHidden) { b.showHiddenFiles(it) }
-                            CheckItem(if (realRoot) "Browse as root" else "Browse as root (PRoot)", b.root) { more = false; b.useRoot(it) }
+                            CheckItem(zh("Show hidden files"), b.showHidden) { b.showHiddenFiles(it) }
+                            CheckItem(if (realRoot) zh("Browse as root") else zh("Browse as root (PRoot)"), b.root) { more = false; b.useRoot(it) }
                             if (inFolder) {
                                 HorizontalDivider()
                                 val marked = b.dir in b.bookmarks
-                                MenuItem(if (marked) "Remove bookmark" else "Bookmark this folder", LauncherIcons.Bookmark) {
+                                MenuItem(if (marked) zh("Remove bookmark") else zh("Bookmark this folder"), LauncherIcons.Bookmark) {
                                     more = false
                                     b.toggleBookmark()
-                                    onMessage(if (marked) "Bookmark removed" else "Added to Places")
+                                    onMessage(if (marked) zh("Bookmark removed") else zh("Added to Places"))
                                 }
-                                MenuItem("Open terminal here", LauncherIcons.Terminal) { more = false; onTerminalHere(b.dir) }
-                                MenuItem("Copy path", LauncherIcons.Link) { more = false; copyText(context, b.dir); onMessage("Path copied") }
+                                MenuItem(zh("Open terminal here"), LauncherIcons.Terminal) { more = false; onTerminalHere(b.dir) }
+                                MenuItem(zh("Copy path"), LauncherIcons.Link) { more = false; copyText(context, b.dir); onMessage(zh("Path copied")) }
                             }
-                            MenuItem("Go to folder…", LauncherIcons.Folder) { more = false; ui.dialog = FilesDialog.GoTo }
-                            if (inFolder) MenuItem("Refresh", Icons.Rounded.Refresh) { more = false; b.reload() }
+                            MenuItem(zh("Go to folder…"), LauncherIcons.Folder) { more = false; ui.dialog = FilesDialog.GoTo }
+                            if (inFolder) MenuItem(zh("Refresh"), Icons.Rounded.Refresh) { more = false; b.reload() }
                         }
                     }
                 },
@@ -421,7 +422,7 @@ fun FilesScreen(
         val path = pendingPlace
         pendingPlace = null
         if (path != null) {
-            if (result.values.all { it }) b.open(path) else onMessage("Allow storage access to see the phone's files")
+            if (result.values.all { it }) b.open(path) else onMessage(zh("Allow storage access to see the phone's files"))
         }
     }
     val openPlace: (String) -> Unit = { path ->
@@ -444,13 +445,13 @@ fun FilesScreen(
     }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) b.import(uris) { onMessage(it ?: "Added ${uris.size} from the phone") }
+        if (uris.isNotEmpty()) b.import(uris) { onMessage(it ?: "已从手机添加 ${uris.size} 项") }
     }
 
     val openEntry: (FileEntry) -> Unit = { e ->
         when {
             e.isDir -> b.open(e.path)
-            e.broken -> onMessage("${e.name} points to ${e.linkTarget}, which isn't there")
+            e.broken -> onMessage("${e.name} 指向 ${e.linkTarget}，但目标不存在")
             else -> ui.opening = e
         }
     }
@@ -473,7 +474,7 @@ fun FilesScreen(
                 FilterChip(
                     selected = b.deepSearch,
                     onClick = { b.setDeep(!b.deepSearch) },
-                    label = { Text("Include subfolders") },
+                    label = { Text(zh("Include subfolders")) },
                     leadingIcon = if (b.deepSearch) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
                 )
                 AnimatedVisibility(b.searching, enter = fadeIn(motion.defaultEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec())) {
@@ -481,7 +482,7 @@ fun FilesScreen(
                         Spacer(Modifier.width(12.dp))
                         LoadingIndicator(Modifier.size(24.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Searching", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(zh("Searching"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -510,7 +511,7 @@ fun FilesScreen(
                         LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                     }
                 }
-                if (op != null) TextButton(onClick = b::cancelOperation) { Text("Stop") } else Spacer(Modifier.height(48.dp))
+                if (op != null) TextButton(onClick = b::cancelOperation) { Text(zh("Stop")) } else Spacer(Modifier.height(48.dp))
             }
         }
 
@@ -555,7 +556,7 @@ fun FilesScreen(
                         PasteBar(
                             text = "${if (c.cut) "Move" else "Copy"} ${if (c.paths.size == 1) c.paths[0].substringAfterLast('/') else "${c.paths.size} items"}",
                             onCancel = { b.clip = null },
-                            onPaste = { b.paste { onMessage(it ?: if (c.cut) "Moved" else "Copied") } },
+                            onPaste = { b.paste { onMessage(it ?: if (c.cut) zh("Moved") else zh("Copied")) } },
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     }
@@ -624,24 +625,24 @@ private fun NewButton(ui: FilesUi, onImport: () -> Unit) {
         button = {
             ToggleFloatingActionButton(checked = open, onCheckedChange = { open = it }) {
                 val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) Icons.Rounded.Close else Icons.Rounded.Add } }
-                Icon(icon, if (open) "Close" else "New", modifier = Modifier.animateIcon({ checkedProgress }))
+                Icon(icon, if (open) zh("Close") else zh("New"), modifier = Modifier.animateIcon({ checkedProgress }))
             }
         },
     ) {
         FloatingActionButtonMenuItem(
             onClick = { open = false; onImport() },
             icon = { Icon(LauncherIcons.Upload, null) },
-            text = { Text("Add from the phone") },
+            text = { Text(zh("Add from the phone")) },
         )
         FloatingActionButtonMenuItem(
             onClick = { open = false; ui.dialog = FilesDialog.NewFile },
             icon = { Icon(LauncherIcons.File, null) },
-            text = { Text("New file") },
+            text = { Text(zh("New file")) },
         )
         FloatingActionButtonMenuItem(
             onClick = { open = false; ui.dialog = FilesDialog.NewFolder },
             icon = { Icon(LauncherIcons.NewFolder, null) },
-            text = { Text("New folder") },
+            text = { Text(zh("New folder")) },
         )
     }
 }
@@ -659,8 +660,8 @@ private fun PasteBar(text: String, onCancel: () -> Unit, onPaste: () -> Unit, mo
             Icon(LauncherIcons.Paste, null, Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
             Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text("Cancel", color = MaterialTheme.colorScheme.inverseOnSurface) }
-            FilledTonalButton(onClick = onPaste) { Text("Paste here") }
+            TextButton(onClick = onCancel) { Text(zh("Cancel"), color = MaterialTheme.colorScheme.inverseOnSurface) }
+            FilledTonalButton(onClick = onPaste) { Text(zh("Paste here")) }
         }
     }
 }
@@ -676,7 +677,7 @@ private fun PathBar(b: FileBrowser, onOpen: (String) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 8.dp, vertical = 2.dp),
     ) {
-        Crumb("Places", Icons.Rounded.Home, current = false) { onOpen(FileBrowser.PLACES) }
+        Crumb(zh("Places"), Icons.Rounded.Home, current = false) { onOpen(FileBrowser.PLACES) }
         crumbs.forEachIndexed { i, (title, path) ->
             key(path) {
                 val appear = remember { MutableTransitionState(false) }.apply { targetState = true }
@@ -728,7 +729,7 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
     val detail: (Place) -> String = { p ->
         if (p.kind == PlaceKind.USB || p.kind == PlaceKind.SD_CARD) {
             b.space(android = true, path = p.path)?.let {
-                "${Formatter.formatShortFileSize(context, it.free)} free of ${Formatter.formatShortFileSize(context, it.total)}"
+                "可用 ${Formatter.formatShortFileSize(context, it.free)} / 共 ${Formatter.formatShortFileSize(context, it.total)}"
             } ?: p.path
         } else prettyPath(p.path)
     }
@@ -743,19 +744,19 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
         val linux = places.filter { !it.android && it.kind != PlaceKind.BOOKMARK && it.kind != PlaceKind.SYSTEM }
         val marks = places.filter { it.kind == PlaceKind.BOOKMARK }
         // Each step rises in a beat after the one above it.
-        item { Section("Android", "The phone's own storage", Modifier.rise(0)) }
-        item { SpaceCard("Phone storage", b.space(android = true), LauncherIcons.Phone, Modifier.rise(1)) { onOpen(FileBrowser.PHONE) } }
+        item { Section("Android", zh("The phone's own storage"), Modifier.rise(0)) }
+        item { SpaceCard(zh("Phone storage"), b.space(android = true), LauncherIcons.Phone, Modifier.rise(1)) { onOpen(FileBrowser.PHONE) } }
         item { PlaceGroup(android, onOpen, first = 2, detail = detail) }
-        item { Section("Linux", "Debian, as your apps see it", Modifier.rise(2 + android.size)) }
-        item { SpaceCard("Linux system", b.space(android = false), LauncherIcons.Drive, Modifier.rise(3 + android.size)) { onOpen("/") } }
+        item { Section("Linux", zh("Debian, as your apps see it"), Modifier.rise(2 + android.size)) }
+        item { SpaceCard(zh("Linux system"), b.space(android = false), LauncherIcons.Drive, Modifier.rise(3 + android.size)) { onOpen("/") } }
         item { PlaceGroup(linux, onOpen, first = 4 + android.size) }
         if (marks.isNotEmpty()) {
-            item { Section("Bookmarks", "Hold one to remove it", Modifier.rise(4 + android.size + linux.size)) }
+            item { Section(zh("Bookmarks"), zh("Hold one to remove it"), Modifier.rise(4 + android.size + linux.size)) }
             item { PlaceGroup(marks, onOpen, first = 5 + android.size + linux.size, onLongClick = { removing = it }) }
         }
         item {
             Text(
-                "Android's folders are the same ones apps see when you share them in an app's permissions.",
+                zh("Android's folders are the same ones apps see when you share them in an app's permissions."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
@@ -765,10 +766,10 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
     removing?.let { p ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            title = { Text("Remove bookmark?") },
+            title = { Text(zh("Remove bookmark?")) },
             text = { Text(p.path) },
-            confirmButton = { TextButton(onClick = { b.toggleBookmark(p.path); removing = null }) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { b.toggleBookmark(p.path); removing = null }) { Text(zh("Remove")) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(zh("Cancel")) } },
         )
     }
 }
@@ -806,7 +807,7 @@ private fun SpaceCard(title: String, space: com.daryan.tessera.files.Space?, ico
                 LinearProgressIndicator(progress = { used }, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "${Formatter.formatShortFileSize(context, space.free)} free of ${Formatter.formatShortFileSize(context, space.total)}",
+                    "可用 ${Formatter.formatShortFileSize(context, space.free)} / 共 ${Formatter.formatShortFileSize(context, space.total)}",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -1037,7 +1038,7 @@ private fun FileIcon(b: FileBrowser, e: FileEntry, size: androidx.compose.ui.uni
         }
         if (e.isLink && !selected) {
             Icon(
-                LauncherIcons.Link, "Link",
+                LauncherIcons.Link, zh("Link"),
                 tint = if (e.broken) colors.error else fg,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(size * 0.3f)
                     .clip(CircleShape).background(bg).padding(1.dp),
@@ -1087,9 +1088,9 @@ private fun fileIcon(e: FileEntry): ImageVector = when {
 private fun details(context: Context, e: FileEntry): String {
     val date = DateUtils.getRelativeTimeSpanString(e.modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
     return when {
-        e.broken -> "Broken link to ${e.linkTarget}"
-        e.isLink -> "Link to ${e.linkTarget}"
-        e.isDir -> "Folder · $date"
+        e.broken -> "失效链接，指向 ${e.linkTarget}"
+        e.isLink -> "链接到 ${e.linkTarget}"
+        e.isDir -> "文件夹 · $date"
         else -> "${Formatter.formatShortFileSize(context, e.size)} · $date"
     }
 }
@@ -1103,13 +1104,13 @@ private fun ErrorState(b: FileBrowser, error: String) {
     ) {
         Icon(LauncherIcons.Folder, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(16.dp))
-        Text("Couldn't open this folder", style = MaterialTheme.typography.titleMedium)
+        Text(zh("Couldn't open this folder"), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(error, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = b::reload) { Text("Try again") }
-            if (!b.root && "denied" in error.lowercase()) FilledTonalButton(onClick = { b.useRoot(true) }) { Text("Browse as root") }
+            TextButton(onClick = b::reload) { Text(zh("Try again")) }
+            if (!b.root && "denied" in error.lowercase()) FilledTonalButton(onClick = { b.useRoot(true) }) { Text(zh("Browse as root")) }
         }
     }
 }
@@ -1126,14 +1127,14 @@ private fun EmptyState(b: FileBrowser) {
         val hidden = !b.showHidden && b.entries.any { it.hidden }
         Text(
             when {
-                b.query != null && b.searching -> "Searching…"
-                b.query != null -> "Nothing matches"
-                hidden -> "Only hidden files here"
-                else -> "This folder is empty"
+                b.query != null && b.searching -> zh("Searching…")
+                b.query != null -> zh("Nothing matches")
+                hidden -> zh("Only hidden files here")
+                else -> zh("This folder is empty")
             },
             style = MaterialTheme.typography.titleMedium,
         )
-        if (hidden && b.query == null) TextButton(onClick = { b.showHiddenFiles(true) }) { Text("Show hidden files") }
+        if (hidden && b.query == null) TextButton(onClick = { b.showHiddenFiles(true) }) { Text(zh("Show hidden files")) }
     }
 }
 
@@ -1145,51 +1146,51 @@ fun FilesDialogs(b: FileBrowser, ui: FilesUi, onMessage: (String) -> Unit) {
     val close = { ui.dialog = null }
     when (val d = ui.dialog) {
         null -> {}
-        FilesDialog.NewFolder -> NameDialog("New folder", "", "Create", close) { name ->
+        FilesDialog.NewFolder -> NameDialog(zh("New folder"), "", zh("Create"), close) { name ->
             scope.launch { b.newFolder(name)?.let(onMessage) }
         }
-        FilesDialog.NewFile -> NameDialog("New file", "", "Create", close) { name ->
+        FilesDialog.NewFile -> NameDialog(zh("New file"), "", zh("Create"), close) { name ->
             scope.launch { b.newFile(name)?.let(onMessage) }
         }
-        FilesDialog.GoTo -> NameDialog("Go to folder", if (b.dir == FileBrowser.PLACES) "/" else b.dir, "Go", close, label = "Path") { path ->
+        FilesDialog.GoTo -> NameDialog(zh("Go to folder"), if (b.dir == FileBrowser.PLACES) "/" else b.dir, zh("Go"), close, label = zh("Path")) { path ->
             b.open(path.trim().trimEnd('/').ifEmpty { "/" }.let { if (it.startsWith("/")) it else "/$it" })
         }
-        is FilesDialog.Rename -> NameDialog("Rename", d.entry.name, "Rename", close) { name ->
+        is FilesDialog.Rename -> NameDialog(zh("Rename"), d.entry.name, zh("Rename"), close) { name ->
             if (name != d.entry.name) scope.launch { b.rename(d.entry, name)?.let(onMessage) }
         }
         is FilesDialog.Delete -> AlertDialog(
             onDismissRequest = close,
             icon = { Icon(Icons.Rounded.Delete, null) },
-            title = { Text(if (d.entries.size == 1) "Delete ${d.entries[0].name}?" else "Delete ${d.entries.size} items?") },
+            title = { Text(if (d.entries.size == 1) "删除 ${d.entries[0].name}？" else "删除 ${d.entries.size} 个项目？") },
             text = {
                 Text(
-                    if (d.entries.any { it.isDir }) "Folders go with everything in them. This can't be undone."
-                    else "This can't be undone.",
+                    if (d.entries.any { it.isDir }) zh("Folders go with everything in them. This can't be undone.")
+                    else zh("This can't be undone."),
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     close()
-                    b.delete(d.entries) { onMessage(it ?: "Deleted") }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    b.delete(d.entries) { onMessage(it ?: zh("Deleted")) }
+                }) { Text(zh("Delete"), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = close) { Text(zh("Cancel")) } },
         )
         is FilesDialog.Compress -> CompressDialog(b, d.entries, close) { name, format ->
-            b.compress(d.entries, name, format) { onMessage(it ?: "Compressed") }
+            b.compress(d.entries, name, format) { onMessage(it ?: zh("Compressed")) }
         }
         is FilesDialog.Extract -> AlertDialog(
             onDismissRequest = close,
             icon = { Icon(LauncherIcons.Archive, null) },
             title = { Text(d.entry.name) },
-            text = { Text("Unpack it into a new folder next to it?") },
+            text = { Text(zh("Unpack it into a new folder next to it?")) },
             confirmButton = {
                 TextButton(onClick = {
                     close()
-                    b.extract(d.entry) { onMessage(it ?: "Extracted") }
-                }) { Text("Extract") }
+                    b.extract(d.entry) { onMessage(it ?: zh("Extracted")) }
+                }) { Text(zh("Extract")) }
             },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = close) { Text(zh("Cancel")) } },
         )
         is FilesDialog.Properties -> PropertiesDialog(b, d.entry, close, onMessage)
     }
@@ -1201,13 +1202,13 @@ private fun NameDialog(
     initial: String,
     confirm: String,
     onDismiss: () -> Unit,
-    label: String = "Name",
+    label: String = zh("Name"),
     onDone: (String) -> Unit,
 ) {
     var text by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(initial, androidx.compose.ui.text.TextRange(0, initial.substringBeforeLast('.').takeIf { '.' in initial && !initial.startsWith('.') }?.length ?: initial.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    val valid = text.text.isNotBlank() && (label == "Path" || ('/' !in text.text && text.text != "." && text.text != ".."))
+    val valid = text.text.isNotBlank() && (label == zh("Path") || ('/' !in text.text && text.text != "." && text.text != ".."))
     val submit = { if (valid) { onDismiss(); onDone(text.text.trim()) } }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1225,7 +1226,7 @@ private fun NameDialog(
             )
         },
         confirmButton = { TextButton(enabled = valid, onClick = submit) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(zh("Cancel")) } },
     )
 }
 
@@ -1240,14 +1241,14 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(LauncherIcons.Archive, null) },
-        title = { Text("Compress") },
+        title = { Text(zh("Compress")) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(zh("Name")) },
                     suffix = { Text(format.extension) },
                 )
                 Spacer(Modifier.height(12.dp))
@@ -1263,9 +1264,9 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
                             Text(f.label)
                             Text(
                                 when (f) {
-                                    ArchiveFormat.TAR_GZ -> "Quick; keeps Linux permissions"
-                                    ArchiveFormat.TAR_XZ -> "Smaller, slower"
-                                    ArchiveFormat.ZIP -> if (zip) "Opens anywhere, Windows included" else "Install the zip package first"
+                                    ArchiveFormat.TAR_GZ -> zh("Quick; keeps Linux permissions")
+                                    ArchiveFormat.TAR_XZ -> zh("Smaller, slower")
+                                    ArchiveFormat.ZIP -> if (zip) zh("Opens anywhere, Windows included") else zh("Install the zip package first")
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1279,9 +1280,9 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
             TextButton(
                 enabled = name.isNotBlank() && '/' !in name,
                 onClick = { onDismiss(); onDone(name.trim(), format) },
-            ) { Text("Compress") }
+            ) { Text(zh("Compress")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(zh("Cancel")) } },
     )
 }
 
@@ -1300,23 +1301,23 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Prop("Where", prettyPath(entry.path.substringBeforeLast('/').ifEmpty { "/" }))
-                Prop("Full path", entry.path, mono = true)
-                if (entry.isLink) Prop(if (entry.broken) "Links to (missing)" else "Links to", entry.linkTarget.orEmpty(), mono = true)
+                Prop(zh("Full path"), entry.path, mono = true)
+                if (entry.isLink) Prop(if (entry.broken) zh("Links to (missing)") else zh("Links to"), entry.linkTarget.orEmpty(), mono = true)
                 Prop(
-                    "Size",
+                    zh("Size"),
                     when {
-                        !entry.isDir -> "${Formatter.formatFileSize(context, entry.size)} (${"%,d".format(entry.size)} bytes)"
-                        usage == null -> "Counting…"
-                        else -> "${Formatter.formatFileSize(context, usage!!.bytes)} · ${usage!!.files} files, ${usage!!.folders} folders"
+                        !entry.isDir -> "${Formatter.formatFileSize(context, entry.size)}（${"%,d".format(entry.size)} 字节）"
+                        usage == null -> zh("Counting…")
+                        else -> "${Formatter.formatFileSize(context, usage!!.bytes)} · ${usage!!.files} 个文件，${usage!!.folders} 个文件夹"
                     },
                 )
-                Prop("Modified", DateUtils.formatDateTime(context, entry.modified, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR))
-                if (entry.owner.isNotEmpty()) Prop("Owner", "${entry.owner} · group ${entry.group}")
+                Prop(zh("Modified"), DateUtils.formatDateTime(context, entry.modified, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR))
+                if (entry.owner.isNotEmpty()) Prop(zh("Owner"), "${entry.owner} · 组 ${entry.group}")
                 Spacer(Modifier.height(12.dp))
-                Text("Permissions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(zh("Permissions"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 if (GuestFiles.onAndroid(entry.path)) {
                     Text(
-                        "Android's storage doesn't keep Linux permissions.",
+                        zh("Android's storage doesn't keep Linux permissions."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1330,7 +1331,7 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
                     )
                     if (entry.isDir) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            Text("Everything inside too", modifier = Modifier.weight(1f))
+                            Text(zh("Everything inside too"), modifier = Modifier.weight(1f))
                             Switch(checked = recursive, onCheckedChange = { recursive = it })
                         }
                     }
@@ -1342,12 +1343,12 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
             TextButton(onClick = {
                 onDismiss()
                 if (changed && !GuestFiles.onAndroid(entry.path)) scope.launch {
-                    onMessage(b.chmod(entry, mode, recursive) ?: "Permissions changed")
+                    onMessage(b.chmod(entry, mode, recursive) ?: zh("Permissions changed"))
                 }
-            }) { Text(if (changed) "Apply" else "Done") }
+            }) { Text(if (changed) zh("Apply") else zh("Done")) }
         },
         dismissButton = {
-            TextButton(onClick = { copyText(context, entry.path); onMessage("Path copied") }) { Text("Copy path") }
+            TextButton(onClick = { copyText(context, entry.path); onMessage(zh("Path copied")) }) { Text(zh("Copy path")) }
         },
     )
 }
@@ -1363,8 +1364,8 @@ private fun Prop(label: String, value: String, mono: Boolean = false) {
 /** Read, write and run for owner, group and everyone else. */
 @Composable
 private fun PermissionGrid(mode: Int, onChange: (Int) -> Unit) {
-    val who = listOf("Owner" to 6, "Group" to 3, "Others" to 0)
-    val what = listOf("Read" to 4, "Write" to 2, "Run" to 1)
+    val who = listOf(zh("Owner") to 6, zh("Group") to 3, zh("Others") to 0)
+    val what = listOf(zh("Read") to 4, zh("Write") to 2, zh("Run") to 1)
     Column {
         Row {
             Spacer(Modifier.width(64.dp))
@@ -1401,22 +1402,22 @@ fun FileBrowser.textStore() = object : ConfigStore {
     override suspend fun write(path: String, text: String) = writeText(path, text)
 }
 
-fun editorFile(e: FileEntry) = ConfigFile("Files", e.name, e.path, prettyPath(e.path.substringBeforeLast('/').ifEmpty { "/" }), ConfigKind.TEXT)
+fun editorFile(e: FileEntry) = ConfigFile(zh("Files"), e.name, e.path, prettyPath(e.path.substringBeforeLast('/').ifEmpty { "/" }), ConfigKind.TEXT)
 
 // ---- Helpers ----
 
 /** Paths the way people know them: the phone's storage and the home folder by name. */
 fun prettyPath(path: String): String = when {
-    path == FileBrowser.PHONE -> "Phone storage"
-    path.startsWith(FileBrowser.PHONE + "/") -> "Phone storage" + path.removePrefix(FileBrowser.PHONE)
-    path == FileBrowser.HOME -> "Home"
-    path.startsWith(FileBrowser.HOME + "/") -> "Home" + path.removePrefix(FileBrowser.HOME)
+    path == FileBrowser.PHONE -> zh("Phone storage")
+    path.startsWith(FileBrowser.PHONE + "/") -> zh("Phone storage") + path.removePrefix(FileBrowser.PHONE)
+    path == FileBrowser.HOME -> zh("Home")
+    path.startsWith(FileBrowser.HOME + "/") -> zh("Home") + path.removePrefix(FileBrowser.HOME)
     else -> path
 }
 
 private fun prettyName(path: String, name: String) = when (path) {
-    FileBrowser.PHONE -> "Phone storage"
-    FileBrowser.HOME -> "Home"
+    FileBrowser.PHONE -> zh("Phone storage")
+    FileBrowser.HOME -> zh("Home")
     "/" -> "Linux"
     else -> name
 }
@@ -1424,10 +1425,10 @@ private fun prettyName(path: String, name: String) = when (path) {
 /** Steps from the place [path] is in down to it, as (title, path). */
 private fun crumbs(path: String, volumes: List<com.daryan.tessera.files.Volume>): List<Pair<String, String>> {
     val (rootTitle, rootPath) = when {
-        path.startsWith(FileBrowser.PHONE) -> "Phone storage" to FileBrowser.PHONE
+        path.startsWith(FileBrowser.PHONE) -> zh("Phone storage") to FileBrowser.PHONE
         volumes.any { !it.primary && (path == it.path || path.startsWith(it.path + "/")) } ->
             volumes.first { !it.primary && (path == it.path || path.startsWith(it.path + "/")) }.let { it.title to it.path }
-        path.startsWith(FileBrowser.HOME) -> "Home" to FileBrowser.HOME
+        path.startsWith(FileBrowser.HOME) -> zh("Home") to FileBrowser.HOME
         else -> "Linux" to "/"
     }
     val rest = path.removePrefix(rootPath).trim('/').split('/').filter { it.isNotEmpty() }
@@ -1439,14 +1440,14 @@ private fun crumbs(path: String, volumes: List<com.daryan.tessera.files.Volume>)
 }
 
 private fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Path", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(zh("Path"), text))
 }
 
 private fun uriFor(context: Context, file: File): Uri =
     FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
 private fun share(context: Context, files: List<File>, onMessage: (String) -> Unit) {
-    if (files.isEmpty()) return onMessage("Folders can't be shared; compress them first")
+    if (files.isEmpty()) return onMessage(zh("Folders can't be shared; compress them first"))
     val uris = ArrayList(files.map { uriFor(context, it) })
     val intent = if (uris.size == 1) {
         Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
@@ -1454,7 +1455,7 @@ private fun share(context: Context, files: List<File>, onMessage: (String) -> Un
         Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     }
     intent.type = "*/*"
-    intent.clipData = ClipData.newUri(context.contentResolver, "Files", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+    intent.clipData = ClipData.newUri(context.contentResolver, zh("Files"), uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(chooserWithoutTessera(context, intent, "Share"))
+    context.startActivity(chooserWithoutTessera(context, intent, zh("Share")))
 }

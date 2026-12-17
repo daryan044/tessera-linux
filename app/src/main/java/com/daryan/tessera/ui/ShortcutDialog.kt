@@ -4,6 +4,7 @@
 @file:OptIn(ExperimentalLayoutApi::class)
 
 package com.daryan.tessera.ui
+import com.daryan.tessera.zh
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.daryan.tessera.Shortcut
 
 private val ICON_CHOICES = listOf(
-    "terminal" to "Terminal", "code" to "Code", "globe" to "Web", "monitor" to "Desktop",
-    "folder" to "Files", "spark" to "AI",
+    "terminal" to zh("Terminal"), "code" to zh("Code"), "globe" to zh("Web"), "monitor" to zh("Desktop"),
+    "folder" to zh("Files"), "spark" to "AI",
 )
 
 /** Makes a new shortcut ([shortcut] with an empty id) or edits one. */
@@ -52,25 +53,25 @@ fun ShortcutDialog(shortcut: Shortcut, onDismiss: () -> Unit, onSave: (Shortcut)
     var icon by remember { mutableStateOf(shortcut.icon) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (shortcut.id.isEmpty()) "New shortcut" else "Edit shortcut") },
+        title = { Text(if (shortcut.id.isEmpty()) zh("New shortcut") else zh("Edit shortcut")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(zh("Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     command, { command = it },
-                    label = { Text("Command") },
+                    label = { Text(zh("Command")) },
                     placeholder = { Text("htop") },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
                 )
                 Text(
-                    "Runs in bash as a login shell. Several lines are fine.",
+                    zh("Runs in bash as a login shell. Several lines are fine."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Type", style = MaterialTheme.typography.labelLarge)
+                Text(zh("Type"), style = MaterialTheme.typography.labelLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false to "Terminal", true to "Window").forEachIndexed { i, (value, label) ->
+                    listOf(false to zh("Terminal"), true to zh("Window")).forEachIndexed { i, (value, label) ->
                         SegmentedButton(
                             selected = window == value,
                             onClick = { window = value },
@@ -79,12 +80,12 @@ fun ShortcutDialog(shortcut: Shortcut, onDismiss: () -> Unit, onSave: (Shortcut)
                     }
                 }
                 Text(
-                    if (window) "Opens in a window with a display and sound, for graphical programs."
-                    else "Opens in a terminal, for command-line programs.",
+                    if (window) zh("Opens in a window with a display and sound, for graphical programs.")
+                    else zh("Opens in a terminal, for command-line programs."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Icon", style = MaterialTheme.typography.labelLarge)
+                Text(zh("Icon"), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ICON_CHOICES.forEach { (key, label) ->
                         FilterChip(
@@ -95,16 +96,16 @@ fun ShortcutDialog(shortcut: Shortcut, onDismiss: () -> Unit, onSave: (Shortcut)
                         )
                     }
                 }
-                SwitchLine("Run as root", "Root inside the container", root) { root = it }
+                SwitchLine(zh("Run as root"), zh("Root inside the container"), root) { root = it }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onSave(shortcut.copy(name = name.trim(), command = command.trim(), window = window, root = root, icon = icon)) },
                 enabled = name.isNotBlank() && command.isNotBlank(),
-            ) { Text("Save") }
+            ) { Text(zh("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(zh("Cancel")) } },
     )
 }
 
