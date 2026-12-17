@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.zh
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,7 +101,7 @@ class InstallQueueTest {
         assertTrue("signal 9" in InstallQueue.ended(9, byUser = false))
         assertTrue("background process limit" in InstallQueue.ended(9, byUser = false))
         assertEquals("Ended by signal 11", InstallQueue.ended(11, byUser = false))
-        assertEquals("Stopped", InstallQueue.ended(9, byUser = true))
+        assertEquals(zh("Stopped"), InstallQueue.ended(9, byUser = true))
     }
 
     @Test fun `flatpak's bar maps onto one figure over its steps, naming the runtimes`() {
