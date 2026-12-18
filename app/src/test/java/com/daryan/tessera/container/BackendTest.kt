@@ -116,6 +116,29 @@ class BackendTest {
         assertTrue(GpuDriver.supports("Mali-G715"))
     }
 
+    @Test fun `GPU environment selects the right ICD and keeps sync debug opt-in on Mali`() {
+        val adreno = GpuDriver.env(setOf(GpuFix.NO_COMPRESSION), mali = false)
+        assertEquals(
+            "/opt/tessera-gpu/share/vulkan/icd.d/freedreno_icd.aarch64.json",
+            adreno["VK_ICD_FILENAMES"],
+        )
+        assertEquals("noconform,noubwc", adreno["TU_DEBUG"])
+        assertFalse("PAN_MESA_DEBUG" in adreno)
+        assertFalse("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER" in adreno)
+
+        val maliDefault = GpuDriver.env(setOf(GpuFix.NO_COMPRESSION), mali = true)
+        assertEquals(
+            "/opt/tessera-gpu/share/vulkan/icd.d/panfrost_icd.aarch64.json",
+            maliDefault["VK_ICD_FILENAMES"],
+        )
+        assertEquals("1", maliDefault["PAN_I_WANT_A_BROKEN_VULKAN_DRIVER"])
+        assertFalse("TU_DEBUG" in maliDefault)
+        assertFalse("PAN_MESA_DEBUG" in maliDefault)
+
+        val maliSync = GpuDriver.env(setOf(GpuFix.SYNC_DRAWS), mali = true)
+        assertEquals("sync", maliSync["PAN_MESA_DEBUG"])
+    }
+
     @Test fun `proot cannot withhold network and says so`() {
         val proot = ProotBackend(paths, exists = { true })
         assertEquals(Enforcement.UNAVAILABLE, proot.enforcement(Capability.NETWORK, offline))

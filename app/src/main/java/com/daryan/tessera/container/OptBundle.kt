@@ -25,6 +25,10 @@ class OptBundle(
     /** Its version file, under the APK's assets. */
     private val versionAsset: String,
     private val tag: String,
+    /** The marker file inside [guestDir] recording which version is unpacked. */
+    private val markerName: String = ".version",
+    /** Clear [guestDir] before extracting; false overlays onto an existing bundle. */
+    private val wipeBeforeExtract: Boolean = true,
 ) {
     /** Whether this build carries it. */
     fun available(context: Context): Boolean = version(context) != null
@@ -35,7 +39,7 @@ class OptBundle(
     /** Whether this build's version is unpacked in [rootfs], ready to use. */
     fun installed(context: Context, rootfs: File): Boolean {
         val version = version(context) ?: return false
-        return runCatching { File(rootfs, "${guestDir.removePrefix("/")}/.version").readText().trim() == version }.getOrDefault(false)
+        return runCatching { File(rootfs, "${guestDir.removePrefix("/")}/$markerName").readText().trim() == version }.getOrDefault(false)
     }
 
     /**
@@ -45,9 +49,9 @@ class OptBundle(
     fun install(context: Context, rootfs: File): Boolean = runCatching {
         val version = checkNotNull(version(context)) { "not in this build" }
         val dir = File(rootfs, guestDir.removePrefix("/"))
-        val marker = File(dir, ".version")
+        val marker = File(dir, markerName)
         if (marker.takeIf { it.exists() }?.readText()?.trim() == version) return true
-        dir.deleteRecursively()
+        if (wipeBeforeExtract) dir.deleteRecursively()
         context.assets.open(asset).use { raw ->
             Tar.extract(GZIPInputStream(raw.buffered()), rootfs) { target, link -> Os.symlink(target, link.path) }
         }
@@ -68,7 +72,7 @@ class OptBundle(
     fun installAsRoot(context: Context, rootfs: File, su: String): Boolean = runCatching {
         val version = checkNotNull(version(context)) { "not in this build" }
         val dir = "${rootfs.path}$guestDir"
-        if (runSu(su, "cat '$dir/.version' 2>/dev/null")?.trim() == version) {
+        if (runSu(su, "cat '$dir/$markerName' 2>/dev/null")?.trim() == version) {
             chrootVersion = version
             return true
         }
@@ -76,12 +80,13 @@ class OptBundle(
         context.assets.open(asset).use { input -> archive.outputStream().use { input.copyTo(it) } }
         try {
             // Magisk's busybox tar when there is one (toybox's lacks -z on older Android).
+            val prep = if (wipeBeforeExtract) "rm -rf '$dir' && " else ""
             val script = """
                 tar=tar
                 for bb in /data/adb/magisk/busybox /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox; do
                   [ -x "${'$'}bb" ] && tar="${'$'}bb tar" && break
                 done
-                rm -rf '$dir' && ${'$'}tar -xzf '${archive.path}' -C '${rootfs.path}' && echo '$version' > '$dir/.version' && echo ok
+                ${prep}${'$'}tar -xzf '${archive.path}' -C '${rootfs.path}' && echo '$version' > '$dir/$markerName' && echo ok
             """.trimIndent()
             check(runSu(su, script)?.lines()?.lastOrNull { it.isNotBlank() } == "ok") { "unpacking failed" }
         } finally {
