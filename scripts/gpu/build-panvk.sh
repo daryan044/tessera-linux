@@ -68,7 +68,7 @@ if [ -z "$ON_HOST" ]; then
     crossbuild-essential-arm64 meson ninja-build pkgconf pkgconf:arm64 bison flex \
     python3-mako python3-yaml python3-packaging python3-ply glslang-tools \
     llvm-dev libclang-dev libclang-cpp19-dev libclc-19-dev libclc-19 \
-    libllvmspirvlib-19-dev spirv-tools libspirv-tools-dev libelf-dev \
+    libllvmspirvlib-19-dev spirv-tools libelf-dev \
     libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev \
     libdrm-dev:arm64 libexpat1-dev:arm64 zlib1g-dev:arm64 libzstd-dev:arm64 \
     libx11-dev:arm64 libxext-dev:arm64 libxfixes-dev:arm64 libxrandr-dev:arm64 libxxf86vm-dev:arm64 \
