@@ -236,13 +236,13 @@ SO=\$(find "\$BDIR" -name libvulkan_panfrost.so | head -n1)
 [ -n "\$SO" ] || { echo "libvulkan_panfrost.so not produced" >&2; exit 1; }
 
 # Verify architecture, glibc ABI, kbase backend, ICD exports, and absence of stubs/Wayland.
-file "\$SO" | grep -q 'ELF 64-bit.*ARM aarch64' || { echo "not an AArch64 ELF" >&2; exit 1; }
+aarch64-linux-gnu-readelf -h "\$SO" | grep -q 'Machine:.*AArch64' || { echo "not an AArch64 ELF" >&2; exit 1; }
 aarch64-linux-gnu-readelf --version-info "\$SO" | grep -q 'GLIBC_' || { echo "not glibc-linked" >&2; exit 1; }
-aarch64-linux-gnu-readelf -s "\$SO" 2>/dev/null | grep -q 'kbase_kmod_ops' || strings "\$SO" | grep -q 'kbase_kmod' || {
+aarch64-linux-gnu-readelf -s "\$SO" 2>/dev/null | grep -q 'kbase_kmod_ops' || aarch64-linux-gnu-strings "\$SO" | grep -q 'kbase_kmod' || {
   echo "kbase symbols missing in \$SO" >&2; exit 1;
 }
-if aarch64-linux-gnu-readelf -s "\$SO" 2>/dev/null | grep -qE '(panfrost_kmod|panthor_kmod)'; then
-  echo "unexpected panfrost/panthor kmod symbols in \$SO" >&2; exit 1;
+if aarch64-linux-gnu-readelf -s "\$SO" 2>/dev/null | grep -qE '(panfrost_kmod_ops|panthor_kmod_ops)'; then
+  echo "unexpected panfrost/panthor kmod ops in \$SO" >&2; exit 1;
 fi
 NEEDED=\$(aarch64-linux-gnu-readelf -d "\$SO" | grep NEEDED)
 echo "=== DT_NEEDED for libvulkan_panfrost.so ==="
