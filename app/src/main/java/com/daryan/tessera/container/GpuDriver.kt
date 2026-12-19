@@ -10,16 +10,28 @@ import android.opengl.GLES20
 import java.io.File
 
 /**
- * Hardware graphics for GUI apps on Adreno phones: our own Mesa build (scripts/gpu/build-mesa.sh)
- * with Turnip, Mesa's Vulkan driver, talking to Android's GPU device (/dev/kgsl-3d0), and Zink
- * giving OpenGL on top of it. It lives apart from the distro's Mesa, in [GUEST_DIR], and apps
- * are pointed at it through their environment ([ENV]), so turning it off is just not doing that.
+ * Hardware graphics for GUI apps: our own Mesa build (scripts/gpu/build-mesa.sh) with Zink
+ * giving OpenGL over Vulkan, using Turnip on Adreno (/dev/kgsl-3d0) or PanVK (built from source
+ * by scripts/gpu/build-panvk.sh) on Mali (/dev/mali0). It lives apart from the distro's Mesa,
+ * in [GUEST_DIR], and apps are pointed at it through their environment ([ENV]), so turning it
+ * off is just not doing that.
  */
 object GpuDriver {
     const val GUEST_DIR = "/opt/tessera-gpu"
     /** Adreno's GPU device; world-readable and writable, so apps need no group for it. */
     const val KGSL = "/dev/kgsl-3d0"
+    /** ARM Mali's kbase GPU device; world-readable and writable on stock Android BSPs. */
+    const val MALI = "/dev/mali0"
     private const val TAG = "GpuDriver"
+
+    /** Whether the phone has an Adreno GPU node the app can open. */
+    fun isAdreno(): Boolean = File(KGSL).canRead()
+
+    /** Whether the phone has a Mali GPU node the app can open. */
+    fun isMali(): Boolean = File(MALI).canRead()
+
+    /** The GPU device node to hand to containers. */
+    fun deviceNode(): String = if (!isAdreno() && isMali()) MALI else KGSL
 
     /**
      * What makes apps use it. Frames reach the X server as plain images: Termux:X11's DRI3
@@ -42,18 +54,40 @@ object GpuDriver {
     )
 
     /** What makes an app use the driver, with [fixes] for its drawing bugs. */
-    fun env(fixes: Set<GpuFix>): Map<String, String> =
-        ENV + ("TU_DEBUG" to (listOf("noconform") + fixes.map { it.tuDebug }).joinToString(","))
+    fun env(fixes: Set<GpuFix>, mali: Boolean = !isAdreno() && isMali()): Map<String, String> =
+        if (mali) {
+            buildMap {
+                putAll(ENV)
+                put("VK_ICD_FILENAMES", "$GUEST_DIR/share/vulkan/icd.d/panfrost_icd.aarch64.json")
+                // Required by PanVK for experimental Valhall v9 (JM) kbase support.
+                put("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1")
+                if (GpuFix.SYNC_DRAWS in fixes) put("PAN_MESA_DEBUG", "sync")
+            }
+        } else {
+            ENV + ("TU_DEBUG" to (listOf("noconform") + fixes.map { it.tuDebug }).joinToString(","))
+        }
 
-    private val bundle = OptBundle(GUEST_DIR, "gpu/mesa-turnip.tgz", "gpu/VERSION", TAG)
+    private val turnipBundle = OptBundle(GUEST_DIR, "gpu/mesa-turnip.tgz", "gpu/VERSION", TAG)
+    // Overlay containing only libvulkan_panfrost.so and its ICD manifest, unpacked next to Zink/EGL/GLX.
+    private val panvkBundle = OptBundle(
+        GUEST_DIR,
+        "gpu/mesa-panvk.tgz",
+        "gpu/VERSION-panvk",
+        TAG,
+        markerName = ".version-panvk",
+        wipeBeforeExtract = false,
+    )
 
     /**
-     * Whether this build carries the driver and the phone has an Adreno GPU the app can open, of
-     * a model Turnip knows. One it doesn't (an Adreno 710, #20) gets no Vulkan device, so Zink
-     * has nothing to draw with and every GL app shows a black window; software drawing works.
+     * Whether this build carries the driver and the phone has an Adreno GPU the app can open (of
+     * a model Turnip knows; one it doesn't, like Adreno 710 in #20, gets no Vulkan device and
+     * shows black windows) or a Mali GPU the app can open.
      */
-    fun available(context: Context): Boolean =
-        File(KGSL).canRead() && bundle.available(context) && supports(renderer(context))
+    fun available(context: Context): Boolean = when {
+        isAdreno() -> turnipBundle.available(context) && supports(renderer(context))
+        isMali() -> turnipBundle.available(context) && panvkBundle.available(context)
+        else -> false
+    }
 
     /**
      * The Adreno models with 700 and 800 numbers that the bundled Mesa's Turnip has (Mesa 26.2:
@@ -71,9 +105,15 @@ object GpuDriver {
 
     /** What the diagnostics say about the GPU. */
     fun describe(context: Context): String {
-        if (!File(KGSL).canRead()) return "not an Adreno GPU (no ${KGSL.substringAfterLast('/')})"
-        val name = renderer(context) ?: return "Adreno, model unknown"
-        return if (supports(name)) name else "$name, which this build's GPU driver doesn't support yet"
+        if (isAdreno()) {
+            val name = renderer(context) ?: return "Adreno, model unknown"
+            return if (supports(name)) name else "$name, which this build's GPU driver doesn't support yet"
+        }
+        if (isMali()) {
+            val name = renderer(context) ?: "Mali, model unknown"
+            return "$name (PanVK kbase)"
+        }
+        return "not a supported GPU (no ${KGSL.substringAfterLast('/')} or ${MALI.substringAfterLast('/')})"
     }
 
     @Volatile private var cachedRenderer: String? = null
@@ -128,16 +168,26 @@ object GpuDriver {
     }
 
     /** Whether this build's driver is unpacked in [rootfs], ready to use. */
-    fun installed(context: Context, rootfs: File): Boolean = available(context) && bundle.installed(context, rootfs)
+    fun installed(context: Context, rootfs: File): Boolean =
+        available(context) &&
+            turnipBundle.installed(context, rootfs) &&
+            (isAdreno() || panvkBundle.installed(context, rootfs))
 
     /** Unpacks the driver into [rootfs]; see [OptBundle.install]. */
-    fun install(context: Context, rootfs: File): Boolean = bundle.install(context, rootfs)
+    fun install(context: Context, rootfs: File): Boolean =
+        turnipBundle.install(context, rootfs) &&
+            (isAdreno() || !isMali() || panvkBundle.install(context, rootfs))
 
     /** Whether this build's driver is in the chroot system; known once [installAsRoot] ran. */
-    fun installedAsRoot(context: Context): Boolean = available(context) && bundle.installedAsRoot(context)
+    fun installedAsRoot(context: Context): Boolean =
+        available(context) &&
+            turnipBundle.installedAsRoot(context) &&
+            (isAdreno() || panvkBundle.installedAsRoot(context))
 
     /** Unpacks the driver into the chroot system; see [OptBundle.installAsRoot]. */
-    fun installAsRoot(context: Context, rootfs: File, su: String): Boolean = bundle.installAsRoot(context, rootfs, su)
+    fun installAsRoot(context: Context, rootfs: File, su: String): Boolean =
+        turnipBundle.installAsRoot(context, rootfs, su) &&
+            (isAdreno() || !isMali() || panvkBundle.installAsRoot(context, rootfs, su))
 }
 
 /**
