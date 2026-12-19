@@ -38,12 +38,14 @@ Builds:
         libxcb-sync-dev:arm64 libxcb-xfixes0-dev:arm64 libxcb-keysyms1-dev:arm64 libglvnd-dev:arm64
     gradle:
       - yes
+    prebuild:
+      - TESSERA_ON_HOST=1 PANVK_PREFETCH_ONLY=1 ../scripts/gpu/build-panvk.sh
     build:
       - cd ..
       - scripts/proot/build.sh
       - scripts/x11/build-native.sh
       - TESSERA_ON_HOST=1 scripts/gpu/build-mesa.sh
-      - TESSERA_ON_HOST=1 scripts/gpu/build-panvk.sh
+      - TESSERA_ON_HOST=1 PANVK_OFFLINE=1 scripts/gpu/build-panvk.sh
       - TESSERA_ON_HOST=1 scripts/usb/build-usb.sh
       - scripts/theme/build-theme.sh
     ndk: 29.0.14206865
