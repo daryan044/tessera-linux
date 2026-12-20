@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.files
 
+import com.daryan.tessera.zh
+
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
 import com.daryan.tessera.container.FsGrant
@@ -198,7 +200,7 @@ class GuestFiles private constructor(
         shell.run(
             "mkdir -p $d && cp -L -- ${q(path)} $t && chmod 755 $d && chmod 644 $t && " +
                 "{ [ \"\$(id -u)\" != 0 ] || chown -R --reference=$TRANSFER $d 2>/dev/null || true; }",
-        ).check("Copying out")
+        ).check(zh("Copying out"))
         return File(File(transferDir, sub), name)
     }
 

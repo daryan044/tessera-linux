@@ -106,7 +106,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
 
     private fun died(): String {
         val why = log.toString().trim().lineSequence().lastOrNull { it.isNotBlank() }
-        return if (why != null) "The Linux shell stopped: $why" else "The Linux shell stopped"
+        return if (why != null) "Linux shell 已停止：$why" else "Linux shell 已停止"
     }
 
     override fun close() {

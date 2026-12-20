@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera
+import com.daryan.tessera.zh
 
 import android.app.Application
 import android.content.Context
@@ -110,9 +111,9 @@ internal fun sameApp(a: PermissionManifest, b: PermissionManifest): Boolean {
 
 enum class BackendMode(val label: String, val short: String) {
     PROOT("PRoot", "PRoot"),
-    CHROOT("Chroot (root)", "Chroot"),
+    CHROOT(zh("Chroot (root)"), "Chroot"),
     /** A container the user made with Droidspaces; which one is [LauncherViewModel.selectContainer]'s. */
-    DROIDSPACES("Droidspaces (root)", "Droidspaces"),
+    DROIDSPACES(zh("Droidspaces (root)"), "Droidspaces"),
 }
 
 /** The queue's names for updating every Flathub app, and the Linux system's packages (#52). */
@@ -562,7 +563,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             container.queue.enqueue("Compositor ($pkg)", listOf(pkg), QueueAction.INSTALL, null, backend, fallback = debianFallback()) {
                 container.registry.refreshInstalled(store)
             }
-            _messages.send("Installing the compositor; follow it under Installs")
+            _messages.send(zh("Installing the compositor; follow it under Installs"))
         }
     }
 
@@ -977,7 +978,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             _containerBusy.value = "$verb ${target.name}"
             val result = withContext(Dispatchers.IO) { action(DroidspacesHost(su), binary, target) }
             if (!result.ok) {
-                failed("$verb ${target.name} failed: ${result.output.lineSequence().lastOrNull { it.isNotBlank() }?.trim() ?: "Droidspaces gave no reason"}")
+                failed("$verb ${target.name} failed: ${result.output.lineSequence().lastOrNull { it.isNotBlank() }?.trim() ?: zh("Droidspaces gave no reason")}")
             }
             _containerBusy.value = null
             refresh()

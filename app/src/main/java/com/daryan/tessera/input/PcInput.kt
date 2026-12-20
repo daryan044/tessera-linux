@@ -105,11 +105,11 @@ class PcInput(private val context: Context, private val su: String?) {
      */
     fun startUsb(scope: CoroutineScope) {
         val root = su ?: run {
-            status = "USB needs root: the HID gadget is Android's to configure, not an app's."
+            status = zh("USB needs root: the HID gadget is Android's to configure, not an app's.")
             return
         }
         stop()
-        status = "Setting up the USB mouse and keyboard…"
+        status = zh("Setting up the USB mouse and keyboard…")
         scope.launch {
             val result = withContext(Dispatchers.IO) { UsbHidSink.open(context, root) }
             result.fold(
@@ -122,7 +122,7 @@ class PcInput(private val context: Context, private val su: String?) {
                 onFailure = {
                     Log.w("PcInput", "usb: ${it.message}", it)
                     link = PcLink.OFF
-                    status = it.message ?: "The USB gadget would not take a HID function."
+                    status = it.message ?: zh("The USB gadget would not take a HID function.")
                 },
             )
         }
@@ -131,7 +131,7 @@ class PcInput(private val context: Context, private val su: String?) {
     /** Offers the phone as a Bluetooth mouse and keyboard; the PC still has to pair with it. */
     fun startBluetooth() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            status = "Bluetooth keyboards need Android 9 or newer."
+            status = zh("Bluetooth keyboards need Android 9 or newer.")
             return
         }
         stop()
@@ -147,16 +147,16 @@ class PcInput(private val context: Context, private val su: String?) {
                     // A phone answers only devices it knows; to be found and paired it has to be
                     // made discoverable, which only the user can allow.
                     wantsDiscoverable = true
-                    status = "On the PC, add a Bluetooth device and pick “${bt.phoneName}”, or connect to a PC below."
+                    status = "在电脑上添加蓝牙设备并选择“${bt.phoneName}”，或在下方连接到电脑。"
                 }
             },
             onHostChanged = { device ->
                 main.post {
                     host = device?.name
                     status = if (device == null) {
-                        "Waiting for a PC to connect."
+                        zh("Waiting for a PC to connect.")
                     } else {
-                        "Connected to ${device.name ?: "the PC"}."
+                        "已连接到 ${device.name ?: "电脑"}。"
                     }
                 }
             },
@@ -171,7 +171,7 @@ class PcInput(private val context: Context, private val su: String?) {
         // Some phones accept the request and then never answer it.
         main.postDelayed({
             if (link == PcLink.OFF && status == REGISTERING) {
-                status = "Android didn't answer: this phone may not offer being a Bluetooth keyboard."
+                status = "Android 没有响应：此手机可能不支持作为蓝牙键盘。"
             }
         }, 8000)
     }
@@ -179,13 +179,13 @@ class PcInput(private val context: Context, private val su: String?) {
     /** Asks a PC this phone is paired with to take it as its mouse and keyboard. */
     fun connect(device: BluetoothDevice) {
         val bt = sink as? BtHidSink ?: return
-        status = "Connecting to ${runCatching { device.name }.getOrNull() ?: "the PC"}…"
+        status = "正在连接到 ${runCatching { device.name }.getOrNull() ?: "电脑"}…"
         bt.connectTo(device)
     }
 
     /** Says the phone stayed hidden, after the user declined to make it discoverable. */
     fun stayedHidden() {
-        status = "The phone stays hidden, so new PCs can't find it. Connect to a paired PC below, or make it visible."
+        status = "手机保持不可见，新电脑无法找到它。请在下方连接到已配对的电脑，或将其设为可见。"
     }
 
     /** Says something in the status line without changing what is connected. */

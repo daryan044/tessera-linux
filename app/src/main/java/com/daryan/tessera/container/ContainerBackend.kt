@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.container
+import com.daryan.tessera.zh
 
 import java.io.File
 
 enum class Capability(val label: String) {
-    FILESYSTEM("Files"),
-    NETWORK("Network"),
-    DISPLAY("Display"),
-    AUDIO("Audio"),
-    DEVICES("Devices"),
+    FILESYSTEM(zh("Files")),
+    NETWORK(zh("Network")),
+    DISPLAY(zh("Display")),
+    AUDIO(zh("Audio")),
+    DEVICES(zh("Devices")),
 }
 
 /** How far a backend can actually hold an app to its manifest. Shown to users as-is. */

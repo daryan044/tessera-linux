@@ -302,7 +302,7 @@ class X11Window : MainActivity.MainActivityTagged() {
         if (cast != null) return
         val display = displays.getDisplay(displayId) ?: return
         val connection = takeDisplayConnection() ?: run {
-            Toast.makeText(this, "The app's display isn't ready yet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, zh("The app's display isn't ready yet"), Toast.LENGTH_SHORT).show()
             return
         }
         val presentation = CastPresentation(this, display, connection)
@@ -706,7 +706,7 @@ class X11Window : MainActivity.MainActivityTagged() {
                     runCatching {
                         val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                             if (c.moveToFirst()) c.getString(0) else null
-                        } ?: uri.lastPathSegment ?: "Dropped file"
+                        } ?: uri.lastPathSegment ?: zh("Dropped file")
                         contentResolver.openInputStream(uri)!!.use { desktop.import(name, it) }
                     }.getOrDefault(false)
                 }
@@ -1214,9 +1214,9 @@ enum class MouseButton(val stub: Int) {
 data class CastState(val display: String)
 
 enum class UsbState(val label: String) {
-    IN_USE("Shared with this app"),
-    NEXT_LAUNCH("Shared from the app's next start"),
-    NOT_SHARED("Not shared with this app"),
+    IN_USE(zh("Shared with this app")),
+    NEXT_LAUNCH(zh("Shared from the app's next start")),
+    NOT_SHARED(zh("Not shared with this app")),
 }
 
 /** A plugged-in USB device, as the window's side menu lists it. */
@@ -1224,9 +1224,9 @@ data class UsbEntry(val path: String, val label: String, val detail: String, val
 
 /** Termux:X11's touchMode preference values. */
 enum class TouchMode(val pref: String, val label: String, val detail: String) {
-    DIRECT("3", "Direct touch", "Like a phone app: tap, swipe to scroll, pinch to zoom."),
-    TOUCHPAD("1", zh("Touchpad"), "The screen is a touchpad: move a pointer, tap to click, two fingers to scroll."),
-    SIMULATED("2", "Touchscreen mouse", "Taps click where you touch, drag to drag. For apps without touch support."),
+    DIRECT("3", zh("Direct touch"), zh("Like a phone app: tap, swipe to scroll, pinch to zoom.")),
+    TOUCHPAD("1", zh("Touchpad"), zh("The screen is a touchpad: move a pointer, tap to click, two fingers to scroll.")),
+    SIMULATED("2", zh("Touchscreen mouse"), zh("Taps click where you touch, drag to drag. For apps without touch support.")),
 }
 
 /**
@@ -1289,9 +1289,9 @@ object X11Input {
 
 /** What the phone's Back button does in an app's window (#40). */
 enum class BackAction(val label: String, val detail: String) {
-    KEYBOARD("Show the keyboard", "Opens the phone's keyboard; Back closes it again"),
-    ESCAPE("Esc", "Closes menus, dialogs and popups in most apps"),
-    BROWSER_BACK("Back key", "A keyboard's Back key: goes back in browsers, file managers and Steam"),
+    KEYBOARD(zh("Show the keyboard"), zh("Opens the phone's keyboard; Back closes it again")),
+    ESCAPE("Esc", zh("Closes menus, dialogs and popups in most apps")),
+    BROWSER_BACK(zh("Back key"), zh("A keyboard's Back key: goes back in browsers, file managers and Steam")),
 }
 
 /** Each app's [BackAction]; the keyboard unless it has its own. */
@@ -1316,7 +1316,7 @@ enum class TitleBars(val label: String, val dp: Int?) {
     SMALL(zh("Small"), 28),
     MEDIUM(zh("Medium"), 34),
     LARGE(zh("Large"), 40),
-    OWN("Your xfwm4 theme", null),
+    OWN(zh("Your xfwm4 theme"), null),
 }
 
 /** Each desktop's [TitleBars]; large unless it has its own. */

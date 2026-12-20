@@ -17,15 +17,15 @@ data class ConfigFile(val group: String, val title: String, val path: String, va
 
 object ConfigCatalog {
     val files = listOf(
-        ConfigFile("Shell", "Root's .bashrc", "/root/.bashrc", "Runs for every root shell (Root shell, installs)", ConfigKind.SHELL),
-        ConfigFile("Shell", "User's .bashrc", "/home/user/.bashrc", "Runs for every shell of the normal user", ConfigKind.SHELL),
-        ConfigFile("Shell", "System bashrc", "/etc/bash.bashrc", "Runs for every interactive bash, before ~/.bashrc", ConfigKind.SHELL),
-        ConfigFile("Shell", "Login profile", "/etc/profile", "Runs for login shells; sets PATH and the prompt", ConfigKind.SHELL),
-        ConfigFile("Shell", "Environment", "/etc/environment", "KEY=value variables for every session", ConfigKind.ENVIRONMENT),
-        ConfigFile("Packages", "Package sources", "/etc/apt/sources.list.d/debian.sources", "Repositories apt installs from", ConfigKind.SOURCES),
-        ConfigFile("Packages", "apt settings", "/etc/apt/apt.conf.d/99launcher", "apt options set by the launcher", ConfigKind.TEXT),
-        ConfigFile("Network", zh("DNS servers"), "/etc/resolv.conf", "Name servers used inside the container", ConfigKind.RESOLV),
-        ConfigFile("Network", "Hosts", "/etc/hosts", "Static host names", ConfigKind.HOSTS),
+        ConfigFile(zh("Shell"), zh("Root's .bashrc"), "/root/.bashrc", zh("Runs for every root shell (Root shell, installs)"), ConfigKind.SHELL),
+        ConfigFile(zh("Shell"), zh("User's .bashrc"), "/home/user/.bashrc", zh("Runs for every shell of the normal user"), ConfigKind.SHELL),
+        ConfigFile(zh("Shell"), zh("System bashrc"), "/etc/bash.bashrc", zh("Runs for every interactive bash, before ~/.bashrc"), ConfigKind.SHELL),
+        ConfigFile(zh("Shell"), zh("Login profile"), "/etc/profile", zh("Runs for login shells; sets PATH and the prompt"), ConfigKind.SHELL),
+        ConfigFile(zh("Shell"), zh("Environment"), "/etc/environment", zh("KEY=value variables for every session"), ConfigKind.ENVIRONMENT),
+        ConfigFile(zh("Packages"), zh("Package sources"), "/etc/apt/sources.list.d/debian.sources", zh("Repositories apt installs from"), ConfigKind.SOURCES),
+        ConfigFile(zh("Packages"), zh("apt settings"), "/etc/apt/apt.conf.d/99launcher", zh("apt options set by the launcher"), ConfigKind.TEXT),
+        ConfigFile(zh("Network"), zh("DNS servers"), "/etc/resolv.conf", zh("Name servers used inside the container"), ConfigKind.RESOLV),
+        ConfigFile(zh("Network"), zh("Hosts"), "/etc/hosts", zh("Static host names"), ConfigKind.HOSTS),
     )
 }
 

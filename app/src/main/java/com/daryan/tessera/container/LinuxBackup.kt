@@ -47,14 +47,14 @@ object LinuxBackup {
     internal fun refusal(first: ByteArray, rootfs: String, abi: String): String? {
         val name = String(first, 0, minOf(100, first.size), Charsets.ISO_8859_1).substringBefore('\u0000')
         if (first.size < 2 * BLOCK || name != "${rootfs.substringAfterLast('/')}/$MARKER") {
-            return "That file isn't a backup of PRoot mode's Linux system. Each engine has its own system and its own backups."
+            return "该文件不是 PRoot 模式 Linux 系统的备份。每种引擎都有各自的系统和备份。"
         }
         val size = String(first, 124, 12, Charsets.ISO_8859_1).trim('\u0000', ' ').toIntOrNull(8) ?: 0
         val fields = String(first, BLOCK, size.coerceIn(0, BLOCK), Charsets.UTF_8).lines()
             .mapNotNull { l -> l.indexOf('=').takeIf { it > 0 }?.let { l.substring(0, it) to l.substring(it + 1) } }.toMap()
         return when {
-            fields["engine"] != "proot" -> "That backup isn't of PRoot mode's Linux system."
-            fields["abi"] != abi -> "That backup is from a phone with another kind of processor (${fields["abi"]}); its programs can't run on this one."
+            fields["engine"] != "proot" -> "该备份不是 PRoot 模式 Linux 系统的备份。"
+            fields["abi"] != abi -> "该备份来自另一种处理器架构的手机（${fields["abi"]}），其程序无法在此手机上运行。"
             // Another user profile, or another build of the app: the links inside would point nowhere.
             fields["path"] != rootfs -> "That backup was made where Tessera's files were at ${fields["path"]}; here they're at $rootfs, " +
                 "and the links inside it name the old place. It can only be restored in the same user profile."
@@ -227,7 +227,7 @@ object LinuxBackup {
             "rm -rf \"\$T\"; mkdir -p \"\$T\"; " +
             "$TAR --numeric-owner -xpzf ${shellQuote(archive)} -C \"\$T\" || { rm -rf \"\$T\"; echo \"The backup couldn't be unpacked.\"; exit 5; }; " +
             "if [ ! -e \"$env\" ] || [ ! -e \"$marker\" ]; then rm -rf \"\$T\"; " +
-            "echo \"That file isn't a backup of chroot mode's Linux system. Each engine has its own.\"; exit 6; fi; " +
+            "echo \"该文件不是 chroot 模式 Linux 系统的备份。每种引擎各自独立。\"; exit 6; fi; " +
             "if [ -e \"\$R\" ]; then mv \"\$R\" \"\$R.old-\$(date +%s)\"; fi; mv \"\$T\" \"\$R\"; echo Restored"
     }
 

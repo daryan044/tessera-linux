@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera.store
+import com.daryan.tessera.zh
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +70,7 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
     }
 
     private fun download(cache: File): CatalogState.Ready {
-        _state.value = CatalogState.Loading("Reading Flathub's catalog", null)
+        _state.value = CatalogState.Loading(zh("Reading Flathub's catalog"), null)
         var apps: List<StoreApp> = emptyList()
         get(APPSTREAM) { input -> apps = parse(GZIPInputStream(input)) }
         val sorted = apps.distinctBy { it.id }.sortedBy { it.name.lowercase() }

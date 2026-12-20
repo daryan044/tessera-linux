@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.input
 
+import com.daryan.tessera.zh
+
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
@@ -158,7 +160,7 @@ class BtHidSink private constructor(
                 context.getSystemService(BluetoothManager::class.java)?.adapter
             }.getOrNull()
             if (adapter == null || runCatching { !adapter.isEnabled }.getOrDefault(true)) {
-                return onFailed("Bluetooth is off")
+                return onFailed(zh("Bluetooth is off"))
             }
 
             val listener = object : BluetoothProfile.ServiceListener {
@@ -177,7 +179,7 @@ class BtHidSink private constructor(
                 adapter.getProfileProxy(context, listener, BluetoothProfile.HID_DEVICE)
             }.getOrElse { return onFailed(reason(it)) }
             Log.i(TAG, "asked Android for the HID device profile: $asked")
-            if (!asked) onFailed("this phone has no HID device profile")
+            if (!asked) onFailed(zh("this phone has no HID device profile"))
         }
 
         /** Hands [proxy] our descriptors, and ourselves to [onReady] once Android accepts them. */
@@ -189,7 +191,7 @@ class BtHidSink private constructor(
             onReady: (BtHidSink) -> Unit,
             onHostChanged: (BluetoothDevice?) -> Unit,
         ) {
-            val profile = proxy as? BluetoothHidDevice ?: error("no HID device profile")
+            val profile = proxy as? BluetoothHidDevice ?: error(zh("no HID device profile"))
             Log.i(TAG, "got the HID device profile")
             val sink = BtHidSink(profile, adapter)
             val sdp = BluetoothHidDeviceAppSdpSettings(
@@ -214,12 +216,12 @@ class BtHidSink private constructor(
             }
             val registering = profile.registerApp(sdp, null, null, Executors.newSingleThreadExecutor(), callback)
             Log.i(TAG, "registerApp returned $registering")
-            if (!registering) error("Android would not register us as a HID device")
+            if (!registering) error(zh("Android would not register us as a HID device"))
         }
 
         /** What went wrong, in the user's terms: these are nearly always a missing permission. */
         private fun reason(e: Throwable): String = when {
-            e is SecurityException -> "Allow the Nearby devices permission to be a Bluetooth keyboard."
+            e is SecurityException -> zh("Allow the Nearby devices permission to be a Bluetooth keyboard.")
             else -> e.message ?: "Bluetooth refused us: ${e::class.java.simpleName}"
         }
     }

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lorie_app_name">Termux:X11</string>
+
+    <string name="not_connected">未连接</string>
+    <string name="preferences_button_text">首选项</string>
+    <string name="help_button_text">帮助</string>
+    <string name="exit_button_text">退出</string>
+    <string name="displays_button_text">显示器</string>
+    <string name="displays_dialog_title">显示器</string>
+    <string name="displays_dialog_empty">没有其他打开的显示器</string>
+    <string name="extra_keys_config_desc">这里可以像 Termux 应用一样设置 extra-keys 变量的值（阅读 <a href="http://wiki.termux.com/wiki/Touch_Keyboard#Extra_Keys_Row">此文档</a>）等\n
+例如：<b>META</b> 表示 <i>META 键</i>，\n
+<b>KEYBOARD</b> 表示 <i>切换软键盘键</i>，\n
+<b>PREFERENCES</b> 表示 <i>打开首选项键</i>，\n
+<b>MOUSE_HELPER</b> 表示 <i>切换鼠标辅助键</i>，\n
+<b>STYLUS_HELPER</b> 表示 <i>切换触控笔点击覆盖层键</i>，\n
+<b>ZOOM_IN</b> 表示 <i>放大键</i>，\n
+<b>ZOOM_OUT</b> 表示 <i>缩小键</i>，\n
+<b>ZOOM_RESET</b> 表示 <i>重置缩放键</i>，\n
+<b>EXIT</b> 表示 <i>退出应用键</i>。</string>
+    <string name="lorie_notification_content_text">下拉显示选项</string>
+    <string name="lorie_notification_open_preferences">首选项</string>
+    <string name="lorie_notification_exit">退出</string>
+    <string name="lorie_notification_restart_activity">重启</string>
+    <string name="lorie_notification_toggle_soft_keyboard">切换输入法</string>
+    <string name="lorie_notification_toggle_additional_key_bar">切换附加按键栏</string>
+    <string name="lorie_notification_release_pointer_and_keyboard_capture">释放指针和键盘捕获</string>
+    <string name="lorie_notification_toggle_fullscreen">切换全屏</string>
+
+    <string name="lorie_pref_main">首选项</string>
+    <string name="lorie_pref_output">输出</string>
+    <string name="lorie_pref_pointer">指针</string>
+    <string name="lorie_pref_kbd">键盘</string>
+    <string name="lorie_pref_other">其他</string>
+    <string name="lorie_pref_version">版本</string>
+    <string name="lorie_pref_ekbar">附加按键栏首选项</string>
+    <string name="lorie_pref_userActions">响应用户操作</string>
+
+    <string name="lorie_pref_displayResolutionMode">显示分辨率模式</string>
+    <string name="lorie_pref_displayScale">显示缩放比例，%</string>
+    <string name="lorie_pref_displayResolutionExact">显示分辨率</string>
+    <string name="lorie_pref_displayResolutionCustom">自定义分辨率</string>
+    <string name="lorie_pref_displayFilteringMode">显示过滤模式</string>
+    <string name="lorie_pref_adjustResolution">调整所设分辨率以适应屏幕方向</string>
+    <string name="lorie_pref_displayStretch">拉伸以填满显示区域</string>
+    <string name="lorie_pref_Reseed">软键盘打开时重新调整屏幕</string>
+    <string name="lorie_pref_Reseed_summary">软键盘打开时会调整屏幕尺寸。</string>
+    <string name="lorie_pref_PIP">画中画模式</string>
+    <string name="lorie_pref_PIP_summary">按主页键或最近任务键时以画中画模式显示应用</string>
+    <string name="lorie_pref_fullscreen">全屏</string>
+    <string name="lorie_pref_fullscreen_summary">在设备屏幕上切换沉浸模式</string>
+    <string name="lorie_pref_forceOrientation">屏幕方向</string>
+    <string name="lorie_pref_hideCutout">隐藏屏幕刘海（如有）</string>
+    <string name="lorie_pref_screenIdleTimeout">屏幕空闲超时</string>
+
+    <string name="lorie_pref_touchMode">触摸屏输入模式</string>
+    <string name="lorie_pref_scaleTouchpad">对触控板应用显示缩放系数</string>
+    <string name="lorie_pref_showStylusClickOverride">显示触控笔点击选项</string>
+    <string name="lorie_pref_showStylusClickOverride_summary">触控笔触摸覆盖：左键、中键或右键（仅触控笔）</string>
+    <string name="lorie_pref_stylusIsMouse">启用触控笔鼠标模式</string>
+    <string name="lorie_pref_stylusIsMouse_summary">让触控笔像鼠标一样工作。启用后，触控笔只移动光标并发送鼠标点击，忽略压力、角度和倾斜。</string>
+    <string name="lorie_pref_stylusButtonContactModifierMode">触控笔按键接触修饰模式</string>
+    <string name="lorie_pref_stylusButtonContactModifierMode_summary">启用后，仅当按住触控笔按键并接触屏幕时才发送右键或中键点击。</string>
+    <string name="lorie_pref_showMouseHelper">显示鼠标点击辅助层</string>
+    <string name="lorie_pref_showMouseHelper_summary">可与触控板配合使用的屏幕鼠标按键</string>
+    <string name="lorie_pref_pointerCapture">尽可能捕获外部指针设备</string>
+    <string name="lorie_pref_pointerCapture_summary">拦截所有硬件指针事件。按 Esc 键后指针返回 Android。</string>
+    <string name="lorie_pref_transformCapturedPointer">转换捕获的指针移动</string>
+    <string name="lorie_pref_capturedPointerSpeedFactor">捕获指针速度系数，%</string>
+    <string name="lorie_pref_tapToMove">启用触控板点击移动</string>
+    <string name="lorie_pref_longPressRightClick">长按以右键点击</string>
+    <string name="lorie_pref_longPressRightClick_summary">在触控板和触摸屏鼠标模式下，触摸并按住可右键点击。双击并按住可拖动</string>
+    <string name="lorie_pref_ignoreGamepadEvents">忽略游戏手柄输入事件</string>
+    <string name="lorie_pref_ignoreGamepadEvents_summary">阻止游戏手柄和摇杆事件转发到 X 服务器</string>
+    <string name="lorie_pref_zoomFollowsCursor">放大时平移以跟随光标</string>
+
+    <string name="lorie_pref_showAdditionalKbd">显示附加键盘</string>
+    <string name="lorie_pref_showAdditionalKbd_summary">显示带附加按键的键盘。</string>
+    <string name="lorie_pref_showIMEWhileExternalConnected">连接外接键盘时显示输入法</string>
+    <string name="lorie_pref_showIMEWhileExternalConnected_summary">连接硬件键盘时仍显示软键盘。</string>
+    <string name="lorie_pref_preferScancodes">尽可能使用扫描码</string>
+    <string name="lorie_pref_preferScancodes_summary">让 X 服务器处理硬件键盘布局（通过桌面环境设置或 setxkbmap）。</string>
+    <string name="lorie_pref_hardwareKbdScancodesWorkaround">硬件键盘扫描码变通方案</string>
+    <string name="lorie_pref_hardwareKbdScancodesWorkaround_summary">修复某些设备上的扫描码问题。可能在多种布局下引发问题。</string>
+    <string name="lorie_pref_dexMetaKeyCapture">拦截系统快捷键</string>
+    <string name="lorie_pref_dexMetaKeyCapture_summary">仅限三星 DeX。允许拦截 "Alt+F4"、"Meta+D"、"Meta+E" 等。</string>
+    <string name="lorie_pref_enableAccessibilityService">手动启用无障碍服务以拦截系统快捷键。</string>
+    <string name="lorie_pref_enableAccessibilityService_summary">打开无障碍设置。</string>
+    <string name="lorie_pref_enableAccessibilityServiceAutomatically">自动启用无障碍服务以拦截系统快捷键。</string>
+    <string name="lorie_pref_enableAccessibilityServiceAutomatically_summary">需要 WRITE_SECURE_SETTINGS 权限。</string>
+    <string name="lorie_pref_pauseKeyInterceptingWithEsc">按 Esc 键暂停按键拦截</string>
+    <string name="lorie_pref_filterOutWinkey">过滤被拦截的 Win（Meta/Mod4）键。</string>
+    <string name="lorie_pref_filterOutWinkey_summary">允许在拦截时使用 DeX 快捷键。需要无障碍服务才能生效。</string>
+    <string name="lorie_pref_enforceCharBasedInput">强制基于字符的输入</string>
+    <string name="lorie_pref_enforceCharBasedInput_summary">禁用输入建议、预测输入和 CJK 语言</string>
+
+    <string name="lorie_pref_clipboardEnable">剪贴板共享</string>
+    <string name="lorie_pref_requestNotificationPermission">请求通知权限</string>
+    <string name="lorie_pref_xrMode">Meta Oculus XR 模式</string>
+    <string name="lorie_pref_configureResponseToUserActions">配置用户操作响应</string>
+    <string name="lorie_pref_storeSecondaryDisplayPreferencesSeparately">单独保存副显示器的首选项</string>
+    <string name="lorie_pref_storeSecondaryDisplayPreferencesSeparately_summary">在要配置的显示器上打开此界面</string>
+
+    <string name="lorie_pref_adjustHeightForEK">防止附加按键栏遮挡显示区域</string>
+    <string name="lorie_pref_useTermuxEKBarBehaviour">每次按键后取消附加按键栏上的特殊键</string>
+    <string name="lorie_pref_useTermuxEKBarBehaviour_summary">长按可锁定特殊键</string>
+    <string name="lorie_pref_ekbarPosition">位置</string>
+    <string name="lorie_pref_ekbarPositionIgnoreOrientation">忽略设备方向保持位置</string>
+    <string name="lorie_pref_opacityEKBar">附加按键栏不透明度，%</string>
+    <string name="lorie_pref_extra_keys_config">附加按键配置</string>
+
+    <string name="lorie_pref_swipeUpAction">三指上滑</string>
+    <string name="lorie_pref_swipeDownAction">三指下滑</string>
+    <string name="lorie_pref_volumeUpAction">音量加键</string>
+    <string name="lorie_pref_volumeDownAction">音量减键</string>
+    <string name="lorie_pref_backButtonAction">返回键</string>
+    <string name="lorie_pref_notificationTapAction">点击通知</string>
+    <string name="lorie_pref_notificationButton0Action">通知第一个按钮</string>
+    <string name="lorie_pref_notificationButton1Action">通知第二个按钮</string>
+    <string name="lorie_pref_mediaKeysAction">媒体键</string>
+
+    <string name="lorie_pref_summary_requiresExactOrCustom">需要将“显示分辨率模式”设为“精确”或“自定义”</string>
+    <string name="lorie_pref_summary_requiresIntercepting">需要使用 Dex 模式或无障碍服务拦截系统快捷键</string>
+    <string name="lorie_pref_summary_requiresTrackpadAndNative">需要将“触摸屏输入模式”设为“触控板”且“显示分辨率模式”不为“原生”</string>
+    <string name="lorie_pref_summary_screenIdleTimeoutConflict">⚠️ 系统屏幕超时（%s）更长，将优先生效</string>
+    <string name="lorie_pref_screenIdleTimeoutSystem">系统（%s）</string>
+</resources>

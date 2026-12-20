@@ -42,7 +42,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 
-enum class FileSort(val label: String) { NAME("Name"), MODIFIED("Date modified"), SIZE("Size"), TYPE("Type") }
+enum class FileSort(val label: String) { NAME(zh("Name")), MODIFIED(zh("Date modified")), SIZE(zh("Size")), TYPE(zh("Type")) }
 enum class FileView { LIST, GRID }
 
 enum class PlaceKind { PHONE, DOWNLOADS, PICTURES, CAMERA, DOCUMENTS, MUSIC, SD_CARD, USB, HOME, ROOT_HOME, SYSTEM, BOOKMARK }
@@ -247,17 +247,17 @@ class FileBrowser(
 
     fun places(): List<Place> = buildList {
         add(Place(zh("Phone storage"), PHONE, PlaceKind.PHONE, true))
-        add(Place("Downloads", DOWNLOADS, PlaceKind.DOWNLOADS, true))
-        add(Place("Camera", "$PHONE/DCIM", PlaceKind.CAMERA, true))
-        add(Place("Pictures", "$PHONE/Pictures", PlaceKind.PICTURES, true))
-        add(Place("Documents", "$PHONE/Documents", PlaceKind.DOCUMENTS, true))
-        add(Place("Music", "$PHONE/Music", PlaceKind.MUSIC, true))
+        add(Place(zh("Downloads"), DOWNLOADS, PlaceKind.DOWNLOADS, true))
+        add(Place(zh("Camera"), "$PHONE/DCIM", PlaceKind.CAMERA, true))
+        add(Place(zh("Pictures"), "$PHONE/Pictures", PlaceKind.PICTURES, true))
+        add(Place(zh("Documents"), "$PHONE/Documents", PlaceKind.DOCUMENTS, true))
+        add(Place(zh("Music"), "$PHONE/Music", PlaceKind.MUSIC, true))
         storage.filterNot { it.primary }.forEach { v ->
             add(Place(v.title, v.path, if (v.usb) PlaceKind.USB else PlaceKind.SD_CARD, true))
         }
-        add(Place("Home", HOME, PlaceKind.HOME, false))
-        add(Place("Root's home", "/root", PlaceKind.ROOT_HOME, false))
-        add(Place("Whole system", "/", PlaceKind.SYSTEM, false))
+        add(Place(zh("Home"), HOME, PlaceKind.HOME, false))
+        add(Place(zh("Root's home"), "/root", PlaceKind.ROOT_HOME, false))
+        add(Place(zh("Whole system"), "/", PlaceKind.SYSTEM, false))
         bookmarks.forEach { add(Place(it.substringAfterLast('/').ifEmpty { "/" }, it, PlaceKind.BOOKMARK, GuestFiles.onAndroid(it))) }
     }
 
@@ -467,7 +467,7 @@ class FileBrowser(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        e.message ?: "That didn't work"
+        e.message ?: zh("That didn't work")
     } finally {
         reload()
     }
@@ -757,8 +757,8 @@ class FileBrowser(
     private fun key() = "${engine?.key}:$root"
 
     private suspend fun newShell(id: String): GuestFiles {
-        val e = engine ?: throw IOException("Checking the system")
-        val backend = e.backend ?: throw IOException(e.blocker ?: "Linux isn't ready")
+        val e = engine ?: throw IOException(zh("Checking the system"))
+        val backend = e.backend ?: throw IOException(e.blocker ?: zh("Linux isn't ready"))
         // Leftovers from shares and edits long done.
         withContext(Dispatchers.IO) {
             File(paths.cacheDir, "files-transfer").listFiles()?.forEach {
@@ -801,7 +801,7 @@ class FileBrowser(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (opShell?.alive == false && op.cancelled) "Stopped" else e.message ?: "That didn't work"
+                if (opShell?.alive == false && op.cancelled) zh("Stopped") else e.message ?: zh("That didn't work")
             } finally {
                 opShell?.close()
                 operation = null

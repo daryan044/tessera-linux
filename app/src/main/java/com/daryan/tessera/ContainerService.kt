@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.daryan.tessera
+import com.daryan.tessera.zh
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -38,7 +39,7 @@ class ContainerService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Running Linux", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, zh("Running Linux"), NotificationManager.IMPORTANCE_LOW),
             )
         }
         startForeground(NOTIFICATION_ID, notification(zh("Starting")))

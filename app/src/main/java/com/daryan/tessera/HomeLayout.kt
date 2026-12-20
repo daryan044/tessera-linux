@@ -18,11 +18,11 @@ import kotlinx.serialization.json.Json
 @Serializable
 enum class HomeSort(val label: String) {
     DEFAULT(zh("Default")),
-    NAME("A to Z"),
-    NAME_REVERSED("Z to A"),
-    RECENT("Recently used"),
+    NAME(zh("A to Z")),
+    NAME_REVERSED(zh("Z to A")),
+    RECENT(zh("Recently used")),
     CATEGORY(zh("Category")),
-    MANUAL("Your order"),
+    MANUAL(zh("Your order")),
 }
 
 /** How big icons are on the home screen. */
@@ -36,10 +36,10 @@ enum class HomeIconSize(val label: String, val iconDp: Int, val glyphDp: Int) {
 /** The widgets Tessera has, on its own home screen and the phone's alike. */
 @Serializable
 enum class WidgetKind(val label: String, val description: String, val needsTarget: Boolean = false) {
-    APP(zh("App"), "Start one app", needsTarget = true),
-    RUNNING(zh("Running apps"), "What's open in Linux now"),
-    STATS("This phone", "Memory, storage and running apps"),
-    COMMAND("Quick command", "Run one of your shortcuts", needsTarget = true),
+    APP(zh("App"), zh("Start one app"), needsTarget = true),
+    RUNNING(zh("Running apps"), zh("What's open in Linux now")),
+    STATS(zh("This phone"), zh("Memory, storage and running apps")),
+    COMMAND(zh("Quick command"), zh("Run one of your shortcuts"), needsTarget = true),
 }
 
 /** What a widget starts: an app or shortcut, named so it can be drawn without looking it up. */

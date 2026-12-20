@@ -65,7 +65,7 @@ enum class EndReason(val label: String) {
     /** Stop button, notification's Stop all, or dismissing the card. */
     STOPPED(zh("Stopped")),
     /** The app's card was swiped away in Recents. */
-    CLOSED_FROM_RECENTS("Killed by user"),
+    CLOSED_FROM_RECENTS(zh("Killed by user")),
 }
 
 /** Owns launched processes; lives in [com.daryan.tessera.LauncherContainer]. */
