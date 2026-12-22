@@ -17,7 +17,7 @@ phone's own colors. No terminal setup, no VNC, no guides to follow.
 ![Flathub](https://img.shields.io/badge/Flathub-2%2C800%2B%20apps-4A86CF?logo=flathub&logoColor=white)
 ![GPU](https://img.shields.io/badge/GPU-OpenGL%204.6%20%2B%20Vulkan-E2231A)
 
-**[⬇ Download Tessera 0.8.0 (alpha)](https://github.com/daryan044/tessera-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)**
+**[⬇ Download the latest Tessera (alpha)](https://github.com/daryan044/tessera-linux/releases/latest)**
 · [▶ 1-minute demo video](https://github.com/daryan044/tessera-linux/releases/download/v0.4.0/tessera-demo.mp4)
 · [All releases](https://github.com/daryan044/tessera-linux/releases)
 
@@ -400,9 +400,8 @@ untested), a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno
 optional. Tested on a Xiaomi 13 Ultra and a Samsung Galaxy S26 Ultra, both on Android 16; chroot
 mode with Magisk and with SukiSU.
 
-1. Download the APK: [tessera-v0.8.0.apk](https://github.com/daryan044/tessera-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)
-   (alpha; see the [releases](https://github.com/daryan044/tessera-linux/releases) for notes and
-   newer versions), or build it yourself (below). With [Obtainium](https://github.com/ImranR98/Obtainium),
+1. Download the APK from the [latest release](https://github.com/daryan044/tessera-linux/releases/latest)
+   (alpha; the `tessera-v….apk` under Assets), or build it yourself (below). With [Obtainium](https://github.com/ImranR98/Obtainium),
    add this repository's URL and it keeps Tessera up to date from its releases.
 2. Open Tessera, go to **Setup** and install Debian. Allow it to lift the background process
    limit when asked, so Android doesn't stop your apps.
