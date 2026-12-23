@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Tessera</title>
+<meta name="description" content="What Tessera connects to and what stays on your phone: no account, no ads, no analytics.">
+<link rel="canonical" href="https://daryandev.me/tessera-linux/privacy.html">
+<link rel="icon" href="tessera-icon.png">
+<link rel="apple-touch-icon" href="tessera-icon.png">
+<meta name="theme-color" content="#12201b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tessera">
+<meta property="og:title" content="Privacy · Tessera">
+<meta property="og:description" content="What Tessera connects to and what stays on your phone: no account, no ads, no analytics.">
+<meta property="og:url" content="https://daryandev.me/tessera-linux/privacy.html">
+<meta property="og:image" content="https://daryandev.me/tessera-linux/screenshots/desktop.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+    <nav class="nav-links" aria-label="Main"><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></nav>
+    <a class="btn primary small nav-cta" href="download.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a>
+    <a class="icon-btn" href="https://github.com/daryan044/tessera-linux" aria-label="Tessera on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
+    <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main"><a href="./">Home</a><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a><a href="download.html">Download</a></nav>
+</header>
+<main id="main">
+
+<div class="wrap page-hero">
+  <span class="eyebrow">Privacy</span>
+  <h1>Privacy.</h1>
+  <p class="lead">Tessera has no account, no ads and no analytics. Here's everything it connects to, and why.</p>
+</div>
+<div class="wrap prose">
+  <h2>What the app connects to</h2>
+  <p>Only what's needed to do what you ask, plus one optional update check:</p>
+  <ul>
+    <li><strong>Docker Hub</strong> (registry-1.docker.io, auth.docker.io): to download the Debian system when you install Linux. Tessera checks it against its published digest.</li>
+    <li><strong>Debian's mirrors</strong> (deb.debian.org), and <strong>Ubuntu's</strong> for Ubuntu-based Droidspaces containers: the app catalog, and the packages you install.</li>
+    <li><strong>Flathub</strong> (flathub.org, dl.flathub.org): the Flathub catalog, screenshots, and the apps you install from it.</li>
+    <li><strong>GitHub</strong> (api.github.com): once a day, to check whether there's a newer Tessera release. Nothing is downloaded or installed by itself, and you can turn the check off.</li>
+    <li><strong>Claude Code</strong>, only if you open the Claude Code shortcut: it installs itself on first run and works like it does anywhere else, under Anthropic's terms. It's optional.</li>
+  </ul>
+  <p>The Linux apps you run connect to whatever they normally connect to, if you give them the network permission.</p>
+
+  <h2>What stays on your phone</h2>
+  <ul>
+    <li><strong>Diagnostics.</strong> Tessera keeps the output of recently closed apps so that it, or an assistant you choose, can explain failures. It never leaves the phone on its own: you copy it yourself with Setup → Copy diagnostics. It names your apps and folders, so check before posting it publicly. You can turn this off in Setup.</li>
+    <li><strong>Backups</strong> are saved where you choose, with Android's file picker.</li>
+    <li><strong>Your files and Linux system</strong> live on the phone. Tessera has no server.</li>
+  </ul>
+
+  <h2>Android permissions</h2>
+  <p>Tessera asks Android for: network access (downloads), storage (your files in Linux apps), the microphone (only for Linux apps you grant it to, and only while one records), Bluetooth (the phone as a PC trackpad), and a foreground service with a wake lock (keeping apps running). That's the whole list. USB devices are requested one by one, when you give one to an app.</p>
+
+  <h2>This website</h2>
+  <p>This site counts visits with <a href="https://www.goatcounter.com/">GoatCounter</a>, which sets no cookies and doesn't track you across sites. Fonts load from Google Fonts. The download button, version number and changelog are fetched from GitHub's public API in your browser. The site is hosted on GitHub Pages.</p>
+
+  <h2>Questions</h2>
+  <p>Tessera is open source, so you can check all of this in <a href="https://github.com/daryan044/tessera-linux">the code</a>. Questions go to <a href="https://github.com/daryan044/tessera-linux/issues">GitHub issues</a>.</p>
+  <p class="small muted">Last updated: December 2026.</p>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="about">
+        <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+        <p>Linux desktop apps on Android, each in its own window. Free and open source under the GPLv3.</p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="download.html">Download</a></li>
+          <li><a href="changelog.html">Changelog</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/docs/ROADMAP.md">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Help</h3>
+        <ul>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/issues">Report a bug</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul>
+          <li><a href="https://github.com/daryan044/tessera-linux">Source code</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/LICENSE">License (GPLv3)</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux#third-party-components">Credits</a></li>
+          <li><a href="https://daryandev.me/">Daryan Kamaran Karim</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Daryan Kamaran Karim · Tessera is free software under the GPLv3.</span>
+      <span>Built on Termux:X11, PRoot, Mesa, Flatpak and Debian.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+<script data-goatcounter="https://daryandev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

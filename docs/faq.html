@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Tessera</title>
+<meta name="description" content="Answers about Tessera: root, supported phones, Google Play, Flathub without bubblewrap, GPU, USB audio, Key Mapper, chroot uninstall, background limits and troubleshooting.">
+<link rel="canonical" href="https://daryandev.me/tessera-linux/faq.html">
+<link rel="icon" href="tessera-icon.png">
+<link rel="apple-touch-icon" href="tessera-icon.png">
+<meta name="theme-color" content="#12201b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tessera">
+<meta property="og:title" content="FAQ · Tessera">
+<meta property="og:description" content="Answers about Tessera: root, supported phones, Google Play, Flathub without bubblewrap, GPU, USB audio, Key Mapper, chroot uninstall, background limits and troubleshooting.">
+<meta property="og:url" content="https://daryandev.me/tessera-linux/faq.html">
+<meta property="og:image" content="https://daryandev.me/tessera-linux/screenshots/desktop.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What is Tessera?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "An Android app that runs Linux desktop apps (Firefox, GIMP, LibreOffice, VS Code and thousands more) on your phone. It installs Debian for you, gives you an app store for Debian and Flathub, and opens each Linux app in its own Android window with its own Recents card. It also has a full terminal and a desktop mode."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it free?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Tessera is free and open source under the GPLv3, with no ads and no paid tier. The source code is on GitHub ."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do I need root?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Everything works in PRoot mode, without root. Root adds chroot mode, which enforces permissions properly and runs faster."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Which phones does it run on?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Android 7 or newer on a 64-bit (arm64) phone, with a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno) GPU; on other phones apps still run, just without the GPU. 32-bit ARM and x86_64 builds exist but are untested. It's tested on a Xiaomi 13 Ultra and a Samsung Galaxy S26 Ultra, both on Android 16, and chroot mode with Magisk and SukiSU."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it stable?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tessera is in alpha. The core (installing Debian, apps in their own windows, the Store, Flathub, the GPU, theming, the desktop) works and is used daily. Newer features are marked as new or experimental on the features page . Expect the odd rough edge, and please report what you find ."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can it replace Termux, AnLinux or Andronix?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "For a Linux shell and Linux apps, yes. The Terminal is a full Debian shell (apt, ssh, git, compilers, servers), PRoot needs no root like AnLinux and Andronix, and with root you get a real chroot as well. GUI apps open in their own windows instead of a VNC desktop. What it doesn't have is Termux's own add-ons, such as Termux:API's sensors and SMS commands."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Why isn't it on Google Play?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Play requires apps to target a recent Android API level, and those levels forbid running programs from app storage, which is exactly where Linux lives. Tessera targets Android 9's API level on purpose. Termux makes the same trade-off."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it on F-Droid?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Not yet. The listing and a build recipe are ready in the repository. F-Droid builds would be signed with F-Droid's key, so they couldn't update over the GitHub build (you'd uninstall one to switch). For now, use the download page or Obtainium."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Android warns the app isn't from Google Play. Is it safe?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "That warning appears for every app installed from outside Play. Tessera's code is public, its releases are built by GitHub Actions from that code, and it contains no ads or analytics. See the privacy page for what it connects to."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I update Tessera?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tessera checks once a day and tells you when there's a new release. Download the new APK and install it over the old one; your apps and Linux stay. With Obtainium , updates install for you."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I update my Linux apps?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "On the Installs page: Update all updates Flathub apps, and Update Linux updates Debian's programs. You can also run apt update && apt upgrade in Root shell."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Chroot mode with KernelSU or SukiSU: installs fail with \"inaccessible or not found\", or stop after downloading.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Both were bugs in 0.5.4 and older. Update to the latest version. The failures could also leave the system with no DNS servers, which newer versions repair on their own the next time anything starts."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Installing Debian fails. What now?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Make sure you have a few GB free and a stable connection, then try again from Setup. If it still fails, tap Copy diagnostics in Setup and open an issue with it, your phone model and Android version. Some phones restrict what PRoot can do; the diagnostics show where."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Which apps work?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Desktop apps from Debian's catalog, Flathub's arm64 apps, and anything you install with apt or as an arm64 .deb, .flatpak or AppImage. Electron apps like VS Code work. Apps must be built for arm64 (aarch64); x86 programs won't run."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Flatpak needs bubblewrap. How does Flathub work here?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Flatpak only installs; Tessera runs the apps itself, building each one's file system (the runtime at /usr, the app at /app) with PRoot or a mount namespace instead of bubblewrap. That also means no Flatpak sandbox: Tessera's own per-app permissions apply instead."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I install AppImages?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Use Install from a file or tap the AppImage in Files. Tessera unpacks it once and adds it to your apps with its own icon and permissions. It has to be the arm64 (aarch64) download."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "I installed something with apt. Where is it?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Apps with a desktop entry (in /usr/share/applications ) appear in your apps automatically, like the Store's. Command-line programs run from the Terminal."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "An app says it's missing a library.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "When an app stops for a missing library, program, Python module or GObject typelib, Tessera says what it needs, finds the Debian package, installs it and opens the app again. Accept when it offers."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can a key start an app (Key Mapper and the like)?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Add an action that sends an intent to an activity : Action: com.daryan.tessera.LAUNCH_APP Package: com.daryan.tessera Class: com.daryan.tessera.MainActivity A string extra app_id with the app's id App ids are in Setup → Copy diagnostics, next to each app's name. Flathub apps are flathub- plus the Flathub id in lowercase ( flathub-org.kde.konsole ), AppImages appimage- plus their name."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I get files from my phone into a Linux app?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Share the file from any Android app and pick Tessera, then a Linux app. A copy goes into From-Android in your Linux home. Or grant the app a phone folder (like Pictures) in its permissions, or use the Files tab."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "An app draws wrong with the GPU on.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Hold its icon, open Look and graphics , and try the fix that matches what you see (\"Fix black blocks\", \"Fix flicker\"), or switch its GPU off. GTK 4 apps that draw black boxes where something should be see-through need compositing , in the same menu."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Text looks blurry.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Open the app's side panel and the Scale page. Pick the size you like and restart the app: it then draws at your screen's own resolution and scales its interface itself, for sharp text."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "The app is too small (or too big) to use.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Swipe in from the edge to open the side panel and drag Scale . The app re-lays itself out while you drag, and Tessera remembers the size for that app."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I right-click?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Use right click in the side panel, or switch the app to touchpad or mouse mode, where touch and hold right-clicks. With a real mouse, right-click works as usual."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "The keyboard keeps popping up (or doesn't).",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tessera opens Android's keyboard when a Linux app focuses a text field. You can turn that off per app, and choose what Back does: open the keyboard, send Esc, or act as Android's Back."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Will the GPU work on my Exynos, Tensor or MediaTek phone?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tessera's GPU driver (Turnip) is for Snapdragon's Adreno GPUs. On other phones apps run, drawn without the GPU."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can Linux apps record from a USB audio interface?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Through the Microphone permission, yes: Android records from the interface while it's plugged in, and the app sees it as PulseAudio's input (two channels). Not as a raw ALSA device: Android keeps those to itself, so an app's ALSA device list stays empty. In a DAW like Reaper, pick PulseAudio."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I control music from the lock screen?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Linux players that speak MPRIS (VLC, mpv and most others) show in the notification shade and on the lock screen, and headset buttons work."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can Linux apps use USB devices?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Experimentally, yes. Give an app a USB device in its permissions; Tessera asks Android and hands it over at launch, even in PRoot mode. For flashing tools (fastboot, adb, heimdall, EDL), chroot mode can share the whole bus."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I use it on a TV or monitor?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Send an app to a TV or monitor by cable or wireless display, and the phone becomes its trackpad, with the keyboard still popping up for text fields."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "PRoot, chroot or Droidspaces: which should I pick?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "PRoot : no root needed, works on any phone. Permissions are best-effort. Chroot : needs root (Magisk, KernelSU and forks, APatch). Faster, and the kernel enforces every permission. Droidspaces (experimental, root): runs apps in a Droidspaces container you already have. Less isolated than chroot. No root? PRoot. Rooted? Chroot."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it secure?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Each app runs in its own container with only the permissions you grant. In chroot mode the kernel enforces them with namespaces and an unprivileged user. In PRoot mode they're best-effort, so run apps you trust. Tessera shows which permissions each engine can enforce."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I remove everything after using chroot mode?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Uninstalling Tessera doesn't remove the chroot system. To remove it all: Reboot the phone first. That stops every Linux app and clears anything Tessera mounted. In a root shell (for example Termux with su ), delete the Linux system and any copies left by reinstalls: rm -rf /data/local/linux/debian /data/local/linux/debian.old-* /data/local/linux/debian.partial rmdir /data/local/linux Optional: restore Android's background process limit, unless another app like Termux needs it lifted: device_config delete activity_manager max_phantom_processes device_config set_sync_disabled_for_tests none settings put global settings_enable_monitor_phantom_procs true Uninstall Tessera as usual."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I uninstall Tessera without root?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Uninstall it like any app. In PRoot mode Linux lives in Tessera's own storage, so Android removes it all. Back up first in Setup if you might want it back."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "My apps stop in the background.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Android 12 and newer limit background processes. Setup shows whether the limit is on, and lifts it in one tap with root. Without root, Setup shows an adb command to run once from a computer: adb shell \"settings put global settings_enable_monitor_phantom_procs false; /system/bin/device_config set_sync_disabled_for_tests persistent; /system/bin/device_config put activity_manager max_phantom_processes 2147483647\" Copy it from Setup: it matches your Android version."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "An app won't start and I can't tell why.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The error is usually in Android's log, which a container can't read, so Tessera keeps the output of recently closed apps. Use Setup → Copy diagnostics and paste it into any AI assistant, or into a bug report. You can turn this off in Setup; the files never leave the phone on their own, and they do name your apps and folders."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "It's slow on my phone.",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Try Low power mode (no blur behind Tessera's bars), and on a Snapdragon phone make sure the app's GPU is on (Look and graphics). With root, chroot mode is faster than PRoot."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I report a bug or ask for a feature?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Open an issue on GitHub . For bugs, include your phone, Android version, Tessera version, engine, what you did, and Setup → Copy diagnostics. Most features in recent releases came from requests like these."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+    <nav class="nav-links" aria-label="Main"><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="faq.html" aria-current="page">FAQ</a><a href="changelog.html">Changelog</a></nav>
+    <a class="btn primary small nav-cta" href="download.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a>
+    <a class="icon-btn" href="https://github.com/daryan044/tessera-linux" aria-label="Tessera on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
+    <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main"><a href="./">Home</a><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="faq.html" aria-current="page">FAQ</a><a href="changelog.html">Changelog</a><a href="download.html">Download</a></nav>
+</header>
+<main id="main">
+
+<div class="wrap page-hero" style="max-width:860px">
+  <span class="eyebrow">FAQ</span>
+  <h1>Questions, answered.</h1>
+  <p class="lead">Can't find yours? <a href="guide.html">Read the guide</a> or <a href="https://github.com/daryan044/tessera-linux/issues">ask on GitHub</a>.</p>
+</div>
+<div class="wrap" style="max-width:860px;padding-bottom:64px">
+  <div class="faq-tools">
+    <label class="search"><span class="sr-only">Search the FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="faq-search" type="search" placeholder="Search questions, e.g. root, GPU, Flathub" autocomplete="off"></label>
+  </div>
+  <div class="filters" role="group" aria-label="Filter by topic" style="margin-bottom:28px"><button type="button" data-cat="all" aria-pressed="true">All</button><button type="button" data-cat="basics" aria-pressed="false">The basics</button><button type="button" data-cat="install" aria-pressed="false">Installing and updating</button><button type="button" data-cat="apps" aria-pressed="false">Apps</button><button type="button" data-cat="display" aria-pressed="false">Display and input</button><button type="button" data-cat="sound" aria-pressed="false">Sound and devices</button><button type="button" data-cat="root" aria-pressed="false">Root, engines and security</button><button type="button" data-cat="trouble" aria-pressed="false">Troubleshooting</button></div>
+  <div class="faq-group" data-cat="basics"><h2>The basics</h2><details class="qa" id="what-is-tessera"><summary>What is Tessera?</summary><div class="a"><p>An Android app that runs Linux desktop apps (Firefox, GIMP, LibreOffice, VS Code and thousands more) on your phone. It installs Debian for you, gives you an app store for Debian and Flathub, and opens each Linux app in its own Android window with its own Recents card. It also has a full terminal and a desktop mode.</p></div></details><details class="qa" id="free"><summary>Is it free?</summary><div class="a"><p>Yes. Tessera is free and open source under the GPLv3, with no ads and no paid tier. The <a href="https://github.com/daryan044/tessera-linux">source code is on GitHub</a>.</p></div></details><details class="qa" id="root"><summary>Do I need root?</summary><div class="a"><p>No. Everything works in PRoot mode, without root. Root adds chroot mode, which enforces permissions properly and runs faster.</p></div></details><details class="qa" id="which-phones"><summary>Which phones does it run on?</summary><div class="a"><p>Android 7 or newer on a 64-bit (arm64) phone, with a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno) GPU; on other phones apps still run, just without the GPU. 32-bit ARM and x86_64 builds exist but are untested.</p><p>It's tested on a Xiaomi 13 Ultra and a Samsung Galaxy S26 Ultra, both on Android 16, and chroot mode with Magisk and SukiSU.</p></div></details><details class="qa" id="alpha"><summary>Is it stable?</summary><div class="a"><p>Tessera is in alpha. The core (installing Debian, apps in their own windows, the Store, Flathub, the GPU, theming, the desktop) works and is used daily. Newer features are marked as new or experimental on the <a href="features.html#status">features page</a>. Expect the odd rough edge, and please <a href="https://github.com/daryan044/tessera-linux/issues">report what you find</a>.</p></div></details><details class="qa" id="termux"><summary>Can it replace Termux, AnLinux or Andronix?</summary><div class="a"><p>For a Linux shell and Linux apps, yes. The Terminal is a full Debian shell (apt, ssh, git, compilers, servers), PRoot needs no root like AnLinux and Andronix, and with root you get a real chroot as well. GUI apps open in their own windows instead of a VNC desktop. What it doesn't have is Termux's own add-ons, such as Termux:API's sensors and SMS commands.</p></div></details></div><div class="faq-group" data-cat="install"><h2>Installing and updating</h2><details class="qa" id="google-play"><summary>Why isn't it on Google Play?</summary><div class="a"><p>Play requires apps to target a recent Android API level, and those levels forbid running programs from app storage, which is exactly where Linux lives. Tessera targets Android 9's API level on purpose. Termux makes the same trade-off.</p></div></details><details class="qa" id="fdroid"><summary>Is it on F-Droid?</summary><div class="a"><p>Not yet. The listing and a build recipe are ready in the repository. F-Droid builds would be signed with F-Droid's key, so they couldn't update over the GitHub build (you'd uninstall one to switch). For now, use the <a href="download.html">download page</a> or Obtainium.</p></div></details><details class="qa" id="play-protect"><summary>Android warns the app isn't from Google Play. Is it safe?</summary><div class="a"><p>That warning appears for every app installed from outside Play. Tessera's code is public, its releases are built by GitHub Actions from that code, and it contains no ads or analytics. See the <a href="privacy.html">privacy page</a> for what it connects to.</p></div></details><details class="qa" id="update"><summary>How do I update Tessera?</summary><div class="a"><p>Tessera checks once a day and tells you when there's a new release. Download the new APK and install it over the old one; your apps and Linux stay. With <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/daryan044/tessera-linux">Obtainium</a>, updates install for you.</p></div></details><details class="qa" id="update-apps"><summary>How do I update my Linux apps?</summary><div class="a"><p>On the Installs page: <strong>Update all</strong> updates Flathub apps, and <strong>Update Linux</strong> updates Debian's programs. You can also run <code>apt update &amp;&amp; apt upgrade</code> in Root shell.</p></div></details><details class="qa" id="install-fails-kernelsu"><summary>Chroot mode with KernelSU or SukiSU: installs fail with "inaccessible or not found", or stop after downloading.</summary><div class="a"><p>Both were bugs in 0.5.4 and older. Update to the latest version. The failures could also leave the system with no DNS servers, which newer versions repair on their own the next time anything starts.</p></div></details><details class="qa" id="install-fails"><summary>Installing Debian fails. What now?</summary><div class="a"><p>Make sure you have a few GB free and a stable connection, then try again from Setup. If it still fails, tap <strong>Copy diagnostics</strong> in Setup and <a href="https://github.com/daryan044/tessera-linux/issues/new">open an issue</a> with it, your phone model and Android version. Some phones restrict what PRoot can do; the diagnostics show where.</p></div></details></div><div class="faq-group" data-cat="apps"><h2>Apps</h2><details class="qa" id="which-apps"><summary>Which apps work?</summary><div class="a"><p>Desktop apps from Debian's catalog, Flathub's arm64 apps, and anything you install with apt or as an arm64 .deb, .flatpak or AppImage. Electron apps like VS Code work. Apps must be built for arm64 (aarch64); x86 programs won't run.</p></div></details><details class="qa" id="flathub-how"><summary>Flatpak needs bubblewrap. How does Flathub work here?</summary><div class="a"><p>Flatpak only installs; Tessera runs the apps itself, building each one's file system (the runtime at /usr, the app at /app) with PRoot or a mount namespace instead of bubblewrap. That also means no Flatpak sandbox: Tessera's own per-app permissions apply instead.</p></div></details><details class="qa" id="appimage"><summary>Can I install AppImages?</summary><div class="a"><p>Yes. Use <strong>Install from a file</strong> or tap the AppImage in Files. Tessera unpacks it once and adds it to your apps with its own icon and permissions. It has to be the arm64 (aarch64) download.</p></div></details><details class="qa" id="apt-apps"><summary>I installed something with apt. Where is it?</summary><div class="a"><p>Apps with a desktop entry (in <code>/usr/share/applications</code>) appear in your apps automatically, like the Store's. Command-line programs run from the Terminal.</p></div></details><details class="qa" id="missing-library"><summary>An app says it's missing a library.</summary><div class="a"><p>When an app stops for a missing library, program, Python module or GObject typelib, Tessera says what it needs, finds the Debian package, installs it and opens the app again. Accept when it offers.</p></div></details><details class="qa" id="key-mapper"><summary>Can a key start an app (Key Mapper and the like)?</summary><div class="a"><p>Yes. Add an action that sends an intent to an <strong>activity</strong>:</p><ul><li>Action: <code>com.daryan.tessera.LAUNCH_APP</code></li><li>Package: <code>com.daryan.tessera</code></li><li>Class: <code>com.daryan.tessera.MainActivity</code></li><li>A string extra <code>app_id</code> with the app's id</li></ul><p>App ids are in Setup → Copy diagnostics, next to each app's name. Flathub apps are <code>flathub-</code> plus the Flathub id in lowercase (<code>flathub-org.kde.konsole</code>), AppImages <code>appimage-</code> plus their name.</p></div></details><details class="qa" id="send-files"><summary>How do I get files from my phone into a Linux app?</summary><div class="a"><p>Share the file from any Android app and pick Tessera, then a Linux app. A copy goes into <code>From-Android</code> in your Linux home. Or grant the app a phone folder (like Pictures) in its permissions, or use the Files tab.</p></div></details></div><div class="faq-group" data-cat="display"><h2>Display and input</h2><details class="qa" id="gpu-glitches"><summary>An app draws wrong with the GPU on.</summary><div class="a"><p>Hold its icon, open <strong>Look and graphics</strong>, and try the fix that matches what you see ("Fix black blocks", "Fix flicker"), or switch its GPU off. GTK 4 apps that draw black boxes where something should be see-through need <strong>compositing</strong>, in the same menu.</p></div></details><details class="qa" id="blurry"><summary>Text looks blurry.</summary><div class="a"><p>Open the app's side panel and the Scale page. Pick the size you like and restart the app: it then draws at your screen's own resolution and scales its interface itself, for sharp text.</p></div></details><details class="qa" id="too-small"><summary>The app is too small (or too big) to use.</summary><div class="a"><p>Swipe in from the edge to open the side panel and drag <strong>Scale</strong>. The app re-lays itself out while you drag, and Tessera remembers the size for that app.</p></div></details><details class="qa" id="right-click"><summary>How do I right-click?</summary><div class="a"><p>Use <strong>right click</strong> in the side panel, or switch the app to touchpad or mouse mode, where touch and hold right-clicks. With a real mouse, right-click works as usual.</p></div></details><details class="qa" id="keyboard"><summary>The keyboard keeps popping up (or doesn't).</summary><div class="a"><p>Tessera opens Android's keyboard when a Linux app focuses a text field. You can turn that off per app, and choose what Back does: open the keyboard, send Esc, or act as Android's Back.</p></div></details><details class="qa" id="gpu-other"><summary>Will the GPU work on my Exynos, Tensor or MediaTek phone?</summary><div class="a"><p>Tessera's GPU driver (Turnip) is for Snapdragon's Adreno GPUs. On other phones apps run, drawn without the GPU.</p></div></details></div><div class="faq-group" data-cat="sound"><h2>Sound and devices</h2><details class="qa" id="usb-audio"><summary>Can Linux apps record from a USB audio interface?</summary><div class="a"><p>Through the <strong>Microphone</strong> permission, yes: Android records from the interface while it's plugged in, and the app sees it as PulseAudio's input (two channels). Not as a raw ALSA device: Android keeps those to itself, so an app's ALSA device list stays empty. In a DAW like Reaper, pick PulseAudio.</p></div></details><details class="qa" id="media-controls"><summary>Can I control music from the lock screen?</summary><div class="a"><p>Yes. Linux players that speak MPRIS (VLC, mpv and most others) show in the notification shade and on the lock screen, and headset buttons work.</p></div></details><details class="qa" id="usb"><summary>Can Linux apps use USB devices?</summary><div class="a"><p>Experimentally, yes. Give an app a USB device in its permissions; Tessera asks Android and hands it over at launch, even in PRoot mode. For flashing tools (fastboot, adb, heimdall, EDL), chroot mode can share the whole bus.</p></div></details><details class="qa" id="cast"><summary>Can I use it on a TV or monitor?</summary><div class="a"><p>Yes. Send an app to a TV or monitor by cable or wireless display, and the phone becomes its trackpad, with the keyboard still popping up for text fields.</p></div></details></div><div class="faq-group" data-cat="root"><h2>Root, engines and security</h2><details class="qa" id="engines"><summary>PRoot, chroot or Droidspaces: which should I pick?</summary><div class="a"><ul><li><strong>PRoot</strong>: no root needed, works on any phone. Permissions are best-effort.</li><li><strong>Chroot</strong>: needs root (Magisk, KernelSU and forks, APatch). Faster, and the kernel enforces every permission.</li><li><strong>Droidspaces</strong> (experimental, root): runs apps in a Droidspaces container you already have. Less isolated than chroot.</li></ul><p>No root? PRoot. Rooted? Chroot.</p></div></details><details class="qa" id="secure"><summary>Is it secure?</summary><div class="a"><p>Each app runs in its own container with only the permissions you grant. In chroot mode the kernel enforces them with namespaces and an unprivileged user. In PRoot mode they're best-effort, so run apps you trust. Tessera shows which permissions each engine can enforce.</p></div></details><details class="qa" id="uninstall-chroot"><summary>How do I remove everything after using chroot mode?</summary><div class="a"><p>Uninstalling Tessera doesn't remove the chroot system. To remove it all:</p><ol><li><strong>Reboot the phone first.</strong> That stops every Linux app and clears anything Tessera mounted.</li><li>In a root shell (for example Termux with <code>su</code>), delete the Linux system and any copies left by reinstalls:<pre><code>rm -rf /data/local/linux/debian /data/local/linux/debian.old-* /data/local/linux/debian.partial
+rmdir /data/local/linux</code></pre></li><li><strong>Optional:</strong> restore Android's background process limit, unless another app like Termux needs it lifted:<pre><code>device_config delete activity_manager max_phantom_processes
+device_config set_sync_disabled_for_tests none
+settings put global settings_enable_monitor_phantom_procs true</code></pre></li><li>Uninstall Tessera as usual.</li></ol></div></details><details class="qa" id="uninstall-proot"><summary>How do I uninstall Tessera without root?</summary><div class="a"><p>Uninstall it like any app. In PRoot mode Linux lives in Tessera's own storage, so Android removes it all. Back up first in Setup if you might want it back.</p></div></details></div><div class="faq-group" data-cat="trouble"><h2>Troubleshooting</h2><details class="qa" id="background"><summary>My apps stop in the background.</summary><div class="a"><p>Android 12 and newer limit background processes. Setup shows whether the limit is on, and lifts it in one tap with root. Without root, Setup shows an adb command to run once from a computer:</p><pre><code>adb shell &quot;settings put global settings_enable_monitor_phantom_procs false; /system/bin/device_config set_sync_disabled_for_tests persistent; /system/bin/device_config put activity_manager max_phantom_processes 2147483647&quot;</code></pre><p>Copy it from Setup: it matches your Android version.</p></div></details><details class="qa" id="wont-start"><summary>An app won't start and I can't tell why.</summary><div class="a"><p>The error is usually in Android's log, which a container can't read, so Tessera keeps the output of recently closed apps. Use Setup → <strong>Copy diagnostics</strong> and paste it into any AI assistant, or into a bug report. You can turn this off in Setup; the files never leave the phone on their own, and they do name your apps and folders.</p></div></details><details class="qa" id="slow"><summary>It's slow on my phone.</summary><div class="a"><p>Try <strong>Low power mode</strong> (no blur behind Tessera's bars), and on a Snapdragon phone make sure the app's GPU is on (Look and graphics). With root, chroot mode is faster than PRoot.</p></div></details><details class="qa" id="report"><summary>How do I report a bug or ask for a feature?</summary><div class="a"><p><a href="https://github.com/daryan044/tessera-linux/issues/new">Open an issue on GitHub</a>. For bugs, include your phone, Android version, Tessera version, engine, what you did, and Setup → Copy diagnostics. Most features in recent releases came from requests like these.</p></div></details></div>
+  <p class="no-results">No questions match. Try other words, or <a href="https://github.com/daryan044/tessera-linux/issues/new">ask on GitHub</a>.</p>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="about">
+        <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+        <p>Linux desktop apps on Android, each in its own window. Free and open source under the GPLv3.</p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="download.html">Download</a></li>
+          <li><a href="changelog.html">Changelog</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/docs/ROADMAP.md">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Help</h3>
+        <ul>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/issues">Report a bug</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul>
+          <li><a href="https://github.com/daryan044/tessera-linux">Source code</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/LICENSE">License (GPLv3)</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux#third-party-components">Credits</a></li>
+          <li><a href="https://daryandev.me/">Daryan Kamaran Karim</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Daryan Kamaran Karim · Tessera is free software under the GPLv3.</span>
+      <span>Built on Termux:X11, PRoot, Mesa, Flatpak and Debian.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+<script data-goatcounter="https://daryandev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

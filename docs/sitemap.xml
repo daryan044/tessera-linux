@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://daryandev.me/tessera-linux/</loc><lastmod>2026-10-20</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/features.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/download.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/guide.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/faq.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/changelog.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://daryandev.me/tessera-linux/privacy.html</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

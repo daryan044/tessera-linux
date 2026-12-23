@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features · Tessera</title>
+<meta name="description" content="Everything Tessera does: Debian and Flathub apps on Android, .deb, .flatpak and AppImage installs, Material You theming, a desktop mode, GPU acceleration, per-app sandboxes, casting and more.">
+<link rel="canonical" href="https://daryandev.me/tessera-linux/features.html">
+<link rel="icon" href="tessera-icon.png">
+<link rel="apple-touch-icon" href="tessera-icon.png">
+<meta name="theme-color" content="#12201b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tessera">
+<meta property="og:title" content="Features · Tessera">
+<meta property="og:description" content="Everything Tessera does: Debian and Flathub apps on Android, .deb, .flatpak and AppImage installs, Material You theming, a desktop mode, GPU acceleration, per-app sandboxes, casting and more.">
+<meta property="og:url" content="https://daryandev.me/tessera-linux/features.html">
+<meta property="og:image" content="https://daryandev.me/tessera-linux/screenshots/desktop.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+    <nav class="nav-links" aria-label="Main"><a href="features.html" aria-current="page">Features</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></nav>
+    <a class="btn primary small nav-cta" href="download.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a>
+    <a class="icon-btn" href="https://github.com/daryan044/tessera-linux" aria-label="Tessera on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
+    <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main"><a href="./">Home</a><a href="features.html" aria-current="page">Features</a><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a><a href="download.html">Download</a></nav>
+</header>
+<main id="main">
+
+<div class="wrap page-hero">
+  <span class="eyebrow">Features</span>
+  <h1>Everything Tessera does.</h1>
+  <p class="lead">A full Linux system and its apps, made to feel like they belong on your phone. Items marked <span class="badge new">new in 0.9</span> arrived in the latest release.</p>
+</div>
+<div class="wrap docs">
+  <aside class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#apps">Apps and stores</a></li><li><a href="#look">Look and feel</a></li><li><a href="#windows">Windows and input</a></li><li><a href="#desktop">Desktop mode</a></li><li><a href="#home">Home screen and widgets</a></li><li><a href="#android">Android integration</a></li><li><a href="#gpu">Graphics</a></li><li><a href="#tools">Terminal and tools</a></li><li><a href="#engines">Engines and privacy</a></li><li><a href="#hardware">Hardware and casting</a></li><li><a href="#care">Reliability</a></li><li><a href="#status">What works today</a></li></ol></aside>
+  <div class="doc">
+    <details class="qa toc-mobile"><summary>Jump to a section</summary><div class="a"><ol><li><a href="#apps">Apps and stores</a></li><li><a href="#look">Look and feel</a></li><li><a href="#windows">Windows and input</a></li><li><a href="#desktop">Desktop mode</a></li><li><a href="#home">Home screen and widgets</a></li><li><a href="#android">Android integration</a></li><li><a href="#gpu">Graphics</a></li><li><a href="#tools">Terminal and tools</a></li><li><a href="#engines">Engines and privacy</a></li><li><a href="#hardware">Hardware and casting</a></li><li><a href="#care">Reliability</a></li><li><a href="#status">What works today</a></li></ol></div></details>
+    <div class="feature-group" id="apps">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>Apps and stores</h2>
+  <p class="muted">Debian's catalog, Flathub and any file you download, all in one launcher.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Two stores, one switch</h4><p>The Store flips between Debian's nearly 2,000 desktop apps and Flathub's 2,800+ arm64 apps, with icons, screenshots, categories and search. The first time, one button installs Flatpak and adds Flathub.</p></div><div class="feature-item"><h4>Flathub without bubblewrap</h4><p>Flatpak downloads apps and runtimes as usual; Tessera builds each app's world itself (the runtime at <code>/usr</code>, the app at <code>/app</code>). In PRoot mode that needs no root at all.</p></div><div class="feature-item"><h4>VS Code and Electron apps</h4><p>Apps whose makers ship them separately, like VS Code and 1Password, install and start: Tessera stands in for the bubblewrap and zypak steps they expect.</p></div><div class="feature-item"><h4>Updates without the terminal<span class="badge new">new in 0.9</span></h4><p>Installs shows which Flathub apps have a newer version, with <strong>Update all</strong>, and <strong>Update Linux</strong> for Debian's own programs. An app's sheet checks for its own update when it opens.</p></div><div class="feature-item"><h4>.deb files</h4><p>Tap a downloaded .deb and apt installs it with whatever it needs.</p></div><div class="feature-item"><h4>.flatpak files</h4><p>A build its maker hands out, not on Flathub, installs with a tap. Its runtime comes from Flathub.</p></div><div class="feature-item"><h4>AppImages</h4><p>Tessera unpacks an AppImage into Linux once and adds it to your apps with its own icon and permissions. No FUSE needed. Use the arm64 (aarch64) download; Tessera tells you when a file is for another processor.</p></div><div class="feature-item"><h4>Apps installed any way show up</h4><p>Apps installed with apt in a terminal, or from a downloaded .deb, are listed next to the Store's.</p></div><div class="feature-item"><h4>Install progress you can follow</h4><p>Installs show Flatpak's own progress, each runtime it brings and the download speed. Flathub apps uninstall from the home screen like any other.</p></div><div class="feature-item"><h4>Missing a library?</h4><p>When an app stops for a missing library, program, Python module or GObject typelib, Tessera names what it needs, finds the Debian package, installs it and opens the app again.</p></div></div>
+</div>
+<div class="feature-group" id="look">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.9-4.5-8.4-10-8.4z"/></svg></span>Look and feel</h2>
+  <p class="muted">Linux apps that look at home on a modern phone.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Material You for Linux</h4><p>GTK 3 (a recolored adw-gtk3), GTK 4 and libadwaita (through a settings portal Tessera serves itself), Qt, LibreOffice, Firefox and Chromium apps take your wallpaper's colors.</p></div><div class="feature-item"><h4>Live dark mode</h4><p>Switch Android to dark and every open Linux app turns dark within seconds, without restarting.</p></div><div class="feature-item"><h4>A friendlier pointer</h4><p>A white, rounded pointer (Bibata) instead of X's sharp black arrow, in every app.</p></div><div class="feature-item"><h4>Live scaling, per app</h4><p>Drag <strong>Scale</strong> in the window panel: the app lays itself out again while you drag, and Tessera remembers the size.</p></div><div class="feature-item"><h4>Sharp text on high-res screens</h4><p>Pick a size and restart the app: it then draws at the phone's own resolution and scales its interface itself (GTK, Qt and Firefox), for sharp text without blur.</p></div><div class="feature-item"><h4>Your time zone and language<span class="badge new">new in 0.9</span></h4><p>Linux apps get the phone's time zone, and its language where Debian has it.</p></div><div class="feature-item"><h4>Right-to-left languages<span class="badge new">new in 0.9</span></h4><p>The window handle, the game stick and the touch menus follow your finger in right-to-left languages.</p></div><div class="feature-item"><h4>Per-app opt-out</h4><p>Leave any app out of theming from its <em>Look and graphics</em> menu.</p></div></div>
+</div>
+<div class="feature-group" id="windows">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="7" cy="6.5" r=".5"/><circle cx="9.5" cy="6.5" r=".5"/></svg></span>Windows and input</h2>
+  <p class="muted">Touch, keyboard, mouse and controllers, all handled.</p>
+  <div class="feature-list"><div class="feature-item"><h4>A Recents card per window</h4><p>Each app, and each of its windows (a browser's second window, a settings dialog), gets its own Android task, named and with its icon.</p></div><div class="feature-item"><h4>The keyboard opens by itself</h4><p>Tap a text field in a Linux app and Android's keyboard opens; leave it and the keyboard hides. You can turn that off per app.</p></div><div class="feature-item"><h4>Back, your way<span class="badge new">new in 0.9</span></h4><p>Choose per app what Back does: open the keyboard, send Esc, or act as Android's Back.</p></div><div class="feature-item"><h4>True full screen<span class="badge new">new in 0.9</span></h4><p>An app that goes full screen hides the phone's bars, and an app can be set to always be full screen.</p></div><div class="feature-item"><h4>Touch, touchpad or mouse</h4><p>Scroll and pinch with your fingers, or switch an app to touchpad or mouse mode, where touch and hold right-clicks. Each app keeps its mode. A double tap counts as a double click.</p></div><div class="feature-item"><h4>The side panel</h4><p>Swipe in from the edge for what a phone lacks: right click, Esc, Enter, Tab, Ctrl+C, Alt+Tab, F11 and the Scale slider.</p></div><div class="feature-item"><h4>Game controls</h4><p>A thumb stick that holds WASD, a look area for mouse-look, and buttons for Fire, Run, Jump and Reload, so first-person games play by touch.</p></div><div class="feature-item"><h4>Clipboard both ways</h4><p>Copy in a Linux app, paste in an Android one, and back.</p></div></div>
+</div>
+<div class="feature-group" id="desktop">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Desktop mode</h2>
+  <p class="muted">A whole Linux desktop, from the button next to search.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Windows you arrange</h4><p>Windows move, snap to half the screen and minimize, with title bars in your phone's colors and buttons sized for fingers.</p></div><div class="feature-item"><h4>Title bar sizes<span class="badge new">new in 0.9</span></h4><p>Small, Medium or Large, or keep your own xfwm4 theme.</p></div><div class="feature-item"><h4>A dock that hides<span class="badge new">new in 0.9</span></h4><p>A floating Material dock (a rail on the left in landscape) with the Start menu, search, a button per window and the clock. It can hide while windows are open; swipe in from its edge to bring it back.</p></div><div class="feature-item"><h4>Sizes for everything<span class="badge new">new in 0.9</span></h4><p>Tap the dock's clock for the sizes of the Start menu, the dock and the apps.</p></div><div class="feature-item"><h4>A full file manager</h4><p>The Files button and folder icons open Thunar, and apps' "open folder" lands there too.</p></div><div class="feature-item"><h4>Mouse friendly</h4><p>With a mouse in Touchpad mode, the pointer works the Start menu and the overview.</p></div></div>
+</div>
+<div class="feature-group" id="home">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span>Home screen and widgets</h2>
+  <p class="muted">Make Tessera's launcher, and your phone's, your own.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Edit layout</h4><p>Drag icons into your own order on each tab; choose how many fit across, their size, and sort by name, recent use or category.</p></div><div class="feature-item"><h4>Icon shapes and colors<span class="badge new">new in 0.9</span></h4><p>Pick the icons' shape for every app or just one, and give any icon its own color.</p></div><div class="feature-item"><h4>Hide apps</h4><p>Hide an app from its menu, with Undo. Search still finds it.</p></div><div class="feature-item"><h4>Four widgets</h4><p><strong>App</strong>, <strong>Running apps</strong>, <strong>This phone</strong> (memory and storage) and <strong>Quick command</strong>, on Tessera's home screen and the phone's, in your wallpaper's colors on Android 12+.</p></div><div class="feature-item"><h4>Pin to the phone's home screen</h4><p>Linux apps sit next to your Android apps, with their own icons.</p></div><div class="feature-item"><h4>Find any app</h4><p>Android's search pill on top of your Linux apps, with results as you type.</p></div></div>
+</div>
+<div class="feature-group" id="android">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V9a7 7 0 0 1 14 0v7z"/><path d="M5 16h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 3l1.5 2.5M16 3l-1.5 2.5"/><circle cx="9.5" cy="10" r=".5"/><circle cx="14.5" cy="10" r=".5"/></svg></span>Android integration</h2>
+  <p class="muted">Linux and Android apps working together.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Open in Linux</h4><p>Tessera is in Android's <strong>Open with</strong> and <strong>Share</strong> menus: send a photo, document or link from any app to a Linux app. Files land in <code>From-Android</code> in your Linux home.</p></div><div class="feature-item"><h4>Open in Android</h4><p>A link tapped in a Linux app opens Android's <strong>Open with</strong>. Phone numbers, mail addresses and map links go to the phone, and Linux apps list <strong>Open in Android</strong> for files.</p></div><div class="feature-item"><h4>Media controls</h4><p>Linux players that speak MPRIS (VLC, mpv and most others) show in the notification shade and on the lock screen. Play, pause, skip and headset buttons work.</p></div><div class="feature-item"><h4>Microphone</h4><p>A per-app permission: the app records what the phone hears through PulseAudio, a USB audio interface included while plugged in. The microphone is only open while an app records.</p></div><div class="feature-item"><h4>Sound per app</h4><p>Each app's sound plays through Android, through PulseAudio or PipeWire.</p></div><div class="feature-item"><h4>A key for an app</h4><p>Home screen icons start apps through an intent that key remappers like Key Mapper can send too. <a href="faq.html#key-mapper">How to set it up</a>.</p></div></div>
+</div>
+<div class="feature-group" id="gpu">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>Graphics</h2>
+  <p class="muted">Desktop-class GPU acceleration on Snapdragon phones.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Turnip + Zink, built in</h4><p>Tessera ships its own Mesa: Turnip (Vulkan for Adreno, through Android's own GPU driver interface) and Zink (OpenGL on top). OpenGL 4.6 and Vulkan with no setup.</p></div><div class="feature-item"><h4>Fast at full resolution</h4><p>Frames reach the screen through shared memory, in one piece, without tearing. At 1440×2994, glxgears went from 70 to 166 fps and glmark2 from 71 to 159.</p></div><div class="feature-item"><h4>Firefox on the GPU</h4><p>Smooth scrolling, and video at a steady pace in sync with its sound.</p></div><div class="feature-item"><h4>Flathub apps too</h4><p>The same driver loads inside Flathub's runtimes.</p></div><div class="feature-item"><h4>Graphics fixes per app</h4><p>If an app draws wrong, <em>Look and graphics</em> has fixes named after what you see ("Fix black blocks", "Fix flicker"), compositing for GTK 4 apps, or a switch to turn its GPU off.</p></div><div class="feature-item"><h4>Low power mode</h4><p>For slow phones and tablets: no blur behind Tessera's bars.</p></div></div>
+</div>
+<div class="feature-group" id="tools">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/><rect x="2" y="3" width="20" height="18" rx="2"/></svg></span>Terminal and tools</h2>
+  <p class="muted">Everything you'd do in Termux, and more.</p>
+  <div class="feature-list"><div class="feature-item"><h4>A full Linux shell</h4><p>Debian's ~60,000 packages: apt, ssh, git, python, node, gcc, rust, vim, tmux, htop. Run servers and scripts, compile code. Extra keys and pinch to zoom.</p></div><div class="feature-item"><h4>Root shell</h4><p>The same shell, as root inside Linux.</p></div><div class="feature-item"><h4>Shortcuts</h4><p>Your own commands as icons, in a terminal or a window, optionally as root.</p></div><div class="feature-item"><h4>Files</h4><p>Phone storage and the whole Linux system side by side: copy, move, compress, extract, edit text, change permissions, open in Android or Linux apps, browse as root.</p></div><div class="feature-item"><h4>Task manager and Sessions</h4><p>Every Linux process with live CPU and memory per app, End task with a confirmation, GPU badges and meters, and each app's output under Logs.</p></div><div class="feature-item"><h4>Config editor</h4><p>.bashrc, apt sources, hosts and more, without a terminal.</p></div><div class="feature-item"><h4>Your network's DNS</h4><p>Linux uses Android's DNS servers, so VPNs and networks that allow only their own resolver work.</p></div></div>
+</div>
+<div class="feature-group" id="engines">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Engines and privacy</h2>
+  <p class="muted">Three ways to run Linux, each honest about what it can enforce.</p>
+  <div class="feature-list"><div class="feature-item"><h4>PRoot</h4><p>Works on any phone, no root. Permissions are best-effort.</p></div><div class="feature-item"><h4>Chroot</h4><p>With Magisk, KernelSU (and forks such as SukiSU) or APatch: every permission enforced with kernel namespaces and an unprivileged user, and faster.</p></div><div class="feature-item"><h4>Droidspaces<span class="badge">experimental</span></h4><p>Run apps from your own Droidspaces containers: Debian, Ubuntu, Kali, Mint and their family, each with its own apps and the right store. Less isolated than chroot.</p></div><div class="feature-item"><h4>Permissions per app</h4><p>Folders (read-only or not), network, sound, microphone, a display, devices and root, granted one by one from the app's page.</p></div></div>
+</div>
+<div class="feature-group" id="hardware">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="19" r="2"/><path d="M12 17V3M8 7l4-4 4 4M7 11v2l5 3M17 9v3l-5 3"/></svg></span>Hardware and casting</h2>
+  <p class="muted">USB, TVs and computers.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Cast to a TV</h4><p>Send an app to a TV or monitor by cable or wireless display, at a resolution that suits it.</p></div><div class="feature-item"><h4>The phone as a trackpad</h4><p>While casting, the phone becomes a Material 3 trackpad: tap to click, hold to drag, two fingers to scroll or right-click.</p></div><div class="feature-item"><h4>A trackpad for your PC</h4><p>Pair the phone with a computer over Bluetooth, or USB with root, and it's a trackpad and keyboard. No app needed on the computer.</p></div><div class="feature-item"><h4>USB devices<span class="badge">experimental</span></h4><p>Give an app a USB device, even in PRoot mode, where Android normally keeps apps away from USB.</p></div><div class="feature-item"><h4>Flashing tools<span class="badge">experimental</span></h4><p>All USB for fastboot, adb, heimdall and EDL in chroot mode, shared live so a phone that reboots into fastboot is still there.</p></div><div class="feature-item"><h4>Drives and adb to this phone</h4><p>USB drives and SD cards appear where Linux file managers look. With root, Linux apps can run adb against the phone itself (off by default).</p></div></div>
+</div>
+<div class="feature-group" id="care">
+  <h2><span class="step-num" style="background:var(--surface-2);color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Reliability</h2>
+  <p class="muted">Built to keep running, and to tell you what went wrong.</p>
+  <div class="feature-list"><div class="feature-item"><h4>Keeps running in the background</h4><p>A foreground service holds sessions, and Setup lifts Android's background process limit in one tap with root, or shows the adb command.</p></div><div class="feature-item"><h4>Back up and restore</h4><p>Save the whole Linux system, apps and home folder included, as one file, and put it back after a reinstall. Backups include Flatpak apps.</p></div><div class="feature-item"><h4>Update notices</h4><p>Once a day Tessera checks its releases and tells you about a new version. Nothing downloads by itself, and you can turn it off.</p></div><div class="feature-item"><h4>Diagnostics in one tap</h4><p>Setup → <strong>Copy diagnostics</strong> gathers the output of apps that just closed and how Tessera works, ready for a bug report or any AI assistant. It never leaves the phone on its own.</p></div></div>
+</div>
+
+    <div id="status">
+      <h2>What works today</h2>
+      <p class="muted">Tessera is in alpha. It's tested on a Xiaomi 13 Ultra and a Samsung Galaxy S26 Ultra, both on Android 16. The full item-by-item list is in the <a href="https://github.com/daryan044/tessera-linux/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+      <div class="table-wrap"><table><thead><tr><th>Area</th><th>State</th></tr></thead><tbody><tr><td>Debian install, terminal, background service</td><td>Works</td></tr><tr><td>GUI apps in their own windows, a Recents card per window</td><td>Works</td></tr><tr><td>Sound, clipboard both ways, automatic keyboard</td><td>Works</td></tr><tr><td>Firefox, VS Code, HandBrake</td><td>Works, with GPU acceleration</td></tr><tr><td>Store, installs, apps installed with apt or .deb</td><td>Works</td></tr><tr><td>GPU acceleration (Turnip + Zink)</td><td>Works on Adreno 740</td></tr><tr><td>Chroot mode with root</td><td>Works with Magisk and SukiSU, GPU included</td></tr><tr><td>Flathub apps (install, launch, GPU)</td><td>Works in PRoot and chroot</td></tr><tr><td>Desktop, theming, live dark mode, scaling</td><td>Works</td></tr><tr><td>Files, task manager, game controls, casting, PC trackpad</td><td>Works</td></tr><tr><td>.flatpak files, AppImages, backup, Open in Android, media controls, microphone</td><td>New: built and unit-tested</td></tr><tr><td>Droidspaces containers</td><td>Experimental: confirmed in a Kali container</td></tr><tr><td>USB devices in PRoot, all-USB for flashing tools</td><td>Experimental</td></tr></tbody></table></div>
+    </div>
+    <div class="cta" style="margin-top:56px">
+      <h2>Ready to try it?</h2>
+      <p>The guide walks you from the first install to your first app in a few minutes.</p>
+      <div class="btn-row stack"><a class="btn primary" href="download.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a><a class="btn" href="guide.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Open the guide</a></div>
+    </div>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="about">
+        <a class="brand" href="./"><img src="tessera-icon.png" alt="" width="34" height="34">Tessera</a>
+        <p>Linux desktop apps on Android, each in its own window. Free and open source under the GPLv3.</p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="download.html">Download</a></li>
+          <li><a href="changelog.html">Changelog</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/docs/ROADMAP.md">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Help</h3>
+        <ul>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/issues">Report a bug</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul>
+          <li><a href="https://github.com/daryan044/tessera-linux">Source code</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux/blob/main/LICENSE">License (GPLv3)</a></li>
+          <li><a href="https://github.com/daryan044/tessera-linux#third-party-components">Credits</a></li>
+          <li><a href="https://daryandev.me/">Daryan Kamaran Karim</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Daryan Kamaran Karim · Tessera is free software under the GPLv3.</span>
+      <span>Built on Termux:X11, PRoot, Mesa, Flatpak and Debian.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+<script data-goatcounter="https://daryandev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
