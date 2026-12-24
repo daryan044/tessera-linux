@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LauncherViewModel.kt: backend modes -->
+    <string name="vm_backend_proot_label">PRoot</string>
+    <string name="vm_backend_chroot_label">Chroot (root)</string>
+    <string name="vm_backend_droidspaces_label">Droidspaces (root)</string>
+    <string name="vm_backend_proot_short">PRoot</string>
+    <string name="vm_backend_chroot_short">Chroot</string>
+    <string name="vm_backend_droidspaces_short">Droidspaces</string>
+
+    <!-- LauncherViewModel.kt: tabs -->
+    <string name="vm_tab_all">Все</string>
+    <string name="vm_tab_favorites">Избранное</string>
+
+    <!-- LauncherViewModel.kt: messages and errors -->
+    <string name="vm_job_missing_title">Чего не хватает приложению %1$s: %2$s</string>
+    <string name="vm_job_compositor">Композитор (%1$s)</string>
+    <string name="vm_msg_installing_compositor">Устанавливаем композитор; следите за ходом в «Установках»</string>
+    <string name="vm_err_open_file">Не удалось открыть этот файл</string>
+    <string name="vm_theme_imported">Импортирована тема %1$s</string>
+    <string name="vm_theme_imported_light_dark">Импортирована тема %1$s (светлая и тёмная)</string>
+    <string name="vm_err_import_theme">Не удалось импортировать: %1$s</string>
+    <string name="vm_err_phantom_limit">Не удалось изменить ограничение: root-доступ отклонён?</string>
+    <string name="vm_msg_wait_install_remove">Дождитесь окончания установки или отмените её, затем удалите Linux</string>
+    <string name="vm_msg_linux_removed">Linux удалён из режима chroot</string>
+    <string name="vm_msg_linux_removed_limit_failed">Linux удалён, но вернуть ограничение Android на фоновые процессы не удалось</string>
+    <string name="vm_backup_busy">Резервное копирование или восстановление уже идёт</string>
+    <string name="vm_backup_droidspaces">Droidspaces хранит собственные резервные копии своих контейнеров</string>
+    <string name="vm_backup_wait_install">Сначала дождитесь окончания установки</string>
+    <string name="vm_backup_close_apps">Сначала закройте открытые Linux-приложения: пока они работают, их файлы меняются</string>
+    <string name="vm_err_no_root">Root-права не найдены</string>
+    <string name="vm_msg_backup_done">Резервная копия Linux создана</string>
+    <string name="vm_err_backup_failed">Не удалось создать резервную копию</string>
+    <string name="vm_err_restore_failed">Не удалось восстановить резервную копию</string>
+    <string name="vm_msg_restore_done">Linux восстановлен из резервной копии</string>
+    <plurals name="vm_files_count">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файла</item>
+        <item quantity="many">%1$d файлов</item>
+        <item quantity="other">%1$d файла</item>
+    </plurals>
+
+    <!-- LauncherViewModel.kt: Droidspaces -->
+    <string name="vm_ds_starting">Запуск</string>
+    <string name="vm_ds_installing_tools">Установка util-linux в</string>
+    <string name="vm_ds_stopping">Остановка</string>
+    <string name="vm_ds_setting_up">Настройка</string>
+    <string name="vm_container_failed">%1$s %2$s: ошибка — %3$s</string>
+    <string name="vm_ds_no_reason">Droidspaces не сообщил причину</string>
+
+    <!-- LauncherViewModel.kt: blockers -->
+    <string name="vm_checking_system">Проверяем систему</string>
+    <string name="vm_blocker_no_proot">В этой сборке пока нет PRoot</string>
+    <string name="vm_blocker_no_linux">Система Linux ещё не установлена</string>
+    <string name="vm_blocker_no_chroot_linux">В режиме chroot ещё нет системы Linux</string>
+    <string name="vm_blocker_checking_ds">Проверяем Droidspaces</string>
+    <string name="vm_blocker_no_ds">Droidspaces не установлен</string>
+    <string name="vm_blocker_no_ds_containers">В Droidspaces не найдено ни одного контейнера</string>
+    <string name="vm_blocker_pick_ds">Выберите контейнер Droidspaces в «Настройке»</string>
+    <string name="vm_blocker_ds_unsupported">Tessera пока не может использовать контейнеры %1$s; выберите контейнер Debian или Ubuntu в «Настройке»</string>
+    <string name="vm_blocker_ds_not_setup">Настройте контейнер для Tessera в «Настройке»</string>
+    <string name="vm_blocker_ds_stopped">Контейнер %1$s остановлен; запустите его в «Настройке»</string>
+    <string name="vm_blocker_ds_missing_tools">В %1$s не хватает %2$s — установите их в «Настройке»</string>
+
+    <!-- LauncherViewModel.kt: install queue and apps -->
+    <string name="vm_job_graphics_libs">Графические библиотеки и библиотеки приложений</string>
+    <string name="vm_job_gui_helpers">Вспомогательные пакеты для звука, клавиатуры и тем</string>
+    <string name="vm_job_flathub_updates">Обновления Flathub</string>
+    <string name="vm_job_app_update">Обновление %1$s</string>
+    <string name="vm_job_linux_updates">Обновления системы Linux</string>
+    <string name="vm_job_adb">adb и fastboot</string>
+    <string name="vm_msg_installing">Устанавливаем %1$s; следите за ходом в «Установках»</string>
+    <string name="vm_msg_adding">Добавляем %1$s; следите за ходом в «Установках»</string>
+    <string name="vm_msg_installing_adb">Устанавливаем adb и fastboot; следите за ходом в «Установках»</string>
+    <string name="vm_err_linux_not_ready">Linux ещё не готов</string>
+    <string name="vm_err_file_not_ready">Не удалось подготовить %1$s</string>
+    <string name="vm_err_flathub_first">Сначала настройте Flathub в Магазине: он приносит flatpak, а среда выполнения, которая нужна этому приложению, приходит оттуда</string>
+    <string name="vm_err_flatpak_launcher">Приложение %1$s установлено, но его файлы не найдены, поэтому добавить его в лаунчер не удалось</string>
+    <string name="vm_adb_needs_root">нужен root</string>
+    <string name="vm_adb_ds_unavailable">пока недоступно в контейнерах Droidspaces</string>
+    <string name="vm_adb_needs_network">нужно также разрешение «Сеть»</string>
+    <string name="vm_err_adb_control">Приложение %1$s не может управлять этим телефоном: %2$s</string>
+    <string name="vm_err_backend_unavailable">Движок недоступен</string>
+    <string name="vm_err_usb_open">%1$s: не удалось открыть %2$s (отключено или разрешение отклонено)</string>
+    <string name="vm_err_ds_grant">%1$s не увидит %2$s: этого нет в контейнере Droidspaces (параметр хранилища Android открывает /storage/emulated/0)</string>
+    <string name="vm_err_start_app">Не удалось запустить %1$s: %2$s</string>
+
+    <!-- Built-in apps from assets/apps/*.json -->
+    <string name="assetapp_bash_name">Терминал</string>
+    <string name="assetapp_bash_description">Оболочка Debian с папкой «Загрузки» и доступом в интернет.</string>
+    <string name="assetapp_bash_category">Система</string>
+    <string name="assetapp_desktop_name">Рабочий стол</string>
+    <string name="assetapp_desktop_description">Рабочий стол Linux с перемещаемыми окнами, в цветах вашего телефона. Приложения, открытые из его меню приложений, работают в том же окне.</string>
+    <string name="assetapp_desktop_category">Система</string>
+    <string name="assetapp_firefox_name">Firefox</string>
+    <string name="assetapp_firefox_description">Firefox для рабочего стола в собственном окне и на собственном дисплее.</string>
+    <string name="assetapp_firefox_category">Интернет</string>
+    <string name="assetapp_gimp_name">GIMP</string>
+    <string name="assetapp_gimp_description">Редактор изображений с вашей папкой «Изображения» и без доступа к сети.</string>
+    <string name="assetapp_gimp_category">Графика</string>
+    <string name="assetapp_htop_name">htop</string>
+    <string name="assetapp_htop_description">Просмотр процессов. Нужен только собственный контейнер.</string>
+    <string name="assetapp_htop_category">Система</string>
+    <string name="assetapp_python_name">Python</string>
+    <string name="assetapp_python_description">Офлайн-консоль Python с доступом только для чтения к папке «Документы».</string>
+    <string name="assetapp_python_category">Разработка</string>
+    <string name="assetapp_root_shell_name">Root-оболочка</string>
+    <string name="assetapp_root_shell_description">Debian от имени root для apt install и изменений в системе. В PRoot это фиктивный root: он не может трогать Android.</string>
+    <string name="assetapp_root_shell_category">Система</string>
+    <string name="assetapp_xterm_name">xterm</string>
+    <string name="assetapp_xterm_description">Классический терминал X в своём окне. Хорошо подходит для первой проверки дисплея.</string>
+    <string name="assetapp_xterm_category">Система</string>
+
+    <!-- Shortcuts.kt -->
+    <string name="shortcuts_tab">Ярлыки</string>
+    <string name="shortcuts_claude_description">Агент Anthropic для программирования в терминале. Знает, как устроена Tessera, и читает, что только что пошло не так.</string>
+    <string name="shortcuts_claude_installing">Устанавливаем Claude Code (только при первом запуске)...</string>
+    <string name="shortcuts_claude_install_failed">Установка не удалась; подробности выше.</string>
+
+    <!-- ContainerService.kt -->
+    <string name="svc_channel_running">Запущенный Linux</string>
+    <string name="svc_starting">Запуск</string>
+    <string name="svc_installing">Установка:</string>
+    <string name="svc_removing">Удаление:</string>
+    <plurals name="svc_jobs_waiting">
+        <item quantity="one">В очереди: %1$d задача</item>
+        <item quantity="few">В очереди: %1$d задачи</item>
+        <item quantity="many">В очереди: %1$d задач</item>
+        <item quantity="other">В очереди: %1$d задачи</item>
+    </plurals>
+    <string name="svc_downloading_linux">Скачивание Linux %1$d%%</string>
+    <string name="svc_installing_linux">Установка Linux</string>
+    <plurals name="svc_sessions_running">
+        <item quantity="one">Работает %1$d сессия</item>
+        <item quantity="few">Работают %1$d сессии</item>
+        <item quantity="many">Работает %1$d сессий</item>
+        <item quantity="other">Работает %1$d сессии</item>
+    </plurals>
+    <string name="svc_stop_all">Остановить всё</string>
+
+    <!-- TerminalActivity.kt -->
+    <string name="app_recents_title">%1$s (Linux)</string>
+
+    <!-- Updates.kt -->
+    <string name="updates_no_release">В ответе GitHub не указан релиз</string>
+    <string name="updates_http_error">GitHub ответил кодом %1$d</string>
+</resources>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GuestFiles.kt -->
+    <string name="guestfiles_app_name">Файлы</string>
+    <string name="guestfiles_listing">Просмотр папки %1$s</string>
+    <string name="guestfiles_making_folder">Создание папки</string>
+    <string name="guestfiles_making_file">Создание файла</string>
+    <string name="guestfiles_renaming">Переименование</string>
+    <string name="guestfiles_deleting">Удаление</string>
+    <string name="guestfiles_changing_permissions">Изменение прав доступа</string>
+    <string name="guestfiles_copying">Копирование</string>
+    <string name="guestfiles_moving">Перемещение</string>
+    <string name="guestfiles_compressing">Сжатие</string>
+    <string name="guestfiles_extracting">Распаковка</string>
+    <string name="guestfiles_copying_out">Копирование в Android</string>
+    <string name="guestfiles_saving">Сохранение</string>
+    <string name="guestfiles_getting_package_ready">Подготовка пакета</string>
+    <string name="guestfiles_getting_file_ready">Подготовка файла</string>
+    <string name="guestfiles_bad_name">Такое имя использовать нельзя</string>
+    <string name="guestfiles_too_big_to_edit">Слишком большой, чтобы редактировать его здесь (%1$d КБ)</string>
+    <string name="guestfiles_already_exists">%1$s уже существует</string>
+
+    <!-- FileBrowser.kt -->
+    <string name="filebrowser_sort_name">Имя</string>
+    <string name="filebrowser_sort_modified">Дата изменения</string>
+    <string name="filebrowser_sort_size">Размер</string>
+    <string name="filebrowser_sort_type">Тип</string>
+    <string name="filebrowser_phone_storage">Хранилище телефона</string>
+    <string name="filebrowser_downloads">Загрузки</string>
+    <string name="filebrowser_camera">Камера</string>
+    <string name="filebrowser_pictures">Изображения</string>
+    <string name="filebrowser_documents">Документы</string>
+    <string name="filebrowser_music">Музыка</string>
+    <string name="filebrowser_home">Домашняя папка</string>
+    <string name="filebrowser_root_home">Домашняя папка root</string>
+    <string name="filebrowser_whole_system">Вся система</string>
+    <string name="filebrowser_couldnt_open_folder">Не удалось открыть эту папку</string>
+    <string name="filebrowser_failed">Не удалось</string>
+    <string name="filebrowser_protected_delete">Это часть системы, и удалить её отсюда нельзя</string>
+    <string name="filebrowser_open_folder_to_paste">Откройте папку, чтобы вставить</string>
+    <string name="filebrowser_paste_into_itself">Нельзя поместить «%1$s» внутрь себя</string>
+    <string name="filebrowser_couldnt_read_file">Не удалось прочитать %1$s</string>
+    <string name="filebrowser_couldnt_read_shared">Не удалось прочитать, что прислало другое приложение</string>
+    <string name="filebrowser_checking_system">Проверка системы</string>
+    <string name="filebrowser_linux_not_ready">Linux ещё не готов</string>
+    <string name="filebrowser_wait_for_finish">Дождитесь завершения: %1$s</string>
+    <string name="filebrowser_stopped">Остановлено</string>
+    <string name="filebrowser_extracting_named">Распаковка «%1$s»</string>
+    <plurals name="filebrowser_deleting_items">
+        <item quantity="one">Удаление %1$d элемента</item>
+        <item quantity="few">Удаление %1$d элементов</item>
+        <item quantity="many">Удаление %1$d элементов</item>
+        <item quantity="other">Удаление %1$d элемента</item>
+    </plurals>
+    <plurals name="filebrowser_moving_items">
+        <item quantity="one">Перемещение %1$d элемента</item>
+        <item quantity="few">Перемещение %1$d элементов</item>
+        <item quantity="many">Перемещение %1$d элементов</item>
+        <item quantity="other">Перемещение %1$d элемента</item>
+    </plurals>
+    <plurals name="filebrowser_copying_items">
+        <item quantity="one">Копирование %1$d элемента</item>
+        <item quantity="few">Копирование %1$d элементов</item>
+        <item quantity="many">Копирование %1$d элементов</item>
+        <item quantity="other">Копирование %1$d элемента</item>
+    </plurals>
+    <plurals name="filebrowser_compressing_items">
+        <item quantity="one">Сжатие %1$d элемента</item>
+        <item quantity="few">Сжатие %1$d элементов</item>
+        <item quantity="many">Сжатие %1$d элементов</item>
+        <item quantity="other">Сжатие %1$d элемента</item>
+    </plurals>
+    <plurals name="filebrowser_bringing_in_items">
+        <item quantity="one">Добавление %1$d элемента</item>
+        <item quantity="few">Добавление %1$d элементов</item>
+        <item quantity="many">Добавление %1$d элементов</item>
+        <item quantity="other">Добавление %1$d элемента</item>
+    </plurals>
+</resources>

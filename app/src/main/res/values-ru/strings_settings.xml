@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SettingsScreen.kt -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_group_look">Как выглядят Linux-приложения</string>
+    <string name="settings_match_theme">Подстраиваться под тему телефона</string>
+    <string name="settings_match_theme_on">Приложения берут цвета и тёмную тему телефона. Удерживайте значок приложения, чтобы исключить его</string>
+    <string name="settings_match_theme_off">Выкл.: приложения выглядят как на рабочем столе Linux</string>
+    <string name="settings_wallpaper_colors">Цвета обоев</string>
+    <string name="settings_wallpaper_colors_on">Цвета берутся из ваших обоев, как у собственных приложений Android</string>
+    <string name="settings_wallpaper_colors_off">Фиксированная синяя палитра</string>
+    <string name="settings_group_display">Экран</string>
+    <string name="settings_gpu_acceleration">Аппаратное ускорение (GPU)</string>
+    <string name="settings_gpu_unavailable">Недоступно на этом телефоне: приложения рисуются без GPU</string>
+    <string name="settings_gpu_on">Приложения рисуются на GPU телефона. Удерживайте значок приложения, чтобы отключить ускорение для этого приложения</string>
+    <string name="settings_gpu_off">Выкл.: приложения рисуются без GPU — медленнее, но всегда правильно</string>
+    <string name="settings_size_resolution">Размер и разрешение</string>
+    <string name="settings_size_resolution_detail">Какого размера рисуются окна Linux, и другие параметры экрана</string>
+    <string name="settings_group_touch">Касания в окнах Linux</string>
+    <string name="settings_touch_note">Что делает палец в приложениях, которым не задан собственный режим. Режим для отдельного приложения задаётся в панели его окна.</string>
+    <string name="settings_group_linux_android">Linux и Android</string>
+    <string name="settings_open_links">Открывать ссылки на телефоне</string>
+    <string name="settings_open_links_on">Веб-ссылка, нажатая в Linux-приложении, открывается через «Открыть с помощью» Android: в браузерах телефона или в «Открыть в Linux», если есть браузер Linux. Действует для приложений, открытых с этого момента</string>
+    <string name="settings_open_links_off">Выкл.: ссылки открываются в браузере Linux, если он установлен</string>
+    <string name="settings_linux_android_note">В любом случае Linux-приложения показывают «Открыть в Android» среди приложений, которыми можно открыть файл или ссылку, а телефонные номера, почтовые адреса и ссылки на карты передаются телефону.</string>
+    <string name="settings_group_screens">Экраны Tessera</string>
+    <string name="settings_low_power">Режим энергосбережения</string>
+    <string name="settings_low_power_on">Вкл.: без размытия за панелями Tessera, переходы проще</string>
+    <string name="settings_low_power_off">Для медленных телефонов и планшетов: отключает размытие и другие затратные эффекты в Tessera. На Linux-приложения не влияет</string>
+    <string name="settings_tab_title">Вкладка: %1$s</string>
+    <string name="settings_remove_tab">Удалить вкладку</string>
+    <string name="settings_new_tab">Новая вкладка</string>
+    <string name="settings_new_tab_detail">Ваша собственная группа приложений рядом с вкладками категорий</string>
+    <string name="settings_group_store">Магазин и установки</string>
+    <string name="settings_installs">Установки</string>
+    <string name="settings_installs_none">Ничего не устанавливается. Нажмите, чтобы увидеть, что было установлено и удалено</string>
+    <string name="settings_debian_app_list">Список приложений Debian</string>
+    <string name="settings_catalog_failed">Не удалось загрузить: %1$s</string>
+    <string name="settings_catalog_empty">Ещё не скачан (около 20 МБ)</string>
+    <string name="settings_refresh_list">Обновить список</string>
+    <string name="settings_flathub_fsync_title">Более быстрая установка из Flathub</string>
+    <string name="settings_flathub_fsync_off">Выкл.: надёжно и медленно, особенно без root</string>
+    <string name="settings_flathub_fsync_on">Вкл. Если телефон потеряет питание во время установки, установите это приложение заново</string>
+    <string name="settings_group_linux_system">Система Linux</string>
+    <string name="settings_running_apps">Запущенные приложения</string>
+    <string name="settings_running_none">Ничего не запущено</string>
+    <string name="settings_stop_all">Остановить все</string>
+    <string name="settings_system_files">Системные файлы</string>
+    <string name="settings_system_files_open">Нажмите на файл, чтобы изменить его. При первом сохранении создаётся резервная копия</string>
+    <string name="settings_system_files_closed">.bashrc, источники apt, DNS, hosts и другое — для редактирования</string>
+    <string name="settings_group_tessera">Tessera</string>
+    <string name="settings_updates">Обновления</string>
+    <string name="settings_update_checking">Проверяем…</string>
+    <string name="settings_update_release_detail">У вас установлена версия %1$s. Нажмите, чтобы узнать, что нового, и получить новую версию</string>
+    <string name="settings_update_error">Не удалось проверить: %1$s. Нажмите, чтобы попробовать снова</string>
+    <string name="settings_update_latest">Версия %1$s — последняя · проверено %2$s. Нажмите, чтобы проверить сейчас</string>
+    <string name="settings_update_idle">У вас установлена версия %1$s. Нажмите, чтобы проверить сейчас</string>
+    <string name="settings_update_notify_title">Сообщать о новых версиях</string>
+    <string name="settings_update_notify_on">Tessera проверяет раз в день и сообщает вам. Ничего не скачивается и не устанавливается само</string>
+    <string name="settings_update_notify_off">Выкл.: Tessera проверяет только при нажатии «Обновления»</string>
+    <string name="settings_intro">Знакомство</string>
+    <string name="settings_intro_detail">Экскурсия при первом запуске</string>
+    <string name="settings_about_detail">Версия, автор и лицензии</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_phone">Цвета телефона</string>
+    <string name="settings_theme_phone_detail">Material You на основе обоев</string>
+    <string name="settings_theme_light_dark">Светлая и тёмная</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_corners_square">прямые углы</string>
+    <string name="settings_theme_corners_px">скругление %1$dpx</string>
+    <string name="settings_import_theme">Импортировать тему Linux</string>
+    <string name="settings_import_theme_detail">Тема GTK в том виде, как её выкладывают в сети (.tar.xz, .tar.gz или .zip). Linux-приложения используют её как есть, а Tessera берёт её цвета и скругления</string>
+    <string name="settings_remove_theme">Удалить тему</string>
+
+    <plurals name="settings_tab_apps_count">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
+    <plurals name="settings_installs_active">
+        <item quantity="one">%1$d устанавливается или ждёт</item>
+        <item quantity="few">%1$d устанавливаются или ждут</item>
+        <item quantity="many">%1$d устанавливаются или ждут</item>
+        <item quantity="other">%1$d устанавливаются или ждут</item>
+    </plurals>
+    <plurals name="settings_catalog_ready">
+        <item quantity="one">%1$d приложение · обновлено %2$s</item>
+        <item quantity="few">%1$d приложения · обновлено %2$s</item>
+        <item quantity="many">%1$d приложений · обновлено %2$s</item>
+        <item quantity="other">%1$d приложения · обновлено %2$s</item>
+    </plurals>
+    <plurals name="settings_running_count">
+        <item quantity="one">%1$d работает</item>
+        <item quantity="few">%1$d работают</item>
+        <item quantity="many">%1$d работают</item>
+        <item quantity="other">%1$d работают</item>
+    </plurals>
+
+    <!-- GraphicsFixesDialog.kt -->
+    <string name="gfx_title">Вид и графика: %1$s</string>
+    <string name="gfx_phone_theme">Тема телефона</string>
+    <string name="gfx_phone_theme_detail">Цвета и тёмная тема из Android. Отключайте для приложений, которые плохо выглядят в теме</string>
+    <string name="gfx_gpu_acceleration">Аппаратное ускорение (GPU)</string>
+    <string name="gfx_gpu_off_detail">Выкл.: программная отрисовка — медленнее, но всегда правильно</string>
+    <string name="gfx_fix_black_blocks_title">Исправить чёрные блоки</string>
+    <string name="gfx_fix_missing_parts_title">Исправить пропавшие или искажённые участки</string>
+    <string name="gfx_fix_flicker_title">Исправить мерцание</string>
+    <string name="gfx_fix_black_blocks_detail">Отключает сжатие изображения в GPU. Для окон с сеткой чёрных квадратов (VS Code и другие приложения на Chromium)</string>
+    <string name="gfx_fix_missing_parts_detail">Рисует всё окно сразу, а не плитками, — для участков, которые отрисовываются неправильно или вообще не появляются</string>
+    <string name="gfx_fix_flicker_detail">Ждёт завершения каждой отрисовки — от мерцания и недорисованных кадров. Намного медленнее</string>
+    <string name="gfx_compositing">Композитинг</string>
+    <string name="gfx_compositing_detail">Для чёрных прямоугольников на месте прозрачных элементов: маркеры выделения, скруглённые углы, тени вокруг меню. Немного увеличивает расход энергии</string>
+    <string name="gfx_changes_next_launch">Изменения вступят в силу при следующем открытии приложения.</string>
+
+    <!-- ExecDialog.kt -->
+    <string name="exec_title">Команда для %1$s</string>
+    <string name="exec_command_label">Команда</string>
+    <string name="exec_hint">Запускается как написано, без оболочки: без конвейеров и переменных. Аргумент с пробелами заключите в кавычки.</string>
+    <string name="exec_default">Приложение запрашивает: %1$s</string>
+    <string name="exec_reset">Сбросить по умолчанию</string>
+    <string name="exec_changes_next_launch">Изменения вступят в силу при следующем открытии приложения.</string>
+</resources>

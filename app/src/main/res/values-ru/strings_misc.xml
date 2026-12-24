@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- container/OciRegistry.kt -->
+    <string name="oci_unsupported_abi">ABI %1$s не поддерживается</string>
+    <string name="oci_too_many_redirects">слишком много перенаправлений</string>
+    <string name="oci_redirect_no_location">перенаправление без заголовка Location</string>
+    <string name="oci_blob_failed_http">не удалось скачать слой образа: HTTP %1$d</string>
+    <string name="oci_download_corrupted">скачанный файл повреждён: ожидался %1$s, получен %2$s</string>
+    <string name="oci_move_failed">не удалось переместить %1$s на место</string>
+    <string name="oci_get_failed">ошибка запроса GET %1$s: HTTP %2$d</string>
+    <string name="oci_no_platform_build">в образе нет сборки для linux/%1$s</string>
+    <string name="oci_single_layer_expected">ожидался образ из одного слоя, но слоёв: %1$d</string>
+    <string name="oci_unsupported_layer_type">неподдерживаемый тип слоя: %1$s</string>
+
+    <!-- container/GpuDriver.kt -->
+    <string name="gpudriver_not_adreno">это не GPU Adreno (нет %1$s)</string>
+    <string name="gpudriver_adreno_unknown">Adreno, модель неизвестна</string>
+    <string name="gpudriver_unsupported_renderer">%1$s — драйвер GPU в этой сборке пока не поддерживает эту модель</string>
+
+    <!-- container/AppImages.kt -->
+    <string name="appimages_invalid_slug">недопустимое имя папки для AppImage: %1$s</string>
+    <string name="appimages_another_arch">другой архитектуры</string>
+
+    <!-- container/X11Server.kt -->
+    <string name="x11srv_no_display">у сессии нет дисплея</string>
+    <string name="x11srv_exited">X-сервер завершился (код %1$d): %2$s</string>
+    <string name="x11srv_no_socket">X-сервер не создал %1$s за 5 с: %2$s</string>
+    <string name="x11srv_no_xkb">в этой сборке нет данных xkb; запустите scripts/x11/build-native.sh</string>
+
+    <!-- container/HostDevices.kt -->
+    <string name="hostdev_usb_device">USB-устройство</string>
+    <string name="hostdev_gpu">GPU</string>
+
+    <!-- container/PermissionManifest.kt -->
+    <string name="permmanifest_bad_id">идентификатор «%1$s» должен соответствовать шаблону %2$s</string>
+    <string name="permmanifest_exec_empty">команда запуска не задана</string>
+    <string name="permmanifest_gui_needs_display">графическим приложениям нужно разрешение на дисплей</string>
+    <string name="permmanifest_desktop_needs_gui">рабочему столу нужен графический режим (gui)</string>
+    <string name="permmanifest_bad_package">«%1$s» — недопустимое имя пакета</string>
+    <string name="permmanifest_bad_device">устройство «%1$s» должно быть путём внутри /dev/</string>
+    <string name="permmanifest_path_absolute">путь «%1$s» должен быть абсолютным</string>
+    <string name="permmanifest_path_dotdot">путь «%1$s» не должен содержать ..</string>
+    <string name="permmanifest_mount_reserved">нельзя монтировать поверх %1$s</string>
+
+    <!-- widgets/WidgetStats.kt -->
+    <string name="widgetstats_memory_text">%1$s из %2$s занято</string>
+    <string name="widgetstats_storage_text">Свободно %1$s из %2$s</string>
+    <string name="widgetstats_memory_short">Занято: %1$s</string>
+    <string name="widgetstats_storage_short">Свободно: %1$s</string>
+    <string name="widgetstats_running_short">Запущено: %1$d</string>
+    <string name="widgetstats_running_none">Нет запущенных Linux-приложений</string>
+    <plurals name="widgetstats_running_apps">
+        <item quantity="one">%1$d Linux-приложение запущено</item>
+        <item quantity="few">%1$d Linux-приложения запущено</item>
+        <item quantity="many">%1$d Linux-приложений запущено</item>
+        <item quantity="other">%1$d Linux-приложения запущено</item>
+    </plurals>
+    <string name="widgetstats_unit_gb">ГБ</string>
+    <string name="widgetstats_unit_mb">МБ</string>
+</resources>

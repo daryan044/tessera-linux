@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BtHidSink.kt -->
+    <string name="bthid_this_phone">this phone</string>
+    <string name="bthid_bt_off">Bluetooth is off</string>
+    <string name="bthid_no_hid_profile">this phone has no HID device profile</string>
+    <string name="bthid_no_hid_profile_error">no HID device profile</string>
+    <string name="bthid_sdp_description">Phone as mouse and keyboard</string>
+    <string name="bthid_register_refused">Android would not register us as a HID device</string>
+    <string name="bthid_nearby_permission">Allow the Nearby devices permission to be a Bluetooth keyboard.</string>
+    <string name="bthid_refused">Bluetooth refused us: %1$s</string>
+
+    <!-- PcInput.kt -->
+    <string name="pcinput_cable_out">The cable came out, so the phone stopped being a USB mouse and keyboard.</string>
+    <string name="pcinput_usb_needs_root">USB needs root: the HID gadget is Android\'s to configure, not an app\'s.</string>
+    <string name="pcinput_usb_setting_up">Setting up the USB mouse and keyboard…</string>
+    <string name="pcinput_usb_ready">The PC sees a USB mouse and keyboard.</string>
+    <string name="pcinput_usb_gadget_failed">The USB gadget would not take a HID function.</string>
+    <string name="pcinput_bt_needs_android9">Bluetooth keyboards need Android 9 or newer.</string>
+    <string name="pcinput_registering">Registering as a Bluetooth keyboard…</string>
+    <string name="pcinput_pair_prompt">On the PC, add a Bluetooth device and pick “%1$s”, or connect to a PC below.</string>
+    <string name="pcinput_waiting_for_pc">Waiting for a PC to connect.</string>
+    <string name="pcinput_connected_to">Connected to %1$s.</string>
+    <string name="pcinput_connected_to_pc">Connected to the PC.</string>
+    <string name="pcinput_no_answer">Android didn\'t answer: this phone may not offer being a Bluetooth keyboard.</string>
+    <string name="pcinput_connecting_to">Connecting to %1$s…</string>
+    <string name="pcinput_connecting_to_pc">Connecting to the PC…</string>
+    <string name="pcinput_stays_hidden">The phone stays hidden, so new PCs can\'t find it. Connect to a paired PC below, or make it visible.</string>
+
+    <!-- UsbHidSink.kt -->
+    <string name="usbhid_gadget_not_up">the gadget did not come up</string>
+    <string name="usbhid_couldnt_open">could not open %1$s as root</string>
+
+    <!-- PhoneAdb.kt -->
+    <string name="phoneadb_write_wrapper">couldn\'t write %1$s: %2$s</string>
+    <string name="phoneadb_root_refused">root was refused</string>
+    <string name="phoneadb_adbd_no_address">adbd didn\'t say where it listens</string>
+    <string name="phoneadb_usb_debugging_off">USB debugging is off; turn it on in Developer options</string>
+    <string name="phoneadb_port_not_kept">couldn\'t keep adb\'s port to this phone (iptables), so it stayed off</string>
+    <string name="phoneadb_adbd_not_listening">adbd didn\'t start listening</string>
+    <string name="phoneadb_setup_failed">setup failed (%1$d)</string>
+
+    <!-- GuestShell.kt -->
+    <string name="guestshell_check_failed">%1$s failed</string>
+    <string name="guestshell_end_of_stream">end of stream</string>
+    <string name="guestshell_no_answer">no answer after a minute</string>
+    <string name="guestshell_stopped_with_reason">The Linux shell stopped: %1$s</string>
+    <string name="guestshell_stopped">The Linux shell stopped</string>
+
+    <!-- ChrootBackend.kt -->
+    <string name="chroot_not_flatpak">%1$s isn\'t a Flathub app</string>
+
+    <!-- DroidspacesBackend.kt -->
+    <string name="droidbackend_not_flatpak">%1$s isn\'t a Flathub app</string>
+
+    <!-- ProotBackend.kt -->
+    <string name="prootbackend_not_flatpak">%1$s isn\'t a Flathub app</string>
+    <string name="prootbackend_not_installed">it isn\'t installed in PRoot\'s Linux system (each engine has its own). Install it from Flathub again here, or switch to the Chroot engine.</string>
+
+    <!-- ContainerBackend.kt -->
+    <string name="containerbackend_cap_files">Files</string>
+    <string name="containerbackend_cap_network">Network</string>
+    <string name="containerbackend_cap_display">Display</string>
+    <string name="containerbackend_cap_audio">Audio</string>
+    <string name="containerbackend_cap_devices">Devices</string>
+    <string name="containerbackend_no_flatpak">%1$s can\'t run Flathub apps</string>
+</resources>

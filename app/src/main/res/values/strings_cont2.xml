@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Droidspaces.kt -->
+    <string name="droidspaces_unusable_name">Unusable container name</string>
+    <string name="droidspaces_no_apt_get">This container has no apt-get</string>
+    <string name="droidspaces_config_unreadable">Couldn\'t read the container\'s config (it may live outside %1$s)</string>
+    <string name="droidspaces_config_save_failed">Couldn\'t save the container\'s config: %1$s</string>
+    <string name="droidspaces_no_answer">Droidspaces didn\'t answer in time</string>
+
+    <!-- RootfsInstaller.kt -->
+    <string name="rootfs_chroot_install_failed">chroot install failed</string>
+    <string name="rootfs_chroot_already_at">A Linux system is already at %1$s</string>
+    <string name="rootfs_installed_at">Installed at %1$s</string>
+    <string name="rootfs_couldnt_make_executable">couldn\'t make %1$s executable</string>
+    <string name="rootfs_extract_failed">extract failed (%1$d): %2$s</string>
+    <string name="rootfs_ptrace_refused">This phone doesn\'t let Tessera trace its own processes (ptrace), which PRoot mode needs to run anything. Some systems block it per app: on GrapheneOS, turn on Native code debugging for Tessera in its app info (Android may also have shown a notification that leads there), then try again. With root, chroot mode doesn\'t need it.</string>
+    <string name="rootfs_not_removing_foreign">Not removing %1$s: it isn\'t Tessera\'s folder.</string>
+    <string name="rootfs_nothing_removed_mounted">Nothing was removed: %1$s is still mounted. Restart the phone and try again.</string>
+    <string name="rootfs_couldnt_remove_all">Couldn\'t remove all of %1$s.</string>
+    <string name="rootfs_removed">Removed %1$s</string>
+    <string name="rootfs_root_refused">Root access was refused.</string>
+    <string name="rootfs_remove_start_failed">Couldn\'t start the removal.</string>
+
+    <!-- Flatpak.kt -->
+    <string name="flatpak_ready">Flathub is ready</string>
+    <string name="flatpak_not_flathub_id">not a Flathub id: %1$s</string>
+    <string name="flatpak_not_bundle_id">not a Flatpak app id: %1$s</string>
+    <string name="flatpak_bwrap_heredoc">the stand-in can\'t contain its heredoc\'s end</string>
+    <string name="flatpak_not_updated_all">not updated: %1$s</string>
+    <string name="flatpak_not_updated_one">%1$s not updated</string>
+    <string name="flatpak_damaged_runtime">its runtime, %1$s %2$s, is damaged: programs it needs are missing. Uninstall every app that uses that runtime, then install them again.</string>
+
+    <!-- LinuxBackup.kt -->
+    <string name="linuxbackup_refusal_not_backup">That file isn\'t a backup of PRoot mode\'s Linux system. Each engine has its own system and its own backups.</string>
+    <string name="linuxbackup_refusal_wrong_engine">That backup isn\'t of PRoot mode\'s Linux system.</string>
+    <string name="linuxbackup_refusal_abi">That backup is from a phone with another kind of processor (%1$s); its programs can\'t run on this one.</string>
+    <string name="linuxbackup_refusal_wrong_path">That backup was made where Tessera\'s files were at %1$s; here they\'re at %2$s, and the links inside it name the old place. It can only be restored in the same user profile.</string>
+    <string name="linuxbackup_backing_up">Backing up</string>
+    <string name="linuxbackup_step_failed">%1$s failed: %2$s</string>
+    <string name="linuxbackup_unpack_failed">Unpacking the backup failed: %1$s</string>
+    <string name="linuxbackup_restore_failed">Restoring failed</string>
+    <string name="linuxbackup_restore_still_there">A Linux system is already there. Remove it first (Setup), then restore.</string>
+    <string name="linuxbackup_restore_unpack_failed">The backup couldn\'t be unpacked.</string>
+    <string name="linuxbackup_restore_wrong_engine">That file isn\'t a backup of chroot mode\'s Linux system. Each engine has its own.</string>
+    <string name="linuxbackup_restored">Restored</string>
+    <string name="linuxbackup_root_refused">Root access was refused.</string>
+    <string name="linuxbackup_restore_start_failed">Couldn\'t start the restore.</string>
+    <string name="linuxbackup_tar_ended_with">tar ended with %1$d</string>
+    <plurals name="linuxbackup_and_more">
+        <item quantity="one">(and %1$d more)</item>
+        <item quantity="other">(and %1$d more)</item>
+    </plurals>
+    <string name="linuxbackup_couldnt_clear">Couldn\'t clear %1$s</string>
+</resources>

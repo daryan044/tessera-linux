@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="This phone"
+            android:text="@string/widget_stats_phone"
             android:textColor="@color/widget_on_surface"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:maxLines="1"
-                android:text="Memory"
+                android:text="@string/widget_stats_memory"
                 android:textColor="@color/widget_on_surface"
                 android:textSize="12sp" />
 
@@ -133,7 +133,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:maxLines="1"
-                android:text="Storage"
+                android:text="@string/widget_stats_storage"
                 android:textColor="@color/widget_on_surface"
                 android:textSize="12sp" />
 

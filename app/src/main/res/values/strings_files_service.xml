@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GuestFiles.kt -->
+    <string name="guestfiles_app_name">Files</string>
+    <string name="guestfiles_listing">Listing %1$s</string>
+    <string name="guestfiles_making_folder">Making the folder</string>
+    <string name="guestfiles_making_file">Making the file</string>
+    <string name="guestfiles_renaming">Renaming</string>
+    <string name="guestfiles_deleting">Deleting</string>
+    <string name="guestfiles_changing_permissions">Changing permissions</string>
+    <string name="guestfiles_copying">Copying</string>
+    <string name="guestfiles_moving">Moving</string>
+    <string name="guestfiles_compressing">Compressing</string>
+    <string name="guestfiles_extracting">Extracting</string>
+    <string name="guestfiles_copying_out">Copying out</string>
+    <string name="guestfiles_saving">Saving</string>
+    <string name="guestfiles_getting_package_ready">Getting the package ready</string>
+    <string name="guestfiles_getting_file_ready">Getting the file ready</string>
+    <string name="guestfiles_bad_name">That name can\'t be used</string>
+    <string name="guestfiles_too_big_to_edit">Too big to edit here (%1$d KB)</string>
+    <string name="guestfiles_already_exists">%1$s already exists</string>
+
+    <!-- FileBrowser.kt -->
+    <string name="filebrowser_sort_name">Name</string>
+    <string name="filebrowser_sort_modified">Date modified</string>
+    <string name="filebrowser_sort_size">Size</string>
+    <string name="filebrowser_sort_type">Type</string>
+    <string name="filebrowser_phone_storage">Phone storage</string>
+    <string name="filebrowser_downloads">Downloads</string>
+    <string name="filebrowser_camera">Camera</string>
+    <string name="filebrowser_pictures">Pictures</string>
+    <string name="filebrowser_documents">Documents</string>
+    <string name="filebrowser_music">Music</string>
+    <string name="filebrowser_home">Home</string>
+    <string name="filebrowser_root_home">Root\'s home</string>
+    <string name="filebrowser_whole_system">Whole system</string>
+    <string name="filebrowser_couldnt_open_folder">Couldn\'t open this folder</string>
+    <string name="filebrowser_failed">That didn\'t work</string>
+    <string name="filebrowser_protected_delete">That\'s part of the system and can\'t be deleted from here</string>
+    <string name="filebrowser_open_folder_to_paste">Open a folder to paste into</string>
+    <string name="filebrowser_paste_into_itself">Can\'t put %1$s inside itself</string>
+    <string name="filebrowser_couldnt_read_file">Couldn\'t read %1$s</string>
+    <string name="filebrowser_couldnt_read_shared">Couldn\'t read what the other app sent</string>
+    <string name="filebrowser_checking_system">Checking the system</string>
+    <string name="filebrowser_linux_not_ready">Linux isn\'t ready</string>
+    <string name="filebrowser_wait_for_finish">Wait for %1$s to finish</string>
+    <string name="filebrowser_stopped">Stopped</string>
+    <string name="filebrowser_extracting_named">Extracting %1$s</string>
+    <plurals name="filebrowser_deleting_items">
+        <item quantity="one">Deleting %1$d item</item>
+        <item quantity="other">Deleting %1$d items</item>
+    </plurals>
+    <plurals name="filebrowser_moving_items">
+        <item quantity="one">Moving %1$d item</item>
+        <item quantity="other">Moving %1$d items</item>
+    </plurals>
+    <plurals name="filebrowser_copying_items">
+        <item quantity="one">Copying %1$d item</item>
+        <item quantity="other">Copying %1$d items</item>
+    </plurals>
+    <plurals name="filebrowser_compressing_items">
+        <item quantity="one">Compressing %1$d item</item>
+        <item quantity="other">Compressing %1$d items</item>
+    </plurals>
+    <plurals name="filebrowser_bringing_in_items">
+        <item quantity="one">Bringing in %1$d item</item>
+        <item quantity="other">Bringing in %1$d items</item>
+    </plurals>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tap_to_choose">Нажмите, чтобы выбрать</string>
+    <string name="widget_running_none">Ничего не запущено</string>
+    <string name="widget_running_count">Запущено: %1$d</string>
+    <string name="widget_running_count_shown">Запущено: %1$d, показано: %2$d</string>
+    <string name="widget_choose_shortcut">Выберите ярлык</string>
+    <string name="widget_choose_app">Выберите приложение</string>
+    <string name="widget_memory_used">Занято: %1$s</string>
+    <string name="widget_storage_free">Свободно: %1$s</string>
+    <string name="widget_stats_title">Этот телефон</string>
+</resources>
