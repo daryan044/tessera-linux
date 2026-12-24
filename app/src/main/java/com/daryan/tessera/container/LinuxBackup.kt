@@ -6,6 +6,8 @@ package com.daryan.tessera.container
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -46,17 +48,18 @@ object LinuxBackup {
     internal fun refusal(first: ByteArray, rootfs: String, abi: String): String? {
         val name = String(first, 0, minOf(100, first.size), Charsets.ISO_8859_1).substringBefore('\u0000')
         if (first.size < 2 * BLOCK || name != "${rootfs.substringAfterLast('/')}/$MARKER") {
-            return "That file isn't a backup of PRoot mode's Linux system. Each engine has its own system and its own backups."
+            return AppStrings.get(R.string.linuxbackup_refusal_not_backup)
         }
         val size = String(first, 124, 12, Charsets.ISO_8859_1).trim('\u0000', ' ').toIntOrNull(8) ?: 0
         val fields = String(first, BLOCK, size.coerceIn(0, BLOCK), Charsets.UTF_8).lines()
             .mapNotNull { l -> l.indexOf('=').takeIf { it > 0 }?.let { l.substring(0, it) to l.substring(it + 1) } }.toMap()
         return when {
-            fields["engine"] != "proot" -> "That backup isn't of PRoot mode's Linux system."
-            fields["abi"] != abi -> "That backup is from a phone with another kind of processor (${fields["abi"]}); its programs can't run on this one."
+            fields["engine"] != "proot" -> AppStrings.get(R.string.linuxbackup_refusal_wrong_engine)
+            fields["abi"] != abi -> AppStrings.get(R.string.linuxbackup_refusal_abi, fields["abi"].orEmpty())
             // Another user profile, or another build of the app: the links inside would point nowhere.
-            fields["path"] != rootfs -> "That backup was made where Tessera's files were at ${fields["path"]}; here they're at $rootfs, " +
-                "and the links inside it name the old place. It can only be restored in the same user profile."
+            fields["path"] != rootfs -> AppStrings.get(
+                R.string.linuxbackup_refusal_wrong_path, fields["path"].orEmpty(), rootfs,
+            )
             else -> null
         }
     }
@@ -81,7 +84,7 @@ object LinuxBackup {
             // The marker first, so restoring can read it before it touches anything; tar then
             // meets it again inside the folder, which does no harm.
             val tar = ProcessBuilder(TAR, "-cf", "-", "-X", exclude.path, "-C", parent.path, "${rootfs.name}/$MARKER", rootfs.name).start()
-            pump(tar, out, progress, "Backing up")
+            pump(tar, out, progress, AppStrings.get(R.string.linuxbackup_backing_up))
         } finally {
             // Deepest first, so each folder is still open while what's in it is closed again.
             opened.asReversed().forEach { (path, mode) -> runCatching { Os.chmod(path, mode) } }
@@ -151,6 +154,7 @@ object LinuxBackup {
             val tar = ProcessBuilder(TAR, "-xf", "-", "-C", parent.path).redirectErrorStream(true).start()
             val errors = StringBuilder()
             val drain = Thread { runCatching { tar.inputStream.bufferedReader().forEachLine { if (errors.length < 4000) errors.appendLine(it) } } }.apply { start() }
+            var unpackFailed = false
             try {
                 tar.outputStream.use { to ->
                     to.write(first, 0, n)
@@ -159,7 +163,8 @@ object LinuxBackup {
                 val code = tar.waitFor()
                 drain.join()
                 if (code != 0 || !File(rootfs, ContainerPaths.INSTALLED_MARKER).isFile) {
-                    throw IOException("Unpacking the backup failed: ${tarError(errors, code)}")
+                    unpackFailed = true
+                    throw IOException(AppStrings.get(R.string.linuxbackup_unpack_failed, tarError(errors, code)))
                 }
                 File(rootfs, MARKER).delete()
                 putModesBack(rootfs)
@@ -172,9 +177,10 @@ object LinuxBackup {
                 tar.destroy()
                 remove(rootfs)
                 throw when {
-                    said != null && e.message?.startsWith("Unpacking") != true -> IOException("Unpacking the backup failed: $said", e)
+                    said != null && !unpackFailed ->
+                        IOException(AppStrings.get(R.string.linuxbackup_unpack_failed, said), e)
                     e is IOException -> e
-                    else -> IOException(e.message ?: "Restoring failed", e)
+                    else -> IOException(e.message ?: AppStrings.get(R.string.linuxbackup_restore_failed), e)
                 }
             }
         }
@@ -209,7 +215,7 @@ object LinuxBackup {
      */
     fun backupChroot(su: String, root: String, out: OutputStream, progress: (Long) -> Unit) {
         val script = "cd ${shellQuote(root)} && [ -e usr/bin/env ] && exec $TAR --numeric-owner -cf - ."
-        pump(ProcessBuilder(su, "-c", script).start(), out, progress, "Backing up")
+        pump(ProcessBuilder(su, "-c", script).start(), out, progress, AppStrings.get(R.string.linuxbackup_backing_up))
     }
 
     /**
@@ -221,21 +227,26 @@ object LinuxBackup {
         val r = shellQuote(root)
         val env = "\$T/usr/bin/env"
         val marker = "\$T/${ContainerPaths.INSTALLED_MARKER}"
+        val stillThere = shellQuote(AppStrings.get(R.string.linuxbackup_restore_still_there))
+        val unpackFailed = shellQuote(AppStrings.get(R.string.linuxbackup_restore_unpack_failed))
+        val wrongEngine = shellQuote(AppStrings.get(R.string.linuxbackup_restore_wrong_engine))
+        val restored = shellQuote(AppStrings.get(R.string.linuxbackup_restored))
         return "set -e; R=$r; T=\"\$R.partial\"; " +
-            "if [ -e \"\$R/usr/bin/env\" ]; then echo 'A Linux system is already there. Remove it first (Setup), then restore.'; exit 4; fi; " +
+            "if [ -e \"\$R/usr/bin/env\" ]; then echo $stillThere; exit 4; fi; " +
             "rm -rf \"\$T\"; mkdir -p \"\$T\"; " +
-            "$TAR --numeric-owner -xpzf ${shellQuote(archive)} -C \"\$T\" || { rm -rf \"\$T\"; echo \"The backup couldn't be unpacked.\"; exit 5; }; " +
+            "$TAR --numeric-owner -xpzf ${shellQuote(archive)} -C \"\$T\" || { rm -rf \"\$T\"; echo $unpackFailed; exit 5; }; " +
             "if [ ! -e \"$env\" ] || [ ! -e \"$marker\" ]; then rm -rf \"\$T\"; " +
-            "echo \"That file isn't a backup of chroot mode's Linux system. Each engine has its own.\"; exit 6; fi; " +
-            "if [ -e \"\$R\" ]; then mv \"\$R\" \"\$R.old-\$(date +%s)\"; fi; mv \"\$T\" \"\$R\"; echo Restored"
+            "echo $wrongEngine; exit 6; fi; " +
+            "if [ -e \"\$R\" ]; then mv \"\$R\" \"\$R.old-\$(date +%s)\"; fi; mv \"\$T\" \"\$R\"; echo $restored"
     }
 
     /** Runs [restoreChrootScript] through [su]; null when the system is in place, else why not. */
     fun restoreChroot(su: String, root: String, archive: File): String? = runCatching {
         val p = ProcessBuilder(su, "-c", restoreChrootScript(root, archive.path)).redirectErrorStream(true).start()
         val output = p.inputStream.bufferedReader().readLines()
-        if (p.waitFor() == 0) null else output.lastOrNull { it.isNotBlank() } ?: "Root access was refused."
-    }.getOrElse { it.message ?: "Couldn't start the restore." }
+        if (p.waitFor() == 0) null
+        else output.lastOrNull { it.isNotBlank() } ?: AppStrings.get(R.string.linuxbackup_root_refused)
+    }.getOrElse { it.message ?: AppStrings.get(R.string.linuxbackup_restore_start_failed) }
 
     /** [tar]'s output gzipped into [out]; throws with tar's own last words when it fails. */
     private fun pump(tar: Process, out: OutputStream, progress: (Long) -> Unit, what: String) {
@@ -260,7 +271,9 @@ object LinuxBackup {
             val code = tar.waitFor()
             drain.join()
             // Two empty blocks end an archive: fewer bytes than that is no archive at all.
-            if (code != 0 || read < 2 * BLOCK) throw IOException("$what failed: ${tarError(errors, code)}")
+            if (code != 0 || read < 2 * BLOCK) {
+                throw IOException(AppStrings.get(R.string.linuxbackup_step_failed, what, tarError(errors, code)))
+            }
         } catch (e: Exception) {
             tar.destroy()
             throw e
@@ -274,9 +287,11 @@ object LinuxBackup {
     internal fun tarError(output: CharSequence, code: Int): String {
         val lines = output.lines().map { it.trim() }.filter { it.isNotEmpty() && it != "tar: had errors" }
         return when {
-            lines.isEmpty() -> if (output.isNotBlank()) output.trim().lines().last() else "tar ended with $code"
+            lines.isEmpty() -> if (output.isNotBlank()) output.trim().lines().last()
+                else AppStrings.get(R.string.linuxbackup_tar_ended_with, code)
             lines.size == 1 -> lines[0]
-            else -> "${lines[0]} (and ${lines.size - 1} more)"
+            else -> "${lines[0]} " +
+                AppStrings.plural(R.plurals.linuxbackup_and_more, lines.size - 1, lines.size - 1)
         }
     }
 
@@ -287,7 +302,7 @@ object LinuxBackup {
             p.inputStream.readBytes()
             p.waitFor()
         }
-        if (code != 0 || dir.exists()) throw IOException("Couldn't clear ${dir.path}")
+        if (code != 0 || dir.exists()) throw IOException(AppStrings.get(R.string.linuxbackup_couldnt_clear, dir.path))
     }
 
     /** Reports how much of [input] has been read. */

@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -39,7 +41,7 @@ object PhoneAdb {
                 writeText(WRAPPER_SCRIPT)
                 setExecutable(true, false)
             }
-        }.onFailure { return Result.Failed("couldn't write $WRAPPER: ${it.message}") }
+        }.onFailure { return Result.Failed(AppStrings.get(R.string.phoneadb_write_wrapper, WRAPPER, it.message.orEmpty())) }
         val script = buildString {
             if (asRoot) {
                 val target = File(rootfs, WRAPPER.removePrefix("/")).invariantSeparatorsPath
@@ -49,14 +51,14 @@ object PhoneAdb {
             }
             append(ENABLE_SCRIPT)
         }
-        val (status, out) = runSu(su, script) ?: return Result.Failed("root was refused")
+        val (status, out) = runSu(su, script) ?: return Result.Failed(AppStrings.get(R.string.phoneadb_root_refused))
         return when (status) {
             0 -> out.lines().firstOrNull { it.startsWith("port=") }?.removePrefix("port=")?.trim()?.toIntOrNull()
-                ?.let { Result.Ready("127.0.0.1:$it") } ?: Result.Failed("adbd didn't say where it listens")
-            3 -> Result.Failed("USB debugging is off; turn it on in Developer options")
-            4 -> Result.Failed("couldn't keep adb's port to this phone (iptables), so it stayed off")
-            5 -> Result.Failed("adbd didn't start listening")
-            else -> Result.Failed(out.trim().lines().lastOrNull().orEmpty().ifEmpty { "setup failed ($status)" })
+                ?.let { Result.Ready("127.0.0.1:$it") } ?: Result.Failed(AppStrings.get(R.string.phoneadb_adbd_no_address))
+            3 -> Result.Failed(AppStrings.get(R.string.phoneadb_usb_debugging_off))
+            4 -> Result.Failed(AppStrings.get(R.string.phoneadb_port_not_kept))
+            5 -> Result.Failed(AppStrings.get(R.string.phoneadb_adbd_not_listening))
+            else -> Result.Failed(out.trim().lines().lastOrNull().orEmpty().ifEmpty { AppStrings.get(R.string.phoneadb_setup_failed, status) })
         }
     }
 

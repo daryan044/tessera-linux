@@ -3,6 +3,9 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
+
 /**
  * AppImages as launcher apps (#9). An AppImage is a program with its files packed behind it,
  * which it mounts with FUSE; there's none here, so Tessera has it unpack itself once, into
@@ -46,13 +49,13 @@ object AppImages {
 
     /** install.sh ([script]) for the AppImage at [staged], unpacked under [slug]. */
     fun installScript(script: String, staged: String, slug: String): String {
-        require(SLUG.matches(slug)) { "not a folder name for an AppImage: $slug" }
+        require(SLUG.matches(slug)) { AppStrings.get(R.string.appimages_invalid_slug, slug) }
         return "STAGED=${shellQuote(staged)}; SLUG=$slug\n$script"
     }
 
     /** Deletes the unpacked AppImage [slug]. */
     fun removeScript(slug: String): String {
-        require(SLUG.matches(slug)) { "not a folder name for an AppImage: $slug" }
+        require(SLUG.matches(slug)) { AppStrings.get(R.string.appimages_invalid_slug, slug) }
         return "rm -rf ${dir(slug)} && echo Removed; test ! -e ${dir(slug)}"
     }
 
@@ -82,7 +85,7 @@ object AppImages {
         "armeabi-v7a" -> "armhf"
         "x86_64" -> "x86_64"
         "x86" -> "i386"
-        else -> abi
+        else -> if (abi == "another") AppStrings.get(R.string.appimages_another_arch) else abi
     }
 
     private val SLUG = Regex("[a-z0-9][a-z0-9.-]{0,39}")

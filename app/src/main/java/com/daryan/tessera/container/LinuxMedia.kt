@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.daryan.tessera.AppStrings
 import com.daryan.tessera.LauncherApplication
 import com.daryan.tessera.R
 import kotlinx.serialization.Serializable
@@ -85,7 +86,7 @@ class LinuxMediaControls(private val context: Context, private val command: (ses
 
     init {
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Linux media players", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, AppStrings.get(R.string.linuxmedia_channel_name), NotificationManager.IMPORTANCE_LOW))
         }
     }
 
@@ -140,9 +141,9 @@ class LinuxMediaControls(private val context: Context, private val command: (ses
         @Suppress("DEPRECATION")
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else Notification.Builder(context)
         val buttons = buildList {
-            if (media.previous) add(Triple(android.R.drawable.ic_media_previous, "Previous", "previous"))
-            add(if (media.playing) Triple(android.R.drawable.ic_media_pause, "Pause", "pause") else Triple(android.R.drawable.ic_media_play, "Play", "play"))
-            if (media.next) add(Triple(android.R.drawable.ic_media_next, "Next", "next"))
+            if (media.previous) add(Triple(android.R.drawable.ic_media_previous, AppStrings.get(R.string.linuxmedia_action_previous), "previous"))
+            add(if (media.playing) Triple(android.R.drawable.ic_media_pause, AppStrings.get(R.string.linuxmedia_action_pause), "pause") else Triple(android.R.drawable.ic_media_play, AppStrings.get(R.string.linuxmedia_action_play), "play"))
+            if (media.next) add(Triple(android.R.drawable.ic_media_next, AppStrings.get(R.string.linuxmedia_action_next), "next"))
         }
         builder.setSmallIcon(R.drawable.ic_stat_terminal)
             .setContentTitle(media.title.ifBlank { running.app.name })

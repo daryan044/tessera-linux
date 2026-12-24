@@ -7,6 +7,8 @@ import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 
 /**
@@ -71,9 +73,9 @@ object GpuDriver {
 
     /** What the diagnostics say about the GPU. */
     fun describe(context: Context): String {
-        if (!File(KGSL).canRead()) return "not an Adreno GPU (no ${KGSL.substringAfterLast('/')})"
-        val name = renderer(context) ?: return "Adreno, model unknown"
-        return if (supports(name)) name else "$name, which this build's GPU driver doesn't support yet"
+        if (!File(KGSL).canRead()) return AppStrings.get(R.string.gpudriver_not_adreno, KGSL.substringAfterLast('/'))
+        val name = renderer(context) ?: return AppStrings.get(R.string.gpudriver_adreno_unknown)
+        return if (supports(name)) name else AppStrings.get(R.string.gpudriver_unsupported_renderer, name)
     }
 
     @Volatile private var cachedRenderer: String? = null

@@ -6,6 +6,8 @@ package com.daryan.tessera.container
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.termux.x11.CmdEntryPoint
 import com.termux.x11.LorieApp
 import kotlinx.coroutines.delay
@@ -20,7 +22,7 @@ class X11Server(private val context: Context, private val paths: ContainerPaths)
 
     /** Starts the server for [session]. Returns once its socket accepts connections. */
     suspend fun start(session: Session): Process {
-        val display = session.display ?: throw IllegalArgumentException("session has no display")
+        val display = session.display ?: throw IllegalArgumentException(AppStrings.get(R.string.x11srv_no_display))
         val xkb = installXkb()
         // In chroot mode clients run as uid 1000, not as the app; let them reach the socket.
         paths.x11SocketDir(session).apply {
@@ -68,13 +70,13 @@ class X11Server(private val context: Context, private val paths: ContainerPaths)
             if (socket.exists() && accepts(socket)) return proc
             if (!proc.isAlive) {
                 logReader.join(250)
-                throw IOException("X server exited (${proc.exitValue()}): ${logTail()}")
+                throw IOException(AppStrings.get(R.string.x11srv_exited, proc.exitValue(), logTail()))
             }
             delay(50)
         }
         proc.destroy()
         logReader.join(250)
-        throw IOException("X server didn't create $socket within 5 s: ${logTail()}")
+        throw IOException(AppStrings.get(R.string.x11srv_no_socket, socket.path, logTail()))
     }
 
     private fun accepts(socket: File): Boolean = runCatching {
@@ -106,7 +108,7 @@ class X11Server(private val context: Context, private val paths: ContainerPaths)
         val dir = File(paths.filesDir, "xkb")
         val bundled = runCatching {
             context.assets.open("xkb/VERSION").bufferedReader().use { it.readText().trim() }
-        }.getOrNull() ?: throw IOException("this build has no xkb data; run scripts/x11/build-native.sh")
+        }.getOrNull() ?: throw IOException(AppStrings.get(R.string.x11srv_no_xkb))
         val marker = File(dir, "VERSION")
         if (marker.takeIf { it.exists() }?.readText()?.trim() == bundled) return dir
 

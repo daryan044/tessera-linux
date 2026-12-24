@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
@@ -31,7 +33,7 @@ data class Platform(val architecture: String, val variant: String? = null) {
             "armeabi-v7a" -> Platform("arm", "v7")
             "x86_64" -> Platform("amd64")
             "x86" -> Platform("386")
-            else -> throw IllegalArgumentException("unsupported ABI $abi")
+            else -> throw IllegalArgumentException(AppStrings.get(R.string.oci_unsupported_abi, abi))
         }
     }
 }
@@ -65,13 +67,13 @@ class OciRegistry(
         conn.instanceFollowRedirects = false
         var hops = 0
         while (conn.responseCode in 300..399) {
-            if (++hops > 5) throw IOException("too many redirects")
-            val next = conn.getHeaderField("Location") ?: throw IOException("redirect without Location")
+            if (++hops > 5) throw IOException(AppStrings.get(R.string.oci_too_many_redirects))
+            val next = conn.getHeaderField("Location") ?: throw IOException(AppStrings.get(R.string.oci_redirect_no_location))
             conn.disconnect()
             conn = open(URL(conn.url, next).toString(), null, null)
             conn.instanceFollowRedirects = false
         }
-        if (conn.responseCode != 200) throw IOException("blob download failed: HTTP ${conn.responseCode}")
+        if (conn.responseCode != 200) throw IOException(AppStrings.get(R.string.oci_blob_failed_http, conn.responseCode))
 
         val sha = MessageDigest.getInstance("SHA-256")
         val part = File(dest.path + ".part")
@@ -93,9 +95,9 @@ class OciRegistry(
         val actual = "sha256:" + sha.digest().joinToString("") { "%02x".format(it) }
         if (actual != layer.digest) {
             part.delete()
-            throw IOException("download corrupted: expected ${layer.digest}, got $actual")
+            throw IOException(AppStrings.get(R.string.oci_download_corrupted, layer.digest, actual))
         }
-        if (!part.renameTo(dest)) throw IOException("could not move ${part.name} into place")
+        if (!part.renameTo(dest)) throw IOException(AppStrings.get(R.string.oci_move_failed, part.name))
     }
 
     private fun token(repo: String): String {
@@ -106,7 +108,7 @@ class OciRegistry(
     private fun getJson(url: String, token: String?, accept: String?): JsonObject {
         val conn = open(url, token, accept)
         try {
-            if (conn.responseCode != 200) throw IOException("GET $url: HTTP ${conn.responseCode}")
+            if (conn.responseCode != 200) throw IOException(AppStrings.get(R.string.oci_get_failed, url, conn.responseCode))
             return json.parseToJsonElement(conn.inputStream.reader().use { it.readText() }).jsonObject
         } finally {
             conn.disconnect()
@@ -139,18 +141,18 @@ class OciRegistry(
                         p["variant"]!!.jsonPrimitive.content == platform.variant)
             }
             val m = candidates.firstOrNull()
-                ?: throw IOException("image has no linux/${platform.architecture} build")
+                ?: throw IOException(AppStrings.get(R.string.oci_no_platform_build, platform.architecture))
             return m["digest"]!!.jsonPrimitive.content
         }
 
         internal fun singleLayer(manifest: JsonObject): Layer {
             val layers = manifest["layers"]!!.jsonArray.map { it.jsonObject }
             // Multi-layer images need whiteout handling; the official base images are one layer.
-            if (layers.size != 1) throw IOException("expected a single-layer image, got ${layers.size} layers")
+            if (layers.size != 1) throw IOException(AppStrings.get(R.string.oci_single_layer_expected, layers.size))
             val l = layers[0]
             val type = l["mediaType"]!!.jsonPrimitive.content
             if (!type.endsWith("tar+gzip") && !type.endsWith("tar.gzip")) {
-                throw IOException("unsupported layer type $type")
+                throw IOException(AppStrings.get(R.string.oci_unsupported_layer_type, type))
             }
             return Layer(l["digest"]!!.jsonPrimitive.content, l["size"]!!.jsonPrimitive.long)
         }

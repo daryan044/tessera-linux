@@ -15,7 +15,9 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import com.daryan.tessera.AppStrings
 import com.daryan.tessera.MouseButton
+import com.daryan.tessera.R
 import java.util.concurrent.Executors
 
 /**
@@ -116,7 +118,7 @@ class BtHidSink private constructor(
     }.getOrDefault(emptyList())
 
     /** The name a PC lists this phone under: its own Bluetooth name, not "Tessera". */
-    val phoneName: String @SuppressLint("MissingPermission") get() = runCatching { adapter.name }.getOrNull() ?: "this phone"
+    val phoneName: String @SuppressLint("MissingPermission") get() = runCatching { adapter.name }.getOrNull() ?: AppStrings.get(R.string.bthid_this_phone)
 
     @SuppressLint("MissingPermission")
     override fun close() {
@@ -158,7 +160,7 @@ class BtHidSink private constructor(
                 context.getSystemService(BluetoothManager::class.java)?.adapter
             }.getOrNull()
             if (adapter == null || runCatching { !adapter.isEnabled }.getOrDefault(true)) {
-                return onFailed("Bluetooth is off")
+                return onFailed(AppStrings.get(R.string.bthid_bt_off))
             }
 
             val listener = object : BluetoothProfile.ServiceListener {
@@ -177,7 +179,7 @@ class BtHidSink private constructor(
                 adapter.getProfileProxy(context, listener, BluetoothProfile.HID_DEVICE)
             }.getOrElse { return onFailed(reason(it)) }
             Log.i(TAG, "asked Android for the HID device profile: $asked")
-            if (!asked) onFailed("this phone has no HID device profile")
+            if (!asked) onFailed(AppStrings.get(R.string.bthid_no_hid_profile))
         }
 
         /** Hands [proxy] our descriptors, and ourselves to [onReady] once Android accepts them. */
@@ -189,12 +191,12 @@ class BtHidSink private constructor(
             onReady: (BtHidSink) -> Unit,
             onHostChanged: (BluetoothDevice?) -> Unit,
         ) {
-            val profile = proxy as? BluetoothHidDevice ?: error("no HID device profile")
+            val profile = proxy as? BluetoothHidDevice ?: error(AppStrings.get(R.string.bthid_no_hid_profile_error))
             Log.i(TAG, "got the HID device profile")
             val sink = BtHidSink(profile, adapter)
             val sdp = BluetoothHidDeviceAppSdpSettings(
                 "Tessera",
-                "Phone as mouse and keyboard",
+                AppStrings.get(R.string.bthid_sdp_description),
                 "Tessera",
                 BluetoothHidDevice.SUBCLASS1_COMBO,
                 HidReports.COMBINED_DESCRIPTOR,
@@ -214,13 +216,13 @@ class BtHidSink private constructor(
             }
             val registering = profile.registerApp(sdp, null, null, Executors.newSingleThreadExecutor(), callback)
             Log.i(TAG, "registerApp returned $registering")
-            if (!registering) error("Android would not register us as a HID device")
+            if (!registering) error(AppStrings.get(R.string.bthid_register_refused))
         }
 
         /** What went wrong, in the user's terms: these are nearly always a missing permission. */
         private fun reason(e: Throwable): String = when {
-            e is SecurityException -> "Allow the Nearby devices permission to be a Bluetooth keyboard."
-            else -> e.message ?: "Bluetooth refused us: ${e::class.java.simpleName}"
+            e is SecurityException -> AppStrings.get(R.string.bthid_nearby_permission)
+            else -> e.message ?: AppStrings.get(R.string.bthid_refused, e::class.java.simpleName)
         }
     }
 }

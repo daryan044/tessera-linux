@@ -5,7 +5,9 @@ package com.daryan.tessera.input
 
 import android.content.Context
 import android.util.Log
+import com.daryan.tessera.AppStrings
 import com.daryan.tessera.MouseButton
+import com.daryan.tessera.R
 import java.io.File
 import java.io.OutputStream
 import java.util.concurrent.ArrayBlockingQueue
@@ -200,7 +202,7 @@ class UsbHidSink private constructor(
             prefs(context).edit().putBoolean(KEY_UP, true).commit()
             val setup = run(su, "sh ${script.absolutePath} up ${mouseDesc.absolutePath} ${kbdDesc.absolutePath}")
             Log.i(TAG, "gadget.sh up: $setup")
-            if (!setup.contains("ready")) error(setup.lines().lastOrNull { it.isNotBlank() } ?: "the gadget did not come up")
+            if (!setup.contains("ready")) error(setup.lines().lastOrNull { it.isNotBlank() } ?: AppStrings.get(R.string.usbhid_gadget_not_up))
 
             val mouse = writer(su, "/dev/hidg0")
             val keyboard = writer(su, "/dev/hidg1")
@@ -244,7 +246,7 @@ class UsbHidSink private constructor(
                 .start()
             if (!process.isAlive) {
                 val why = runCatching { process.inputStream.bufferedReader().readText().trim() }.getOrDefault("")
-                error(why.ifBlank { "could not open $node as root" })
+                error(why.ifBlank { AppStrings.get(R.string.usbhid_couldnt_open, node) })
             }
             Log.i(TAG, "holding $node open")
             return Writer(process, process.outputStream)

@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.EOFException
 import java.io.File
 import java.io.InputStream
@@ -123,7 +125,7 @@ object Tar {
         var n = 0
         while (n < buf.size) {
             val r = input.read(buf, n, buf.size - n)
-            if (r < 0) return if (n == 0) false else throw EOFException("truncated tar header")
+            if (r < 0) return if (n == 0) false else throw EOFException(AppStrings.get(R.string.tar_truncated_header))
             n += r
         }
         return true
@@ -134,7 +136,7 @@ object Tar {
         var left = size
         while (left > 0) {
             val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (r < 0) throw EOFException("truncated tar entry")
+            if (r < 0) throw EOFException(AppStrings.get(R.string.tar_truncated_entry))
             out.write(buf, 0, r)
             left -= r
         }
@@ -145,7 +147,7 @@ object Tar {
         val buf = ByteArray(8192)
         while (left > 0) {
             val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (r < 0) throw EOFException("truncated tar entry")
+            if (r < 0) throw EOFException(AppStrings.get(R.string.tar_truncated_entry))
             left -= r
         }
     }

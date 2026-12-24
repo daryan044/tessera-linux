@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.serialization.Serializable
 
 /**
@@ -42,12 +44,14 @@ object Flatpak {
      * One-time setup, run as root in the container: flatpak itself, the Flathub remote, and the
      * GUI helpers every windowed app's session uses.
      */
-    fun setupScript(helpers: List<String>): String =
-        "export DEBIAN_FRONTEND=noninteractive; apt-get update && " +
+    fun setupScript(helpers: List<String>): String {
+        val ready = shellQuote(AppStrings.get(R.string.flatpak_ready))
+        return "export DEBIAN_FRONTEND=noninteractive; apt-get update && " +
             // ca-certificates: flatpak only recommends it, and without it a fresh system can't
             // reach Flathub over HTTPS ("Problem with the SSL CA cert").
             "apt-get install -y --no-install-recommends flatpak ca-certificates ${helpers.joinToString(" ")} && " +
-            "flatpak remote-add --if-not-exists $REMOTE $REMOTE_URL && echo 'Flathub is ready'"
+            "flatpak remote-add --if-not-exists $REMOTE $REMOTE_URL && echo $ready"
+    }
 
     /**
      * Installs [id] for aarch64. Flatpak's post-install steps (icon caches) need bubblewrap and
@@ -57,7 +61,7 @@ object Flatpak {
      * maker ships them separately (VS Code) need to unpack them, and the triggers to run.
      */
     fun installScript(id: String, fsync: Boolean = true, bwrap: String? = null): String {
-        require(validId(id)) { "not a Flathub id: $id" }
+        require(validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id) }
         return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
             "flatpak install -y --arch=aarch64 $REMOTE $id; " +
             "test -e $ROOT/app/$id/current/active/metadata"
@@ -69,7 +73,7 @@ object Flatpak {
      * which must be set up. As with [installScript], success is the app's deployed files.
      */
     fun bundleInstallScript(path: String, id: String, fsync: Boolean = true, bwrap: String? = null): String {
-        require(validId(id)) { "not a Flatpak app id: $id" }
+        require(validId(id)) { AppStrings.get(R.string.flatpak_not_bundle_id, id) }
         return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
             "flatpak install -y --or-update --bundle ${shellQuote(path)}; rm -f -- ${shellQuote(path)}; " +
             "test -e $ROOT/app/$id/current/active/metadata"
@@ -88,7 +92,7 @@ object Flatpak {
 
     /** Writes [script] to [BWRAP] and tells flatpak to run it in bubblewrap's place. */
     internal fun bwrapScript(script: String): String {
-        require("\nTESSERA_BWRAP\n" !in "\n$script\n") { "the stand-in can't contain its heredoc's end" }
+        require("\nTESSERA_BWRAP\n" !in "\n$script\n") { AppStrings.get(R.string.flatpak_bwrap_heredoc) }
         return "cat > $BWRAP <<'TESSERA_BWRAP'\n${script.trimEnd('\n')}\nTESSERA_BWRAP\n" +
             "chmod 755 $BWRAP; export FLATPAK_BWRAP=$BWRAP; "
     }
@@ -102,12 +106,16 @@ object Flatpak {
      * without bubblewrap): it worked when Flathub no longer lists the app(s) as out of date.
      */
     fun updateScript(fsync: Boolean = true, bwrap: String? = null, id: String? = null): String {
-        require(id == null || validId(id)) { "not a Flathub id: $id" }
+        require(id == null || validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id.orEmpty()) }
         val left = "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); "
+        val notUpdatedAll = AppStrings.get(R.string.flatpak_not_updated_all, "${'$'}(echo ${'$'}left)")
         return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
             "flatpak update -y --arch=aarch64${id?.let { " $it" }.orEmpty()}; " + left +
-            if (id == null) "if [ -n \"\$left\" ]; then echo \"error: not updated: \$(echo \$left)\"; exit 1; fi"
-            else "if echo \"\$left\" | grep -qx '$id'; then echo \"error: $id not updated\"; exit 1; fi"
+            if (id == null) "if [ -n \"\$left\" ]; then echo \"error: $notUpdatedAll\"; exit 1; fi"
+            else {
+                val notUpdatedOne = AppStrings.get(R.string.flatpak_not_updated_one, id)
+                "if echo \"\$left\" | grep -qx '$id'; then echo \"error: $notUpdatedOne\"; exit 1; fi"
+            }
     }
 
     /** The app ids in [UPDATES_SCRIPT]'s output. */
@@ -116,7 +124,7 @@ object Flatpak {
 
     /** Removes [id] and any runtime no app uses any more. */
     fun uninstallScript(id: String, fsync: Boolean = true): String {
-        require(validId(id)) { "not a Flathub id: $id" }
+        require(validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id) }
         return fsyncScript(fsync) + "flatpak uninstall -y --noninteractive $id; flatpak uninstall -y --noninteractive --unused; " +
             "test ! -e $ROOT/app/$id/current"
     }
@@ -199,8 +207,7 @@ object Flatpak {
     /** Says what to do about [ref]'s runtime having lost its files, following "Couldn't start the app:". */
     fun damagedRuntime(ref: FlatpakRef): String {
         val (name, _, branch) = ref.runtimeDir.removePrefix("$ROOT/runtime/").split('/') + listOf("", "", "")
-        return "its runtime, $name $branch, is damaged: programs it needs are missing. " +
-            "Uninstall every app that uses that runtime, then install them again."
+        return AppStrings.get(R.string.flatpak_damaged_runtime, name, branch)
     }
 
     /**

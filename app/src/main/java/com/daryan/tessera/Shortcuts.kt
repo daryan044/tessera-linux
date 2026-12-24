@@ -14,7 +14,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
-const val SHORTCUTS_TAB = "Shortcuts"
+val SHORTCUTS_TAB: String get() = AppStrings.get(R.string.shortcuts_tab).ifEmpty { "Shortcuts" }
 private const val ID_PREFIX = "shortcut-"
 
 /** A command the user put on the launcher as an icon of its own. */
@@ -90,14 +90,14 @@ data class Shortcut(
                   cat ~/.tessera/TESSERA.md >> ~/CLAUDE.md
                 fi
                 if ! command -v claude >/dev/null 2>&1; then
-                  echo "Installing Claude Code (first run only)..."
-                  curl -fsSL https://claude.ai/install.sh | bash || { echo "Install failed; see above."; exec bash -l; }
+                  echo "${AppStrings.get(R.string.shortcuts_claude_installing).ifEmpty { "Installing Claude Code (first run only)..." }}"
+                  curl -fsSL https://claude.ai/install.sh | bash || { echo "${AppStrings.get(R.string.shortcuts_claude_install_failed).ifEmpty { "Install failed; see above." }}"; exec bash -l; }
                 fi
                 cd ~ && exec claude
             """.trimIndent(),
             icon = "spark",
             packages = listOf("curl", "ca-certificates", "git"),
-            description = "Anthropic's coding agent, in a terminal. Knows how Tessera works, and reads what just failed.",
+            description = AppStrings.get(R.string.shortcuts_claude_description).ifEmpty { "Anthropic's coding agent, in a terminal. Knows how Tessera works, and reads what just failed." },
         )
     }
 }

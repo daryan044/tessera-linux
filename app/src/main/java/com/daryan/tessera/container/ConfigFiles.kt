@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -15,16 +17,70 @@ enum class ConfigKind { SHELL, ENVIRONMENT, SOURCES, RESOLV, HOSTS, TEXT }
 data class ConfigFile(val group: String, val title: String, val path: String, val hint: String, val kind: ConfigKind)
 
 object ConfigCatalog {
-    val files = listOf(
-        ConfigFile("Shell", "Root's .bashrc", "/root/.bashrc", "Runs for every root shell (Root shell, installs)", ConfigKind.SHELL),
-        ConfigFile("Shell", "User's .bashrc", "/home/user/.bashrc", "Runs for every shell of the normal user", ConfigKind.SHELL),
-        ConfigFile("Shell", "System bashrc", "/etc/bash.bashrc", "Runs for every interactive bash, before ~/.bashrc", ConfigKind.SHELL),
-        ConfigFile("Shell", "Login profile", "/etc/profile", "Runs for login shells; sets PATH and the prompt", ConfigKind.SHELL),
-        ConfigFile("Shell", "Environment", "/etc/environment", "KEY=value variables for every session", ConfigKind.ENVIRONMENT),
-        ConfigFile("Packages", "Package sources", "/etc/apt/sources.list.d/debian.sources", "Repositories apt installs from", ConfigKind.SOURCES),
-        ConfigFile("Packages", "apt settings", "/etc/apt/apt.conf.d/99launcher", "apt options set by the launcher", ConfigKind.TEXT),
-        ConfigFile("Network", "DNS servers", "/etc/resolv.conf", "Name servers used inside the container", ConfigKind.RESOLV),
-        ConfigFile("Network", "Hosts", "/etc/hosts", "Static host names", ConfigKind.HOSTS),
+    val files: List<ConfigFile> get() = listOf(
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_shell),
+            AppStrings.get(R.string.configfiles_title_root_bashrc),
+            "/root/.bashrc",
+            AppStrings.get(R.string.configfiles_hint_root_bashrc),
+            ConfigKind.SHELL,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_shell),
+            AppStrings.get(R.string.configfiles_title_user_bashrc),
+            "/home/user/.bashrc",
+            AppStrings.get(R.string.configfiles_hint_user_bashrc),
+            ConfigKind.SHELL,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_shell),
+            AppStrings.get(R.string.configfiles_title_system_bashrc),
+            "/etc/bash.bashrc",
+            AppStrings.get(R.string.configfiles_hint_system_bashrc),
+            ConfigKind.SHELL,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_shell),
+            AppStrings.get(R.string.configfiles_title_profile),
+            "/etc/profile",
+            AppStrings.get(R.string.configfiles_hint_profile),
+            ConfigKind.SHELL,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_shell),
+            AppStrings.get(R.string.configfiles_title_environment),
+            "/etc/environment",
+            AppStrings.get(R.string.configfiles_hint_environment),
+            ConfigKind.ENVIRONMENT,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_packages),
+            AppStrings.get(R.string.configfiles_title_sources),
+            "/etc/apt/sources.list.d/debian.sources",
+            AppStrings.get(R.string.configfiles_hint_sources),
+            ConfigKind.SOURCES,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_packages),
+            AppStrings.get(R.string.configfiles_title_apt),
+            "/etc/apt/apt.conf.d/99launcher",
+            AppStrings.get(R.string.configfiles_hint_apt),
+            ConfigKind.TEXT,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_network),
+            AppStrings.get(R.string.configfiles_title_dns),
+            "/etc/resolv.conf",
+            AppStrings.get(R.string.configfiles_hint_dns),
+            ConfigKind.RESOLV,
+        ),
+        ConfigFile(
+            AppStrings.get(R.string.configfiles_group_network),
+            AppStrings.get(R.string.configfiles_title_hosts),
+            "/etc/hosts",
+            AppStrings.get(R.string.configfiles_hint_hosts),
+            ConfigKind.HOSTS,
+        ),
     )
 }
 
@@ -50,7 +106,7 @@ class DirectConfigStore(private val root: File) : ConfigStore {
     }
 
     private fun guest(path: String): File {
-        require(path.startsWith("/") && ".." !in path.split('/')) { "bad path $path" }
+        require(path.startsWith("/") && ".." !in path.split('/')) { AppStrings.get(R.string.configfiles_bad_path, path) }
         return File(root, path.removePrefix("/"))
     }
 }
@@ -70,7 +126,7 @@ class SuConfigStore(
         when (proc.waitFor()) {
             0 -> text
             MISSING -> null
-            else -> throw IOException("su: ${err.ifBlank { "permission denied" }.trim()}")
+            else -> throw IOException("su: ${err.ifBlank { AppStrings.get(R.string.configfiles_permission_denied) }.trim()}")
         }
     }
 
@@ -85,11 +141,11 @@ class SuConfigStore(
         val proc = ProcessBuilder(su, "-c", script).start()
         proc.outputStream.use { it.write(text.toByteArray()) }
         val err = proc.errorStream.bufferedReader().readText()
-        if (proc.waitFor() != 0) throw IOException("su: ${err.ifBlank { "write failed" }.trim()}")
+        if (proc.waitFor() != 0) throw IOException("su: ${err.ifBlank { AppStrings.get(R.string.configfiles_write_failed) }.trim()}")
     }
 
     private fun guest(path: String): String {
-        require(path.startsWith("/") && ".." !in path.split('/')) { "bad path $path" }
+        require(path.startsWith("/") && ".." !in path.split('/')) { AppStrings.get(R.string.configfiles_bad_path, path) }
         return root.trimEnd('/') + path
     }
 
