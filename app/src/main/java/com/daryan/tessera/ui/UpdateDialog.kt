@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.Release
 
 /**
@@ -30,21 +32,21 @@ fun UpdateDialog(release: Release, current: String, onGet: () -> Unit, onLater: 
     AlertDialog(
         onDismissRequest = onLater,
         icon = { Icon(Icons.Rounded.Refresh, null) },
-        title = { Text("Tessera ${release.version} is out") },
+        title = { Text(stringResource(R.string.update_title, release.version)) },
         text = {
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                Text("You have $current. Get the new version where you got this one: its release page has the APK, and Obtainium or F-Droid will offer it too.")
+                Text(stringResource(R.string.update_have_current, current))
                 val notes = releaseNotes(release.notes)
                 if (notes.isNotEmpty()) {
-                    Text("What's new", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                    Text(stringResource(R.string.update_whats_new), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                     Text(notes, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onGet) { Text("See the release") } },
+        confirmButton = { TextButton(onClick = onGet) { Text(stringResource(R.string.update_see_release)) } },
         dismissButton = {
-            TextButton(onClick = onSkip) { Text("Skip this version") }
-            TextButton(onClick = onLater) { Text("Later") }
+            TextButton(onClick = onSkip) { Text(stringResource(R.string.update_skip_version)) }
+            TextButton(onClick = onLater) { Text(stringResource(R.string.update_later)) }
         },
     )
 }

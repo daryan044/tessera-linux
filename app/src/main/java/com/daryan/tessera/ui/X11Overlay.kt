@@ -84,11 +84,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.daryan.tessera.R
 import com.daryan.tessera.MouseButton
 import com.daryan.tessera.ScaleRestart
 import com.daryan.tessera.BackAction
@@ -300,11 +302,11 @@ fun X11Overlay(session: RunningSession?, actions: X11Actions) {
                                     controls = on
                                 },
                             )
-                            Page.SCALE -> SubPage("Scale", onBack = { page = Page.MAIN }) { ScalePage(actions, desktop = session?.app?.desktop == true) }
-                            Page.KEYS -> SubPage("Keys", onBack = { page = Page.MAIN }) { KeysPage(actions) }
-                            Page.INPUT -> SubPage("Input mode", onBack = { page = Page.MAIN }) { InputPage(actions) }
-                            Page.CAST -> SubPage("Cast", onBack = { page = Page.MAIN }) { CastPage(actions, ::run) }
-                            Page.USB -> SubPage("USB devices", onBack = { page = Page.MAIN }) { UsbPage(session, actions, ::run) }
+                            Page.SCALE -> SubPage(stringResource(R.string.x11overlay_scale), onBack = { page = Page.MAIN }) { ScalePage(actions, desktop = session?.app?.desktop == true) }
+                            Page.KEYS -> SubPage(stringResource(R.string.x11overlay_keys), onBack = { page = Page.MAIN }) { KeysPage(actions) }
+                            Page.INPUT -> SubPage(stringResource(R.string.x11overlay_input_mode), onBack = { page = Page.MAIN }) { InputPage(actions) }
+                            Page.CAST -> SubPage(stringResource(R.string.x11overlay_cast), onBack = { page = Page.MAIN }) { CastPage(actions, ::run) }
+                            Page.USB -> SubPage(stringResource(R.string.x11overlay_usb_devices), onBack = { page = Page.MAIN }) { UsbPage(session, actions, ::run) }
                         }
                     }
                 }
@@ -323,8 +325,8 @@ private fun MainPage(
     controls: Boolean,
     onControls: (Boolean) -> Unit,
 ) {
-    Text(session?.app?.name ?: "Linux app", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Text("Linux · ${session?.backend ?: ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(session?.app?.name ?: stringResource(R.string.linux_window_label), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(stringResource(R.string.x11overlay_subtitle, session?.backend ?: ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(20.dp))
     FlowRow(
         maxItemsInEachRow = perRow,
@@ -332,20 +334,20 @@ private fun MainPage(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Tile(LauncherIcons.Keyboard, "Keyboard") { run(actions::toggleKeyboard) }
-        Tile(LauncherIcons.Mouse, "Right click") { run { actions.click(MouseButton.RIGHT) } }
-        Tile(LauncherIcons.Mouse, "Middle click") { run { actions.click(MouseButton.MIDDLE) } }
-        Tile(LauncherIcons.Keyboard, "Keys") { onPage(Page.KEYS) }
-        Tile(LauncherIcons.Gamepad, if (controls) "Hide game controls" else "Game controls") { run { onControls(!controls) } }
-        Tile(LauncherIcons.Mouse, "Input mode") { onPage(Page.INPUT) }
-        Tile(LauncherIcons.Scale, "Scale") { onPage(Page.SCALE) }
-        Tile(LauncherIcons.Cast, "Cast") { onPage(Page.CAST) }
-        Tile(LauncherIcons.Usb, "USB") { onPage(Page.USB) }
-        if (session != null) Tile(Icons.Rounded.Lock, "Permissions") { run { actions.openPermissions(session.app.id) } }
-        Tile(Icons.Rounded.Settings, "Display") { run(actions::displaySettings) }
+        Tile(LauncherIcons.Keyboard, stringResource(R.string.x11overlay_keyboard)) { run(actions::toggleKeyboard) }
+        Tile(LauncherIcons.Mouse, stringResource(R.string.x11overlay_right_click)) { run { actions.click(MouseButton.RIGHT) } }
+        Tile(LauncherIcons.Mouse, stringResource(R.string.x11overlay_middle_click)) { run { actions.click(MouseButton.MIDDLE) } }
+        Tile(LauncherIcons.Keyboard, stringResource(R.string.x11overlay_keys)) { onPage(Page.KEYS) }
+        Tile(LauncherIcons.Gamepad, stringResource(if (controls) R.string.x11overlay_hide_game_controls else R.string.x11overlay_game_controls)) { run { onControls(!controls) } }
+        Tile(LauncherIcons.Mouse, stringResource(R.string.x11overlay_input_mode)) { onPage(Page.INPUT) }
+        Tile(LauncherIcons.Scale, stringResource(R.string.x11overlay_scale)) { onPage(Page.SCALE) }
+        Tile(LauncherIcons.Cast, stringResource(R.string.x11overlay_cast)) { onPage(Page.CAST) }
+        Tile(LauncherIcons.Usb, stringResource(R.string.x11overlay_usb)) { onPage(Page.USB) }
+        if (session != null) Tile(Icons.Rounded.Lock, stringResource(R.string.x11overlay_permissions)) { run { actions.openPermissions(session.app.id) } }
+        Tile(Icons.Rounded.Settings, stringResource(R.string.x11overlay_display)) { run(actions::displaySettings) }
         // Two taps, like End task: the first turns the label into "Sure?".
         var closeArmed by rememberArmed()
-        Tile(Icons.Rounded.Close, "Close", danger = true, armed = closeArmed) {
+        Tile(Icons.Rounded.Close, stringResource(R.string.action_close), danger = true, armed = closeArmed) {
             if (closeArmed) run { actions.close(session?.session?.id) } else closeArmed = true
         }
     }
@@ -399,8 +401,10 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
         if (percent != actions.scale()) actions.setScale(percent)
     }
     Text(
-        if (applied == null) "Bigger makes text and buttons larger, with less room for them. Only this app; it keeps the size next time."
-        else "Bigger makes text and buttons larger, with less room for them. A new size lasts until the app closes unless you apply it.",
+        stringResource(
+            if (applied == null) R.string.x11overlay_scale_note
+            else R.string.x11overlay_scale_note_applied
+        ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -412,9 +416,9 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
         valueRange = X11Scale.minLive(applied).toFloat()..X11Scale.MAX.toFloat(),
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Smaller", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.x11overlay_smaller), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.weight(1f))
-        Text("Bigger", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.x11overlay_bigger), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Spacer(Modifier.height(12.dp))
     FilledTonalButton(
@@ -423,7 +427,7 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
             actions.setScale(null)
         },
         enabled = percent != reset,
-    ) { Text(if (applied == null) "Default ($default%)" else "Applied size ($applied%)") }
+    ) { Text(if (applied == null) stringResource(R.string.x11overlay_default_percent, default) else stringResource(R.string.x11overlay_applied_percent, applied)) }
     if (desktop) return TitleBarChoices(actions)
     Spacer(Modifier.height(16.dp))
     FullscreenSwitch(actions)
@@ -433,14 +437,14 @@ private fun ScalePage(actions: X11Actions, desktop: Boolean) {
     } else {
         if (percent != applied) {
             Text(
-                "This size may look blurry until you apply it.",
+                stringResource(R.string.x11overlay_blurry_note),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
             ApplyScale(percent, actions)
         }
         TextButton(onClick = { actions.restartAtScale(percent, ScaleRestart.STRETCHED) }) {
-            Text("Restart with live scaling only")
+            Text(stringResource(R.string.x11overlay_restart_live_only))
         }
     }
 }
@@ -455,9 +459,9 @@ private fun FullscreenSwitch(actions: X11Actions) {
             .clickable { on = !on; actions.setAlwaysFullscreen(on) }.padding(vertical = 8.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Always full screen", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.x11overlay_always_fullscreen), style = MaterialTheme.typography.titleSmall)
             Text(
-                "Hides the phone's bars for this app. Videos and slide shows that go full screen hide them anyway; swipe from an edge to see them.",
+                stringResource(R.string.x11overlay_always_fullscreen_detail),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -472,9 +476,9 @@ private fun FullscreenSwitch(actions: X11Actions) {
 private fun TitleBarChoices(actions: X11Actions) {
     var current by remember { mutableStateOf(actions.titleBars()) }
     Spacer(Modifier.height(20.dp))
-    Text("Window title bars", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(R.string.x11overlay_title_bars), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
     Text(
-        "Title bars and window edges keep this size whatever the scale.",
+        stringResource(R.string.x11overlay_title_bars_detail),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 4.dp),
@@ -487,9 +491,9 @@ private fun TitleBarChoices(actions: X11Actions) {
         ) {
             RadioButton(selected = current == bars, onClick = null, modifier = Modifier.padding(end = 8.dp))
             Column {
-                Text(bars.label, style = MaterialTheme.typography.titleSmall)
+                Text(titleBarsLabel(bars), style = MaterialTheme.typography.titleSmall)
                 if (bars.dp == null) Text(
-                    "Tessera's, until you pick one in Window Manager settings: then yours stays.",
+                    stringResource(R.string.x11overlay_title_bars_own_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -506,17 +510,17 @@ private fun TitleBarChoices(actions: X11Actions) {
 private fun BlurryHint(percent: Int, actions: X11Actions) {
     var blurry by remember { mutableStateOf<Boolean?>(null) }
     if (percent == 100 || blurry == false) return
-    Text("Is the screen blurry?", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.x11overlay_blurry_question), style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(4.dp))
     if (blurry == null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { blurry = true }) { Text("Yes") }
-            TextButton(onClick = { blurry = false }) { Text("No") }
+            FilledTonalButton(onClick = { blurry = true }) { Text(stringResource(R.string.x11overlay_yes)) }
+            TextButton(onClick = { blurry = false }) { Text(stringResource(R.string.x11overlay_no)) }
         }
         return
     }
     Text(
-        "Set the size you like with the slider, then restart the app. It will draw at the phone's full resolution at that size. Some apps don't enlarge everything.",
+        stringResource(R.string.x11overlay_blurry_detail),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -528,7 +532,7 @@ private fun BlurryHint(percent: Int, actions: X11Actions) {
 @Composable
 private fun ApplyScale(percent: Int, actions: X11Actions) {
     Text(
-        "The app closes and opens again, so save your work first.",
+        stringResource(R.string.x11overlay_apply_warning),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -536,17 +540,17 @@ private fun ApplyScale(percent: Int, actions: X11Actions) {
     FilledTonalButton(
         onClick = { actions.restartAtScale(percent, ScaleRestart.ALWAYS) },
         modifier = Modifier.fillMaxWidth(),
-    ) { Text("Restart and keep $percent%") }
+    ) { Text(stringResource(R.string.x11overlay_restart_keep, percent)) }
     TextButton(
         onClick = { actions.restartAtScale(percent, ScaleRestart.THIS_SESSION) },
         modifier = Modifier.fillMaxWidth(),
-    ) { Text("Restart at $percent% for this session") }
+    ) { Text(stringResource(R.string.x11overlay_restart_session, percent)) }
 }
 
 @Composable
 private fun SubPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
         Text(title, style = MaterialTheme.typography.titleLarge)
     }
     Spacer(Modifier.height(8.dp))
@@ -556,7 +560,7 @@ private fun SubPage(title: String, onBack: () -> Unit, content: @Composable () -
 @Composable
 private fun KeysPage(actions: X11Actions) {
     Text(
-        "Sent to the app as if typed. The panel stays open so you can press several.",
+        stringResource(R.string.x11overlay_keys_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -582,12 +586,12 @@ private fun InputPage(actions: X11Actions) {
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text(
-            if (own) "This app keeps its own mode." else "The mode you pick here is kept for this app alone.",
+            stringResource(if (own) R.string.x11overlay_own_mode else R.string.x11overlay_own_mode_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        if (own) TextButton(onClick = { actions.resetTouchMode(); own = false }) { Text("Same as other apps") }
+        if (own) TextButton(onClick = { actions.resetTouchMode(); own = false }) { Text(stringResource(R.string.x11overlay_same_as_other_apps)) }
     }
     Spacer(Modifier.height(16.dp))
     AutoKeyboardSwitch(actions)
@@ -605,10 +609,9 @@ private fun AutoKeyboardSwitch(actions: X11Actions) {
             .clickable { on = !on; actions.setAutoKeyboard(on) }.padding(vertical = 8.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Keyboard opens in text fields", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.x11overlay_auto_keyboard), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (on) "Opens when you tap a text field and closes when you leave it. Kept for this app."
-                else "Open it yourself: Keyboard in this panel, or Back when it shows the keyboard. Kept for this app.",
+                stringResource(if (on) R.string.x11overlay_auto_keyboard_on else R.string.x11overlay_auto_keyboard_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -622,9 +625,9 @@ private fun AutoKeyboardSwitch(actions: X11Actions) {
 @Composable
 private fun BackChoices(actions: X11Actions) {
     var current by remember { mutableStateOf(actions.backAction()) }
-    Text("Back button", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(R.string.x11overlay_back_button), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
     Text(
-        "Kept for this app. When the keyboard is up, Back closes it first.",
+        stringResource(R.string.x11overlay_back_button_detail),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 4.dp),
@@ -637,8 +640,8 @@ private fun BackChoices(actions: X11Actions) {
         ) {
             RadioButton(selected = current == a, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
             Column {
-                Text(a.label, style = MaterialTheme.typography.titleSmall)
-                Text(a.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(backActionLabel(a), style = MaterialTheme.typography.titleSmall)
+                Text(backActionDetail(a), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -660,8 +663,8 @@ fun InputChoices(mode: TouchMode, onMode: (TouchMode) -> Unit, longPress: Boolea
         ) {
             RadioButton(selected = current == m, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
             Column {
-                Text(m.label, style = MaterialTheme.typography.titleSmall)
-                Text(m.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(touchModeLabel(m), style = MaterialTheme.typography.titleSmall)
+                Text(touchModeDetail(m), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -671,10 +674,12 @@ fun InputChoices(mode: TouchMode, onMode: (TouchMode) -> Unit, longPress: Boolea
             .clickable { hold = !hold; onLongPress(hold) }.padding(vertical = 8.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Touch and hold to right-click", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.x11overlay_touch_hold_right_click), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (current == TouchMode.DIRECT) "In Touchpad and Touchscreen mouse. Direct touch leaves holding to the app."
-                else "Double-tap and hold to drag instead.",
+                stringResource(
+                    if (current == TouchMode.DIRECT) R.string.x11overlay_touch_hold_detail_direct
+                    else R.string.x11overlay_touch_hold_detail_other
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -693,14 +698,14 @@ private fun CastPage(actions: X11Actions, run: (() -> Unit) -> Unit) {
     val targets by actions.castTargets.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
     Text(
-        "Shows the app on another screen; this phone becomes its trackpad and keyboard.",
+        stringResource(R.string.x11overlay_cast_detail),
         style = MaterialTheme.typography.bodySmall,
         color = colors.onSurfaceVariant,
     )
     Spacer(Modifier.height(12.dp))
     if (targets.isEmpty()) {
         Text(
-            "No other display yet. Plug in a TV or monitor, or connect a wireless display below.",
+            stringResource(R.string.x11overlay_no_displays),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -725,7 +730,7 @@ private fun CastPage(actions: X11Actions, run: (() -> Unit) -> Unit) {
     FilledTonalButton(onClick = actions::wirelessDisplays, modifier = Modifier.fillMaxWidth()) {
         Icon(LauncherIcons.Cast, null)
         Spacer(Modifier.width(8.dp))
-        Text("Connect a wireless display")
+        Text(stringResource(R.string.x11overlay_connect_wireless))
     }
 }
 
@@ -736,7 +741,7 @@ private fun UsbPage(session: RunningSession?, actions: X11Actions, run: (() -> U
     val colors = MaterialTheme.colorScheme
     if (devices.isEmpty()) {
         Text(
-            "Nothing plugged in. Connect a USB device (with an OTG adapter if needed) and it shows up here.",
+            stringResource(R.string.x11overlay_usb_empty),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -756,7 +761,7 @@ private fun UsbPage(session: RunningSession?, actions: X11Actions, run: (() -> U
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(d.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(d.state.label, style = MaterialTheme.typography.bodySmall, color = if (shared) colors.primary else colors.onSurfaceVariant)
+                Text(usbStateLabel(d.state), style = MaterialTheme.typography.bodySmall, color = if (shared) colors.primary else colors.onSurfaceVariant)
                 Text(d.detail, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -764,7 +769,62 @@ private fun UsbPage(session: RunningSession?, actions: X11Actions, run: (() -> U
     if (session != null) {
         Spacer(Modifier.height(12.dp))
         FilledTonalButton(onClick = { run { actions.openPermissions(session.app.id) } }, modifier = Modifier.fillMaxWidth()) {
-            Text("Share devices in Permissions")
+            Text(stringResource(R.string.x11overlay_share_devices))
         }
     }
 }
+
+@Composable
+private fun titleBarsLabel(bars: TitleBars): String = stringResource(
+    when (bars) {
+        TitleBars.SMALL -> R.string.x11overlay_title_bars_small
+        TitleBars.MEDIUM -> R.string.x11overlay_title_bars_medium
+        TitleBars.LARGE -> R.string.x11overlay_title_bars_large
+        TitleBars.OWN -> R.string.x11overlay_title_bars_own
+    }
+)
+
+@Composable
+private fun backActionLabel(action: BackAction): String = stringResource(
+    when (action) {
+        BackAction.KEYBOARD -> R.string.x11overlay_back_keyboard
+        BackAction.ESCAPE -> R.string.x11overlay_back_escape
+        BackAction.BROWSER_BACK -> R.string.x11overlay_back_browser_back
+    }
+)
+
+@Composable
+private fun backActionDetail(action: BackAction): String = stringResource(
+    when (action) {
+        BackAction.KEYBOARD -> R.string.x11overlay_back_keyboard_detail
+        BackAction.ESCAPE -> R.string.x11overlay_back_escape_detail
+        BackAction.BROWSER_BACK -> R.string.x11overlay_back_browser_back_detail
+    }
+)
+
+@Composable
+private fun touchModeLabel(mode: TouchMode): String = stringResource(
+    when (mode) {
+        TouchMode.DIRECT -> R.string.x11overlay_touch_direct
+        TouchMode.TOUCHPAD -> R.string.x11overlay_touch_touchpad
+        TouchMode.SIMULATED -> R.string.x11overlay_touch_simulated
+    }
+)
+
+@Composable
+private fun touchModeDetail(mode: TouchMode): String = stringResource(
+    when (mode) {
+        TouchMode.DIRECT -> R.string.x11overlay_touch_direct_detail
+        TouchMode.TOUCHPAD -> R.string.x11overlay_touch_touchpad_detail
+        TouchMode.SIMULATED -> R.string.x11overlay_touch_simulated_detail
+    }
+)
+
+@Composable
+private fun usbStateLabel(state: UsbState): String = stringResource(
+    when (state) {
+        UsbState.IN_USE -> R.string.x11overlay_usb_shared
+        UsbState.NEXT_LAUNCH -> R.string.x11overlay_usb_next_launch
+        UsbState.NOT_SHARED -> R.string.x11overlay_usb_not_shared
+    }
+)

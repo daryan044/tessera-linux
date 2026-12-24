@@ -19,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ExecLine
 
 /**
@@ -45,13 +47,13 @@ fun ExecDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Command for $appName") },
+        title = { Text(stringResource(R.string.exec_title, appName)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it; problems = emptyList() },
-                    label = { Text("Command") },
+                    label = { Text(stringResource(R.string.exec_command_label)) },
                     isError = problems.isNotEmpty(),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth(),
@@ -64,21 +66,20 @@ fun ExecDialog(
                     )
                 }
                 Text(
-                    "Run as it is written, without a shell: no pipes, no variables. Quote an " +
-                        "argument that contains spaces.",
+                    stringResource(R.string.exec_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (changed) {
                     Text(
-                        "The app asks for: $defaultLine",
+                        stringResource(R.string.exec_default, defaultLine),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { onReset(); onDismiss() }) { Text("Reset to default") }
+                    TextButton(onClick = { onReset(); onDismiss() }) { Text(stringResource(R.string.exec_reset)) }
                 }
                 Text(
-                    "Changes apply the next time the app opens.",
+                    stringResource(R.string.exec_changes_next_launch),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -88,8 +89,8 @@ fun ExecDialog(
             TextButton(onClick = {
                 problems = onSave(ExecLine.parse(text))
                 if (problems.isEmpty()) onDismiss()
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

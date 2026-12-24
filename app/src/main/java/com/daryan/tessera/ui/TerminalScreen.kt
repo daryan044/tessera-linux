@@ -44,9 +44,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.daryan.tessera.R
 import com.termux.terminal.TerminalSession
 import com.termux.view.TerminalView
 import com.termux.view.TerminalViewClient
@@ -89,7 +91,7 @@ fun TerminalScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
                 Text(session.app.name, color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -104,7 +106,7 @@ fun TerminalScreen(
                 FilledTonalButton(onClick = onStop, modifier = Modifier.padding(end = 8.dp)) {
                     Icon(Icons.Rounded.Close, null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Stop")
+                    Text(stringResource(R.string.action_stop))
                 }
             }
         }

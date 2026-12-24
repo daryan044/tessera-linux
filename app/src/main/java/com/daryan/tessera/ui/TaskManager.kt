@@ -52,9 +52,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.container.GuestProcess
 
 /** CPU, memory and process count across [processes], or for one session's. */
@@ -106,31 +109,47 @@ fun TaskSummary(processes: List<GuestProcess>?, running: Int, onCloseAll: () -> 
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Task manager", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.taskmanager_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         when {
-                            load == null -> "Measuring…"
-                            load.count == 0 -> "Nothing running in Linux"
-                            else -> "${load.count} ${if (load.count == 1) "process" else "processes"}"
+                            load == null -> stringResource(R.string.taskmanager_measuring)
+                            load.count == 0 -> stringResource(R.string.taskmanager_nothing_running)
+                            else -> pluralStringResource(R.plurals.taskmanager_process_count, load.count, load.count)
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                ConfirmButton("Close all", onConfirm = onCloseAll, enabled = running > 0)
+                ConfirmButton(stringResource(R.string.taskmanager_close_all), onConfirm = onCloseAll, enabled = running > 0)
             }
             if (load != null) {
                 Spacer(Modifier.height(16.dp))
                 // CPU against every core, memory against the whole phone's.
                 val cpuShare by animateFloatAsState((load.cpu / (cores * 100f)).coerceIn(0f, 1f), motion.defaultEffectsSpec(), label = "cpu")
                 val memShare by animateFloatAsState(if (total > 0) (load.memory.toFloat() / total).coerceIn(0f, 1f) else 0f, motion.defaultEffectsSpec(), label = "mem")
-                Meter("CPU", "${"%.0f".format(load.cpu)}% of one core · $cores cores", cpuShare)
+                Meter(
+                    stringResource(R.string.taskmanager_cpu),
+                    pluralStringResource(R.plurals.taskmanager_cpu_usage, cores, "%.0f".format(load.cpu), cores),
+                    cpuShare,
+                )
                 Spacer(Modifier.height(12.dp))
-                Meter("Memory", "${Formatter.formatShortFileSize(context, load.memory)} of ${Formatter.formatShortFileSize(context, total)}", memShare)
+                Meter(
+                    stringResource(R.string.taskmanager_memory),
+                    stringResource(
+                        R.string.taskmanager_memory_value,
+                        Formatter.formatShortFileSize(context, load.memory),
+                        Formatter.formatShortFileSize(context, total),
+                    ),
+                    memShare,
+                )
             }
             if (gpu != null) {
                 Spacer(Modifier.height(12.dp))
                 val gpuShare by animateFloatAsState(gpu, motion.defaultEffectsSpec(), label = "gpu")
-                Meter("GPU", "${"%.0f".format(gpu * 100)}% busy · the whole phone", gpuShare)
+                Meter(
+                    stringResource(R.string.taskmanager_gpu),
+                    stringResource(R.string.taskmanager_gpu_value, "%.0f".format(gpu * 100)),
+                    gpuShare,
+                )
             }
         }
     }
@@ -162,13 +181,25 @@ fun SessionMeters(processes: List<GuestProcess>, gpu: Boolean) {
     val load = Load.of(processes)
     val cpuShare by animateFloatAsState((load.cpu / (cores * 100f)).coerceIn(0f, 1f), motion.defaultEffectsSpec(), label = "cpu")
     val memShare by animateFloatAsState(if (total > 0) (load.memory.toFloat() / total).coerceIn(0f, 1f) else 0f, motion.defaultEffectsSpec(), label = "mem")
-    Meter("CPU", "${"%.0f".format(load.cpu)}% of one core · $cores cores", cpuShare)
+    Meter(
+        stringResource(R.string.taskmanager_cpu),
+        pluralStringResource(R.plurals.taskmanager_cpu_usage, cores, "%.0f".format(load.cpu), cores),
+        cpuShare,
+    )
     Spacer(Modifier.height(12.dp))
-    Meter("RAM", "${Formatter.formatShortFileSize(context, load.memory)} of ${Formatter.formatShortFileSize(context, total)}", memShare)
+    Meter(
+        stringResource(R.string.taskmanager_ram),
+        stringResource(
+            R.string.taskmanager_memory_value,
+            Formatter.formatShortFileSize(context, load.memory),
+            Formatter.formatShortFileSize(context, total),
+        ),
+        memShare,
+    )
     if (gpu) {
         Spacer(Modifier.height(8.dp))
         Text(
-            "Draws with the GPU",
+            stringResource(R.string.taskmanager_draws_with_gpu),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp),
@@ -198,18 +229,22 @@ fun SessionLoad(processes: List<GuestProcess>, onEndProcess: (GuestProcess) -> U
                 .padding(vertical = 6.dp),
         ) {
             if (totals) {
-                Stat("CPU", "${"%.0f".format(load.cpu)}%")
-                Stat("Memory", Formatter.formatShortFileSize(context, load.memory))
-                Stat("Processes", "${load.count}")
+                Stat(stringResource(R.string.taskmanager_cpu), "${"%.0f".format(load.cpu)}%")
+                Stat(stringResource(R.string.taskmanager_memory), Formatter.formatShortFileSize(context, load.memory))
+                Stat(stringResource(R.string.taskmanager_processes), "${load.count}")
             } else {
                 Text(
-                    "${load.count} ${if (load.count == 1) "process" else "processes"}",
+                    pluralStringResource(R.plurals.taskmanager_process_count, load.count, load.count),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Rounded.KeyboardArrowDown, if (open) "Hide processes" else "Show processes", Modifier.rotate(turn))
+            Icon(
+                Icons.Rounded.KeyboardArrowDown,
+                stringResource(if (open) R.string.taskmanager_hide_processes else R.string.taskmanager_show_processes),
+                Modifier.rotate(turn),
+            )
         }
         AnimatedVisibility(
             visible = open,
@@ -226,15 +261,17 @@ fun SessionLoad(processes: List<GuestProcess>, onEndProcess: (GuestProcess) -> U
     ending?.let { p ->
         AlertDialog(
             onDismissRequest = { ending = null },
-            title = { Text("End ${p.name}?") },
+            title = { Text(stringResource(R.string.taskmanager_end_process_title, p.name)) },
             text = {
-                Text(
-                    "Process ${p.pid}${if (p.root) ", running as root" else ""}. It's asked to quit, then stopped if it doesn't. " +
-                        "Ending a helper (the window manager, D-Bus) can take the app down with it.",
-                )
+                val process = if (p.root) {
+                    stringResource(R.string.taskmanager_process_pid_root, p.pid)
+                } else {
+                    stringResource(R.string.taskmanager_process_pid, p.pid)
+                }
+                Text(stringResource(R.string.taskmanager_end_process_message, process))
             },
-            confirmButton = { TextButton(onClick = { ending = null; onEndProcess(p) }) { Text("End task", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { ending = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { ending = null; onEndProcess(p) }) { Text(stringResource(R.string.taskmanager_end_task), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { ending = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -274,16 +311,16 @@ private fun ProcessRow(p: GuestProcess, onEnd: () -> Unit) {
                 if (p.root) {
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "root",
+                        stringResource(R.string.taskmanager_root_badge),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 6.dp, vertical = 1.dp),
                     )
                 }
             }
+            val threads = if (p.threads > 1) " · " + pluralStringResource(R.plurals.taskmanager_threads, p.threads, p.threads) else ""
             Text(
-                "${p.pid} · ${"%.1f".format(p.cpu)}% · ${Formatter.formatShortFileSize(context, p.memory)}" +
-                    (if (p.threads > 1) " · ${p.threads} threads" else "") + " · ${stateLabel(p.state)}",
+                "${p.pid} · ${"%.1f".format(p.cpu)}% · ${Formatter.formatShortFileSize(context, p.memory)}$threads · ${stateLabel(p.state)}",
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,25 +328,27 @@ private fun ProcessRow(p: GuestProcess, onEnd: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onEnd) { Icon(Icons.Rounded.Close, "End task") }
+        IconButton(onClick = onEnd) { Icon(Icons.Rounded.Close, stringResource(R.string.taskmanager_end_task)) }
     }
 }
 
+@Composable
 private fun stateLabel(s: Char) = when (s) {
-    'R' -> "running"
-    'S' -> "sleeping"
-    'D' -> "waiting on disk"
-    'Z' -> "zombie"
-    'T', 't' -> "stopped"
-    'I' -> "idle"
+    'R' -> stringResource(R.string.taskmanager_state_running)
+    'S' -> stringResource(R.string.taskmanager_state_sleeping)
+    'D' -> stringResource(R.string.taskmanager_state_waiting_disk)
+    'Z' -> stringResource(R.string.taskmanager_state_zombie)
+    'T', 't' -> stringResource(R.string.taskmanager_state_stopped)
+    'I' -> stringResource(R.string.taskmanager_state_idle)
     else -> "$s"
 }
 
 /** What a session id outside the launcher's sessions is: the Files tab's shells, apt's jobs. */
+@Composable
 fun backgroundLabel(session: String): String = when {
-    session == com.daryan.tessera.container.HELPERS -> "Tessera itself: X servers and helpers"
-    session == "files" -> "Files tab"
-    session.startsWith("files-op") -> "Files: copying or extracting"
-    session.startsWith("q") && session.drop(1).all(Char::isDigit) -> "Installs (apt)"
-    else -> "Session $session"
+    session == com.daryan.tessera.container.HELPERS -> stringResource(R.string.taskmanager_background_tessera)
+    session == "files" -> stringResource(R.string.taskmanager_background_files_tab)
+    session.startsWith("files-op") -> stringResource(R.string.taskmanager_background_files_op)
+    session.startsWith("q") && session.drop(1).all(Char::isDigit) -> stringResource(R.string.taskmanager_background_installs)
+    else -> stringResource(R.string.taskmanager_background_session, session)
 }

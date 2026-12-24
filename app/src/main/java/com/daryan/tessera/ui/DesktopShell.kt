@@ -131,6 +131,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -146,6 +148,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.daryan.tessera.R
 import com.daryan.tessera.container.DesktopItem
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.container.RunningSession
@@ -275,7 +278,7 @@ fun desktopApps(apps: List<PermissionManifest>): List<PermissionManifest> =
  * The launcher app [window] belongs to, by its WM_CLASS against each app's program ("XTerm"
  * is xterm's, "Gimp-2.10" GIMP's); a stand-in named after the window when none matches.
  */
-fun appForWindow(window: XWindow, apps: List<PermissionManifest>): PermissionManifest {
+fun appForWindow(window: XWindow, apps: List<PermissionManifest>, fallbackName: String = "Window"): PermissionManifest {
     val cls = window.windowClass.lowercase()
     val match = if (cls.isEmpty()) null else apps.firstOrNull { a ->
         val program = a.exec.firstOrNull()?.substringAfterLast('/')?.lowercase().orEmpty()
@@ -283,7 +286,7 @@ fun appForWindow(window: XWindow, apps: List<PermissionManifest>): PermissionMan
     }
     return match ?: PermissionManifest(
         id = cls.ifEmpty { "window-${window.id}" },
-        name = window.title.ifBlank { window.windowClass.ifBlank { "Window" } },
+        name = window.title.ifBlank { window.windowClass.ifBlank { fallbackName } },
         exec = listOf("?"),
     )
 }
@@ -296,11 +299,11 @@ data class DockEntry(val app: PermissionManifest, val windows: List<XWindow>, va
  * windows, when open), then each other app with windows open, in the order they opened. An
  * app's windows share one button.
  */
-fun dockEntries(pins: List<String>, windows: List<XWindow>, apps: List<PermissionManifest>): List<DockEntry> {
+fun dockEntries(pins: List<String>, windows: List<XWindow>, apps: List<PermissionManifest>, fallbackName: String = "Window"): List<DockEntry> {
     val byId = apps.associateBy { it.id }
     val groups = linkedMapOf<String, Pair<PermissionManifest, MutableList<XWindow>>>()
     windows.forEach { w ->
-        val app = appForWindow(w, apps)
+        val app = appForWindow(w, apps, fallbackName)
         groups.getOrPut(app.id) { app to mutableListOf() }.second += w
     }
     val pinned = pins.mapNotNull { id -> byId[id] ?: groups[id]?.first }
@@ -398,10 +401,11 @@ fun DesktopShell(actions: DesktopActions) {
         }
     }
     val items = session?.desktopItems.orEmpty()
-    val entries = remember(pins, main, allApps) { dockEntries(pins, main, allApps) }
+    val windowFallback = stringResource(R.string.desktop_window)
+    val entries = remember(pins, main, allApps, windowFallback) { dockEntries(pins, main, allApps, windowFallback) }
     // What's open, for next time; offered in the Start menu until something opens.
     LaunchedEffect(all, allApps) {
-        val open = dockEntries(emptyList(), all, allApps).map { it.app.id }.filter { id -> apps.any { it.id == id } }
+        val open = dockEntries(emptyList(), all, allApps, windowFallback).map { it.app.id }.filter { id -> apps.any { it.id == id } }
         actions.rememberOpen(open)
     }
     var hadWindows by remember { mutableStateOf(false) }
@@ -417,7 +421,7 @@ fun DesktopShell(actions: DesktopActions) {
         }
     }
     LaunchedEffect(actions) { actions.shortcuts.collect { onShortcut(it) } }
-    val stillStarting = "The desktop is still starting"
+    val stillStarting = stringResource(R.string.desktop_still_starting)
     // Termux:X11 shows the phone's bars again on its own (turning, settings, reconnecting);
     // a swipe's brief look at them doesn't count as showing, so this only undoes those.
     val barsShown = WindowInsets.areSystemBarsVisible
@@ -428,8 +432,9 @@ fun DesktopShell(actions: DesktopActions) {
         }
     }
 
-    val activity = LocalContext.current as? Activity
-    val dropTarget = remember(actions) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val dropTarget = remember(actions, context) {
         object : DragAndDropTarget {
             override fun onDrop(event: DragAndDropEvent): Boolean {
                 val drag = event.toAndroidDragEvent()
@@ -440,9 +445,9 @@ fun DesktopShell(actions: DesktopActions) {
                 activity?.requestDragAndDropPermissions(drag)
                 scope.launch {
                     message = when (val n = actions.importDropped(uris)) {
-                        0 -> "Couldn't put that on the desktop"
-                        1 -> "Added to the desktop"
-                        else -> "$n files added to the desktop"
+                        0 -> context.getString(R.string.desktop_drop_failed)
+                        1 -> context.getString(R.string.desktop_added_to_desktop)
+                        else -> context.resources.getQuantityString(R.plurals.desktop_files_added, n, n)
                     }
                 }
                 return true
@@ -515,22 +520,22 @@ fun DesktopShell(actions: DesktopActions) {
                     DropdownMenu(expanded = true, onDismissRequest = close, shape = RoundedCornerShape(16.dp)) {
                         if (item != null) {
                             MenuTitle(item.name)
-                            DropdownMenuItem(text = { Text("Open") }, onClick = { close(); openItem(item) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_open)) }, onClick = { close(); openItem(item) })
                             DropdownMenuItem(
-                                text = { Text(if (item.isShortcut || item.isLink) "Remove from desktop" else "Move to Trash", color = colors.error) },
+                                text = { Text(stringResource(if (item.isShortcut || item.isLink) R.string.desktop_remove_from_desktop else R.string.desktop_move_to_trash), color = colors.error) },
                                 onClick = { close(); actions.removeFromDesktop(item) },
                             )
                         } else {
                             // The empty desktop's own menu.
-                            DropdownMenuItem(text = { Text("Open terminal") }, leadingIcon = { Icon(LauncherIcons.Terminal, null) }, onClick = { close(); said(actions.openTerminal()) })
-                            DropdownMenuItem(text = { Text("Files") }, leadingIcon = { Icon(LauncherIcons.Folder, null) }, onClick = { close(); said(actions.openFiles()) })
-                            DropdownMenuItem(text = { Text("New folder") }, leadingIcon = { Icon(LauncherIcons.NewFolder, null) }, onClick = { close(); said(actions.makeFolder()) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_open_terminal)) }, leadingIcon = { Icon(LauncherIcons.Terminal, null) }, onClick = { close(); said(actions.openTerminal()) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_files)) }, leadingIcon = { Icon(LauncherIcons.Folder, null) }, onClick = { close(); said(actions.openFiles()) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_new_folder)) }, leadingIcon = { Icon(LauncherIcons.NewFolder, null) }, onClick = { close(); said(actions.makeFolder()) })
                             HorizontalDivider()
-                            DropdownMenuItem(text = { Text("Change wallpaper…") }, leadingIcon = { Icon(LauncherIcons.Image, null) }, onClick = { close(); actions.pickWallpaper() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_change_wallpaper)) }, leadingIcon = { Icon(LauncherIcons.Image, null) }, onClick = { close(); actions.pickWallpaper() })
                             if (customPaper) {
-                                DropdownMenuItem(text = { Text("Use the phone's wallpaper") }, leadingIcon = { Icon(LauncherIcons.Phone, null) }, onClick = { close(); actions.usePhoneWallpaper() })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.desktop_use_phone_wallpaper)) }, leadingIcon = { Icon(LauncherIcons.Phone, null) }, onClick = { close(); actions.usePhoneWallpaper() })
                             }
-                            DropdownMenuItem(text = { Text("Desktop settings") }, leadingIcon = { Icon(Icons.Rounded.Settings, null) }, onClick = { close(); actions.openSettings() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_settings)) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) }, onClick = { close(); actions.openSettings() })
                         }
                     }
                 }
@@ -557,7 +562,7 @@ fun DesktopShell(actions: DesktopActions) {
             onStart = { startOpen = it },
             launchable = { app -> apps.any { it.id == app.id } },
             onLaunch = { app -> if (!actions.launch(app)) message = stillStarting },
-            onAddToDesktop = { app -> message = if (actions.addToDesktop(app)) "${app.name} is on the desktop" else stillStarting },
+            onAddToDesktop = { app -> message = if (actions.addToDesktop(app)) context.getString(R.string.desktop_app_on_desktop, app.name) else stillStarting },
             showingDesktop = main.isNotEmpty() && main.all { it.hidden },
             onShowDesktop = showDesktop,
             workspace = workspace,
@@ -592,6 +597,7 @@ fun DesktopShell(actions: DesktopActions) {
         ) }
         // The hidden dock's edge: a swipe in from it, or a tap, brings the dock back.
         if (dockHidden) {
+            val showDockLabel = stringResource(R.string.desktop_show_dock)
             Box(
                 Modifier
                     .align(if (vertical) AbsoluteAlignment.CenterLeft else Alignment.BottomCenter)
@@ -608,7 +614,7 @@ fun DesktopShell(actions: DesktopActions) {
                             } while (event.changes.any { it.pressed })
                         }
                     }
-                    .semantics { contentDescription = "Show the dock" },
+                    .semantics { contentDescription = showDockLabel },
             )
         }
 
@@ -641,7 +647,7 @@ fun DesktopShell(actions: DesktopActions) {
                 windows = all.size,
                 wide = vertical,
                 onLaunch = { app -> if (actions.launch(app)) startOpen = false else message = stillStarting },
-                onAddToDesktop = { app -> message = if (actions.addToDesktop(app)) "${app.name} is on the desktop" else stillStarting },
+                onAddToDesktop = { app -> message = if (actions.addToDesktop(app)) context.getString(R.string.desktop_app_on_desktop, app.name) else stillStarting },
                 onPin = { app, on -> actions.setPinned(app.id, on) },
                 onDragStart = { app, at ->
                     dragAt.value = at
@@ -652,8 +658,8 @@ fun DesktopShell(actions: DesktopActions) {
                     dragApp?.let { app ->
                         message = if (dockBounds.contains(dragAt.value)) {
                             actions.setPinned(app.id, true)
-                            "${app.name} is on the dock"
-                        } else if (actions.addToDesktop(app)) "${app.name} is on the desktop" else stillStarting
+                            context.getString(R.string.desktop_app_on_dock, app.name)
+                        } else if (actions.addToDesktop(app)) context.getString(R.string.desktop_app_on_desktop, app.name) else stillStarting
                     }
                     dragApp = null
                     startOpen = false
@@ -740,7 +746,7 @@ private fun Starting(session: RunningSession?, waiting: Boolean, modifier: Modif
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             LoadingIndicator()
             Spacer(Modifier.height(16.dp))
-            Text("Starting the desktop…", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(stringResource(R.string.desktop_starting), style = MaterialTheme.typography.titleMedium, color = Color.White)
         }
     }
 }
@@ -756,7 +762,7 @@ private fun DesktopIcons(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f)) {
                 Text(
-                    "Hold an app in the Start menu and drag it here.\nFiles in your Desktop folder show up here too.",
+                    stringResource(R.string.desktop_desktop_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -928,6 +934,7 @@ private fun Dock(
 @Composable
 private fun StartButton(open: Boolean, compact: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val startLabel = stringResource(R.string.desktop_start)
     val corner by animateDpAsState(if (open) 16.dp else 24.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "start")
     Box(
         contentAlignment = Alignment.Center,
@@ -935,9 +942,9 @@ private fun StartButton(open: Boolean, compact: Boolean, onClick: () -> Unit) {
             .size(if (compact) 44.dp else 48.dp)
             .clip(RoundedCornerShape(corner))
             .background(if (open) colors.primary else colors.primaryContainer)
-            .clickable(onClickLabel = "Start", onClick = onClick),
+            .clickable(onClickLabel = startLabel, onClick = onClick),
     ) {
-        Icon(LauncherIcons.Apps, "Start", tint = if (open) colors.onPrimary else colors.onPrimaryContainer)
+        Icon(LauncherIcons.Apps, startLabel, tint = if (open) colors.onPrimary else colors.onPrimaryContainer)
     }
 }
 
@@ -1036,26 +1043,32 @@ private fun DockApp(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false; actions.returnFocus() }, shape = RoundedCornerShape(16.dp)) {
             val only = windows.singleOrNull()
             MenuTitle(only?.title?.ifBlank { null } ?: app.name)
-            val choices = buildList<Pair<String, () -> Unit>> {
+            val choices = buildList<Pair<Int, () -> Unit>> {
                 if (only != null) {
-                    add((if (only.maximized) "Restore" else "Maximize") to { actions.toggleMaximize(only.id) })
-                    add("Left half" to { actions.snap(only.id, left = true) })
-                    add("Right half" to { actions.snap(only.id, left = false) })
-                    if (!only.hidden) add("Minimize" to { actions.minimize(only.id) })
+                    add((if (only.maximized) R.string.desktop_restore else R.string.desktop_maximize) to { actions.toggleMaximize(only.id) })
+                    add(R.string.desktop_left_half to { actions.snap(only.id, left = true) })
+                    add(R.string.desktop_right_half to { actions.snap(only.id, left = false) })
+                    if (!only.hidden) add(R.string.desktop_minimize to { actions.minimize(only.id) })
                 }
                 if (launchable) {
-                    add((if (windows.isEmpty()) "Open" else "New window") to { onLaunch(app) })
-                    add("Add to desktop" to { onAddToDesktop(app) })
-                    add((if (entry.pinned) "Unpin from dock" else "Pin to dock") to { actions.setPinned(app.id, !entry.pinned) })
+                    add((if (windows.isEmpty()) R.string.action_open else R.string.desktop_new_window) to { onLaunch(app) })
+                    add(R.string.desktop_add_to_desktop to { onAddToDesktop(app) })
+                    add((if (entry.pinned) R.string.desktop_unpin_from_dock else R.string.desktop_pin_to_dock) to { actions.setPinned(app.id, !entry.pinned) })
                 }
             }
             choices.forEach { (label, action) ->
-                DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; action(); actions.returnFocus() })
+                DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { menu = false; action(); actions.returnFocus() })
             }
             if (windows.isNotEmpty()) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text(if (windows.size == 1) "Close" else "Close all ${windows.size}", color = colors.error) },
+                    text = {
+                        Text(
+                            if (windows.size == 1) stringResource(R.string.action_close)
+                            else pluralStringResource(R.plurals.desktop_close_all_windows, windows.size, windows.size),
+                            color = colors.error,
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Rounded.Close, null, tint = colors.error) },
                     onClick = { menu = false; windows.forEach { actions.close(it.id) } },
                 )
@@ -1082,11 +1095,12 @@ private fun Workspaces(vertical: Boolean, current: Int, count: Int, onPick: (Int
     val content = @Composable {
         repeat(count) { n ->
             val on = n == current
+            val desktopLabel = stringResource(R.string.desktop_desktop_label, n + 1)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(28.dp).clip(CircleShape)
                     .background(if (on) colors.secondaryContainer else Color.Transparent)
-                    .clickable(onClickLabel = "Desktop ${n + 1}") { onPick(n) },
+                    .clickable(onClickLabel = desktopLabel) { onPick(n) },
             ) {
                 Text("${n + 1}", style = MaterialTheme.typography.labelMedium, color = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant)
             }
@@ -1102,22 +1116,22 @@ private fun Workspaces(vertical: Boolean, current: Int, count: Int, onPick: (Int
 @Composable
 private fun Status(vertical: Boolean, showingDesktop: Boolean, onShowDesktop: () -> Unit, onOverview: () -> Unit, actions: DesktopActions, hint: Boolean) {
     val colors = MaterialTheme.colorScheme
-    IconButton(onClick = onOverview) { Icon(LauncherIcons.Grid, "Every window", tint = colors.onSurfaceVariant) }
+    IconButton(onClick = onOverview) { Icon(LauncherIcons.Grid, stringResource(R.string.desktop_every_window), tint = colors.onSurfaceVariant) }
     IconButton(onClick = onShowDesktop) {
         Icon(
             LauncherIcons.Desktop,
-            if (showingDesktop) "Bring windows back" else "Show desktop",
+            stringResource(if (showingDesktop) R.string.desktop_bring_windows_back else R.string.desktop_show_desktop),
             tint = if (showingDesktop) colors.primary else colors.onSurfaceVariant,
         )
     }
-    IconButton(onClick = actions::toggleKeyboard) { Icon(LauncherIcons.Keyboard, "Keyboard", tint = colors.onSurfaceVariant) }
+    IconButton(onClick = actions::toggleKeyboard) { Icon(LauncherIcons.Keyboard, stringResource(R.string.desktop_keyboard), tint = colors.onSurfaceVariant) }
     // Battery over the time, as on the rail, so the bar keeps its width for apps.
     var quick by remember { mutableStateOf(false) }
     Box {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                .clickable(onClickLabel = "Quick settings") {
+                .clickable(onClickLabel = stringResource(R.string.desktop_quick_settings)) {
                     quick = true
                     actions.quickHintSeen()
                 }
@@ -1176,11 +1190,11 @@ private fun QuickHint(vertical: Boolean, onOpen: () -> Unit, onDismiss: () -> Un
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)) {
                 Text(
-                    "Tap the clock for sound, brightness, and the sizes of apps, the Start menu and the dock",
+                    stringResource(R.string.desktop_quick_hint),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
                 )
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, "Hide this tip", tint = colors.inverseOnSurface) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, stringResource(R.string.desktop_hide_tip), tint = colors.inverseOnSurface) }
             }
         }
     }
@@ -1214,7 +1228,7 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
             }
             slider()
         }
-        Labeled(LauncherIcons.Music, "Volume", "${(volume * 100 / maxVolume).roundToInt()}%") {
+        Labeled(LauncherIcons.Music, stringResource(R.string.desktop_volume), "${(volume * 100 / maxVolume).roundToInt()}%") {
             Slider(
                 value = volume,
                 onValueChange = {
@@ -1224,7 +1238,7 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
                 valueRange = 0f..maxVolume.toFloat(),
             )
         }
-        Labeled(LauncherIcons.Spark, "Brightness", "${(brightness * 100).roundToInt()}%") {
+        Labeled(LauncherIcons.Spark, stringResource(R.string.desktop_brightness), "${(brightness * 100).roundToInt()}%") {
             Slider(
                 value = brightness,
                 onValueChange = {
@@ -1234,7 +1248,7 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
                 },
             )
         }
-        Labeled(LauncherIcons.Scale, "Size", "${scale.roundToInt()}%") {
+        Labeled(LauncherIcons.Scale, stringResource(R.string.desktop_size), "${scale.roundToInt()}%") {
             Slider(
                 value = scale,
                 onValueChange = { scale = it },
@@ -1247,7 +1261,7 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
         // The Start menu's and the dock's own sizes, apart from the Linux apps' above.
         val startScale by actions.startMenuScale.collectAsStateWithLifecycle()
         var startShown by remember(startScale) { mutableStateOf(startScale.toFloat()) }
-        Labeled(LauncherIcons.Scale, "Start menu size", "${startShown.roundToInt()}%") {
+        Labeled(LauncherIcons.Scale, stringResource(R.string.desktop_start_menu_size), "${startShown.roundToInt()}%") {
             Slider(
                 value = startShown,
                 onValueChange = { startShown = it },
@@ -1258,7 +1272,7 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
         }
         val barScale by actions.dockScale.collectAsStateWithLifecycle()
         var barShown by remember(barScale) { mutableStateOf(barScale.toFloat()) }
-        Labeled(LauncherIcons.Scale, "Dock size", "${barShown.roundToInt()}%") {
+        Labeled(LauncherIcons.Scale, stringResource(R.string.desktop_dock_size), "${barShown.roundToInt()}%") {
             Slider(
                 value = barShown,
                 onValueChange = { barShown = it },
@@ -1274,9 +1288,9 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
                 .clickable { actions.setAutoHideDock(!autoHide) }.padding(vertical = 4.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Hide the dock", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.desktop_hide_dock), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    "While windows are open. Swipe in from its edge to show it.",
+                    stringResource(R.string.desktop_hide_dock_detail),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -1285,9 +1299,9 @@ private fun QuickSettings(actions: DesktopActions, onDone: () -> Unit) {
             Switch(checked = autoHide, onCheckedChange = actions::setAutoHideDock)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = { onDone(); actions.pickWallpaper() }) { Text("Wallpaper") }
+            TextButton(onClick = { onDone(); actions.pickWallpaper() }) { Text(stringResource(R.string.desktop_wallpaper)) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { onDone(); actions.openSettings() }) { Text("Settings") }
+            TextButton(onClick = { onDone(); actions.openSettings() }) { Text(stringResource(R.string.desktop_settings_button)) }
         }
     }
 }
@@ -1398,7 +1412,7 @@ private fun StartMenu(
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) {
-                        Text("Search apps", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        Text(stringResource(R.string.desktop_search_apps), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                     }
                     BasicTextField(
                         value = query,
@@ -1412,12 +1426,12 @@ private fun StartMenu(
                     )
                 }
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Clear") }
+                    IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.desktop_clear)) }
                 }
             }
             if (query.isBlank() && categories.size > 1) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                    item { FilterChip(selected = category == null, onClick = { category = null }, label = { Text("All") }) }
+                    item { FilterChip(selected = category == null, onClick = { category = null }, label = { Text(stringResource(R.string.desktop_all)) }) }
                     items(categories) { c ->
                         FilterChip(selected = category == c, onClick = { category = if (category == c) null else c }, label = { Text(c) })
                     }
@@ -1437,24 +1451,25 @@ private fun StartMenu(
                         Icon(LauncherIcons.History, null)
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            if (reopen.size == 1) "Open ${reopen[0].name} again" else "Open the ${reopen.size} apps from last time",
+                            if (reopen.size == 1) stringResource(R.string.desktop_reopen_one, reopen[0].name)
+                            else pluralStringResource(R.plurals.desktop_reopen_many, reopen.size, reopen.size),
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
             }
             if (query.isBlank() && category == null && recent.isNotEmpty()) {
-                Text("Recent", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
+                Text(stringResource(R.string.desktop_recent), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
                     items(recent, key = { "recent-" + it.id }) { app ->
                         Box(Modifier.width(if (wide) 80.dp else 84.dp)) { CompactAppTile(app) { onLaunch(app) } }
                     }
                 }
-                Text("All apps", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
+                Text(stringResource(R.string.desktop_all_apps), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
             }
             if (shown.isEmpty()) {
                 Text(
-                    if (apps.isEmpty()) "No apps yet. Install some from the Store." else "No apps match",
+                    stringResource(if (apps.isEmpty()) R.string.desktop_no_apps else R.string.desktop_no_match),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -1473,25 +1488,24 @@ private fun StartMenu(
             HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text("Linux desktop", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.desktop_linux_desktop), style = MaterialTheme.typography.titleSmall)
                     Text(
                         when (windows) {
-                            0 -> "Nothing open · hold an app to drag it out"
-                            1 -> "1 window open"
-                            else -> "$windows windows open"
+                            0 -> stringResource(R.string.desktop_nothing_open)
+                            else -> pluralStringResource(R.plurals.desktop_windows_open, windows, windows)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onFiles) { Icon(LauncherIcons.Folder, "Files") }
-                IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Desktop settings") }
+                IconButton(onClick = onFiles) { Icon(LauncherIcons.Folder, stringResource(R.string.desktop_files)) }
+                IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.desktop_settings)) }
                 // Two taps, like the window panel's Close: the first asks.
                 var armed by rememberArmed()
                 TextButton(onClick = { if (armed) onEnd() else armed = true }) {
                     Icon(Icons.Rounded.Close, null, tint = colors.error)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (armed) "End desktop?" else "End", color = colors.error)
+                    Text(if (armed) stringResource(R.string.desktop_end_desktop_question) else stringResource(R.string.desktop_end), color = colors.error)
                 }
             }
         }
@@ -1553,9 +1567,9 @@ private fun StartTile(
         CompactAppTile(app) { onLaunch(app) }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
             MenuTitle(app.name)
-            DropdownMenuItem(text = { Text("Open") }, onClick = { menu = false; onLaunch(app) })
-            DropdownMenuItem(text = { Text("Add to desktop") }, onClick = { menu = false; onAddToDesktop(app) })
-            DropdownMenuItem(text = { Text(if (pinned) "Unpin from dock" else "Pin to dock") }, onClick = { menu = false; onPin(app, !pinned) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.action_open)) }, onClick = { menu = false; onLaunch(app) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_add_to_desktop)) }, onClick = { menu = false; onAddToDesktop(app) })
+            DropdownMenuItem(text = { Text(stringResource(if (pinned) R.string.desktop_unpin_from_dock else R.string.desktop_pin_to_dock)) }, onClick = { menu = false; onPin(app, !pinned) })
         }
     }
 }
@@ -1576,6 +1590,7 @@ private fun Overview(
     onDone: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val windowFallback = stringResource(R.string.desktop_window)
     Box(
         Modifier.fillMaxSize()
             .pointerHoverIcon(PointerIcon.Default)
@@ -1585,7 +1600,7 @@ private fun Overview(
             .padding(24.dp),
     ) {
         if (windows.isEmpty()) {
-            Text("No windows open", style = MaterialTheme.typography.titleMedium, color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text(stringResource(R.string.desktop_no_windows), style = MaterialTheme.typography.titleMedium, color = Color.White, modifier = Modifier.align(Alignment.Center))
             return@Box
         }
         val groups = (0 until maxOf(1, workspaces)).map { n -> n to windows.filter { it.desktop == n || (n == 0 && it.desktop == -1) } }
@@ -1600,14 +1615,15 @@ private fun Overview(
                 if (workspaces > 1) {
                     item(key = "ws-$n", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Text(
-                            "Desktop ${n + 1}" + if (n == workspace) " · in view" else "",
+                            if (n == workspace) stringResource(R.string.desktop_desktop_label_current, n + 1)
+                            else stringResource(R.string.desktop_desktop_label, n + 1),
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                         )
                     }
                 }
                 items(list, key = { it.id }) { w ->
-                    WindowCard(w, appForWindow(w, apps), focused = w.id == active && !w.hidden, workspaces, actions) {
+                    WindowCard(w, appForWindow(w, apps, windowFallback), focused = w.id == active && !w.hidden, workspaces, actions) {
                         if (w.desktop >= 0 && w.desktop != workspace) actions.showWorkspace(w.desktop)
                         actions.activate(w.id)
                         onDone()
@@ -1645,7 +1661,7 @@ private fun WindowCard(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(app.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { actions.close(window.id) }) { Icon(Icons.Rounded.Close, "Close") }
+                    IconButton(onClick = { actions.close(window.id) }) { Icon(Icons.Rounded.Close, stringResource(R.string.action_close)) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -1656,19 +1672,19 @@ private fun WindowCard(
                     modifier = Modifier.heightIn(min = 40.dp),
                 )
                 if (window.hidden) {
-                    Text("Minimized", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.desktop_minimized), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
             MenuTitle(window.title.ifBlank { app.name })
-            DropdownMenuItem(text = { Text(if (window.maximized) "Restore" else "Maximize") }, onClick = { menu = false; actions.toggleMaximize(window.id) })
-            DropdownMenuItem(text = { Text("Left half") }, onClick = { menu = false; actions.snap(window.id, left = true) })
-            DropdownMenuItem(text = { Text("Right half") }, onClick = { menu = false; actions.snap(window.id, left = false) })
+            DropdownMenuItem(text = { Text(stringResource(if (window.maximized) R.string.desktop_restore else R.string.desktop_maximize)) }, onClick = { menu = false; actions.toggleMaximize(window.id) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_left_half)) }, onClick = { menu = false; actions.snap(window.id, left = true) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.desktop_right_half)) }, onClick = { menu = false; actions.snap(window.id, left = false) })
             if (workspaces > 1) {
                 HorizontalDivider()
                 (0 until workspaces).filter { it != window.desktop }.forEach { n ->
-                    DropdownMenuItem(text = { Text("Move to desktop ${n + 1}") }, onClick = { menu = false; actions.moveToWorkspace(window.id, n) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.desktop_move_to_desktop, n + 1)) }, onClick = { menu = false; actions.moveToWorkspace(window.id, n) })
                 }
             }
         }

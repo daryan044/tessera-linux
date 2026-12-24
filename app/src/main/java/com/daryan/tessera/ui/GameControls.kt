@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.ui
 
+import androidx.compose.ui.res.stringResource
+import com.daryan.tessera.R
 import android.content.Context
 import android.view.KeyEvent
 import androidx.compose.foundation.background
@@ -105,13 +107,13 @@ fun GameControls(sink: InputSink) = CompositionLocalProvider(LocalLayoutDirectio
             Row {
                 HoldButton("R", 52.dp) { sink.key(KeyEvent.KEYCODE_R, it) }
                 Spacer(Modifier.width(14.dp))
-                HoldButton("Jump", 52.dp) { sink.key(KeyEvent.KEYCODE_SPACE, it) }
+                HoldButton(stringResource(R.string.gamecontrols_jump), 52.dp) { sink.key(KeyEvent.KEYCODE_SPACE, it) }
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.Bottom) {
-                HoldButton("Run", 52.dp) { sink.key(KeyEvent.KEYCODE_SHIFT_LEFT, it) }
+                HoldButton(stringResource(R.string.gamecontrols_run), 52.dp) { sink.key(KeyEvent.KEYCODE_SHIFT_LEFT, it) }
                 Spacer(Modifier.width(14.dp))
-                HoldButton("Fire", 84.dp) { sink.press(MouseButton.LEFT, it) }
+                HoldButton(stringResource(R.string.gamecontrols_fire), 84.dp) { sink.press(MouseButton.LEFT, it) }
             }
         }
     }

@@ -69,9 +69,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.daryan.tessera.R
 import com.daryan.tessera.X11Actions
 import com.daryan.tessera.input.InputSink
 import com.daryan.tessera.input.PcInput
@@ -102,7 +104,7 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
         ContextCompat.checkSelfPermission(context, NEARBY) != PackageManager.PERMISSION_GRANTED
     val askNearby = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted[NEARBY] == true) pc.startBluetooth()
-        else pc.note("Bluetooth needs the Nearby devices permission, which was declined.")
+        else pc.note(context.getString(R.string.pctrackpad_bluetooth_permission_denied))
     }
     // A PC finds the phone only while it's discoverable, which Android asks the user about.
     val askVisible = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -144,7 +146,7 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
                     selected = pc.link == PcLink.USB,
                     onClick = { if (pc.link == PcLink.USB) pc.stop() else pc.startUsb(scope) },
                     enabled = pc.usbSupported || pc.link == PcLink.USB,
-                    label = { Text("USB", style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(stringResource(R.string.pctrackpad_usb), style = MaterialTheme.typography.labelMedium) },
                 )
                 Spacer(Modifier.width(6.dp))
                 FilterChip(
@@ -157,23 +159,22 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
                         }
                     },
                     enabled = pc.bluetoothSupported || pc.link == PcLink.BLUETOOTH,
-                    label = { Text("Bluetooth", style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(stringResource(R.string.pctrackpad_bluetooth), style = MaterialTheme.typography.labelMedium) },
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { showSettings = true }) {
-                    Icon(Icons.Rounded.Settings, "Settings", Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Settings, stringResource(R.string.pctrackpad_settings), Modifier.size(20.dp))
                 }
-                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Done", Modifier.size(20.dp)) }
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.action_done), Modifier.size(20.dp)) }
             }
 
             // Whatever there is to say, in one line: progress, a refusal, or the PC's name.
-            val note = pc.host ?: pc.status.ifBlank {
-                when (pc.link) {
-                    PcLink.USB -> "The PC sees a USB mouse and keyboard."
-                    PcLink.BLUETOOTH -> "Waiting for the PC to connect."
-                    PcLink.OFF -> "Pick USB or Bluetooth. Nothing to install on the PC."
-                }
+            val defaultNote = when (pc.link) {
+                PcLink.USB -> stringResource(R.string.pctrackpad_note_usb)
+                PcLink.BLUETOOTH -> stringResource(R.string.pctrackpad_note_bluetooth)
+                PcLink.OFF -> stringResource(R.string.pctrackpad_note_off)
             }
+            val note = pc.host ?: pc.status.ifBlank { defaultNote }
             Text(
                 note,
                 style = MaterialTheme.typography.bodySmall,
@@ -187,7 +188,7 @@ fun PcTrackpadScreen(su: String?, onClose: () -> Unit) {
                 // No pad at all rather than one that goes nowhere.
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Not connected",
+                        stringResource(R.string.pctrackpad_not_connected),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -228,19 +229,18 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
     Column(modifier.verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(color = colors.secondaryContainer, shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("A new PC", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                Text(stringResource(R.string.pctrackpad_new_pc), style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
-                    "Make the phone visible, then add a Bluetooth device on the PC and pick this phone. If the PC " +
-                        "paired with this phone before Tessera was set up, remove it there first and pair again.",
+                    stringResource(R.string.pctrackpad_new_pc_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSecondaryContainer,
                 )
                 Spacer(Modifier.height(10.dp))
-                FilledTonalButton(onClick = onMakeVisible) { Text("Make visible") }
+                FilledTonalButton(onClick = onMakeVisible) { Text(stringResource(R.string.pctrackpad_make_visible)) }
             }
         }
         if (pc.pairedPcs.isNotEmpty()) {
-            Text("Paired computers", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            Text(stringResource(R.string.pctrackpad_paired_computers), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             pc.pairedPcs.forEach { device ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -254,7 +254,7 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { pc.connect(device) }) { Text("Connect") }
+                    TextButton(onClick = { pc.connect(device) }) { Text(stringResource(R.string.pctrackpad_connect)) }
                 }
             }
         }
@@ -269,31 +269,31 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
 private fun PcSettingsDialog(settings: PcSettings, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Trackpad") },
+        title = { Text(stringResource(R.string.pctrackpad_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SpeedSlider("Pointer speed", settings.pointerSpeed) { settings.pointerSpeed = it }
-                SpeedSlider("Scroll speed", settings.scrollSpeed) { settings.scrollSpeed = it }
-                SpeedSlider("Zoom speed", settings.pinchSpeed) { settings.pinchSpeed = it }
+                SpeedSlider(stringResource(R.string.pctrackpad_pointer_speed), settings.pointerSpeed) { settings.pointerSpeed = it }
+                SpeedSlider(stringResource(R.string.pctrackpad_scroll_speed), settings.scrollSpeed) { settings.scrollSpeed = it }
+                SpeedSlider(stringResource(R.string.pctrackpad_zoom_speed), settings.pinchSpeed) { settings.pinchSpeed = it }
                 HorizontalDivider(Modifier.padding(vertical = 6.dp))
                 SettingSwitch(
-                    "Natural scrolling",
-                    "Content follows your fingers",
+                    stringResource(R.string.pctrackpad_natural_scroll),
+                    stringResource(R.string.pctrackpad_natural_scroll_detail),
                     settings.naturalScroll,
                 ) { settings.naturalScroll = it }
                 SettingSwitch(
-                    "Pinch to zoom",
-                    "Off, two fingers only ever scroll",
+                    stringResource(R.string.pctrackpad_pinch_zoom),
+                    stringResource(R.string.pctrackpad_pinch_zoom_detail),
                     settings.pinchZoom,
                 ) { settings.pinchZoom = it }
                 SettingSwitch(
-                    "Open the keyboard",
-                    "As soon as a PC is connected",
+                    stringResource(R.string.pctrackpad_open_keyboard),
+                    stringResource(R.string.pctrackpad_open_keyboard_detail),
                     settings.autoKeyboard,
                 ) { settings.autoKeyboard = it }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
     )
 }
 
@@ -304,7 +304,7 @@ private fun SpeedSlider(label: String, value: Float, onValue: (Float) -> Unit) {
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(
                 // One decimal is as much as anyone needs to see.
-                "${(value * 10).toInt() / 10f}x",
+                stringResource(R.string.pctrackpad_speed_value, ((value * 10).toInt() / 10f).toString()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -336,9 +336,16 @@ private fun KeyRow(sink: InputSink) {
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
         items(PC_KEYS, key = { it.first }) { (label, codes) ->
-            KeyChip(label) { sink.keys(*codes) }
+            KeyChip(keyLabel(label)) { sink.keys(*codes) }
         }
     }
+}
+
+@Composable
+private fun keyLabel(label: String): String = when (label) {
+    "Enter" -> stringResource(R.string.pctrackpad_key_enter)
+    "Space" -> stringResource(R.string.pctrackpad_key_space)
+    else -> label
 }
 
 @Composable
@@ -383,7 +390,7 @@ private fun TypeField(sink: InputSink, focus: FocusRequester) {
             Box(Modifier.weight(1f)) {
                 if (field.text.length <= SENTINEL.length) {
                     Text(
-                        "Type to the PC",
+                        stringResource(R.string.pctrackpad_type_to_pc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )

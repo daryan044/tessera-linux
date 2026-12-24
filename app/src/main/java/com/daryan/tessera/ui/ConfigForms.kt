@@ -5,6 +5,7 @@
 
 package com.daryan.tessera.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -34,8 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.config.AptSource
 import com.daryan.tessera.config.AptSources
 import com.daryan.tessera.config.EnvironmentFile
@@ -66,21 +70,22 @@ fun ConfigForm(kind: ConfigKind, text: String, onText: (String) -> Unit, modifie
 }
 
 /** Why [text] can't be saved from the form, or null when it's fine. */
-fun formProblem(kind: ConfigKind, text: String): String? = when (kind) {
+@StringRes
+fun formProblem(kind: ConfigKind, text: String): Int? = when (kind) {
     ConfigKind.SHELL -> ShellRc.parse(text).lines.let { lines ->
         when {
-            lines.any { it is RcLine.Export && it.key.isEmpty() } -> "Give every variable a name"
-            lines.any { it is RcLine.Alias && it.name.isEmpty() } -> "Give every alias a name"
+            lines.any { it is RcLine.Export && it.key.isEmpty() } -> R.string.configforms_error_variable_name
+            lines.any { it is RcLine.Alias && it.name.isEmpty() } -> R.string.configforms_error_alias_name
             else -> null
         }
     }
-    ConfigKind.ENVIRONMENT -> "Give every variable a name".takeIf { EnvironmentFile.parse(text).lines.any { it is RcLine.Export && it.key.isEmpty() } }
+    ConfigKind.ENVIRONMENT -> R.string.configforms_error_variable_name.takeIf { EnvironmentFile.parse(text).lines.any { it is RcLine.Export && it.key.isEmpty() } }
     ConfigKind.SOURCES -> AptSources.parse(text).sources.let { s ->
         when {
-            s.any { it.uris.isBlank() } -> "Every source needs an address"
-            s.any { it.suites.isBlank() } -> "Every source needs a release, like trixie"
-            s.any { it.components.isEmpty() } -> "Pick at least one component for every source"
-            s.any { it.types.isEmpty() } -> "Pick binary and/or source packages for every source"
+            s.any { it.uris.isBlank() } -> R.string.configforms_error_source_address
+            s.any { it.suites.isBlank() } -> R.string.configforms_error_source_release
+            s.any { it.components.isEmpty() } -> R.string.configforms_error_source_component
+            s.any { it.types.isEmpty() } -> R.string.configforms_error_source_type
             else -> null
         }
     }
@@ -93,25 +98,31 @@ fun formProblem(kind: ConfigKind, text: String): String? = when (kind) {
 private fun ShellForm(rc: ShellRc, onChange: (ShellRc) -> Unit) {
     fun set(i: Int, line: RcLine?) = onChange(rc.copy(lines = rc.lines.toMutableList().also { if (line == null) it.removeAt(i) else it[i] = line }))
 
-    Section("Environment variables", "Set for every shell that reads this file. Use \$HOME or \$PATH to build on existing values.")
+    Section(
+        stringResource(R.string.configforms_shell_section),
+        stringResource(R.string.configforms_shell_hint),
+    )
     rc.lines.forEachIndexed { i, line ->
         if (line is RcLine.Export) {
-            PairRow(line.key, "Name", line.value, "Value", onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
+            PairRow(line.key, stringResource(R.string.configforms_name_label), line.value, stringResource(R.string.configforms_value_label), onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
                 onSecond = { set(i, line.copy(value = it)) }, onDelete = { set(i, null) }, firstWeight = 0.4f)
         }
     }
-    AddButton("Add variable") { onChange(rc.copy(lines = rc.lines + RcLine.Export("", ""))) }
+    AddButton(stringResource(R.string.configforms_add_variable)) { onChange(rc.copy(lines = rc.lines + RcLine.Export("", ""))) }
 
-    Section("Aliases", "Short names for commands, like ll for ls -l.")
+    Section(
+        stringResource(R.string.configforms_aliases_section),
+        stringResource(R.string.configforms_aliases_hint),
+    )
     rc.lines.forEachIndexed { i, line ->
         if (line is RcLine.Alias) {
-            PairRow(line.name, "Name", line.command, "Command", onFirst = { set(i, line.copy(name = it.filterNot(Char::isWhitespace))) },
+            PairRow(line.name, stringResource(R.string.configforms_name_label), line.command, stringResource(R.string.configforms_command_label), onFirst = { set(i, line.copy(name = it.filterNot(Char::isWhitespace))) },
                 onSecond = { set(i, line.copy(command = it)) }, onDelete = { set(i, null) }, firstWeight = 0.3f)
         }
     }
-    AddButton("Add alias") { onChange(rc.copy(lines = rc.lines + RcLine.Alias("", ""))) }
+    AddButton(stringResource(R.string.configforms_add_alias)) { onChange(rc.copy(lines = rc.lines + RcLine.Alias("", ""))) }
 
-    if (rc.otherCount > 0) KeptNote("${rc.otherCount} other lines (comments, functions, conditions) are kept as written. Edit them in the text view.")
+    if (rc.otherCount > 0) KeptNote(pluralStringResource(R.plurals.configforms_shell_other_lines, rc.otherCount, rc.otherCount))
 }
 
 private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_'
@@ -119,14 +130,17 @@ private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_'
 @Composable
 private fun EnvironmentForm(env: EnvironmentFile, onChange: (EnvironmentFile) -> Unit) {
     fun set(i: Int, line: RcLine?) = onChange(env.copy(lines = env.lines.toMutableList().also { if (line == null) it.removeAt(i) else it[i] = line }))
-    Section("Variables", "Set for every login session. Plain values: no \$VARIABLES here.")
+    Section(
+        stringResource(R.string.configforms_environment_section),
+        stringResource(R.string.configforms_environment_hint),
+    )
     env.lines.forEachIndexed { i, line ->
         if (line is RcLine.Export) {
-            PairRow(line.key, "Name", line.value, "Value", onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
+            PairRow(line.key, stringResource(R.string.configforms_name_label), line.value, stringResource(R.string.configforms_value_label), onFirst = { set(i, line.copy(key = it.filter(::isNameChar))) },
                 onSecond = { set(i, line.copy(value = it)) }, onDelete = { set(i, null) }, firstWeight = 0.4f)
         }
     }
-    AddButton("Add variable") { onChange(env.copy(lines = env.lines + RcLine.Export("", ""))) }
+    AddButton(stringResource(R.string.configforms_add_variable)) { onChange(env.copy(lines = env.lines + RcLine.Export("", ""))) }
 }
 
 // ---------------------------------------------------------------- apt sources
@@ -135,22 +149,30 @@ private fun EnvironmentForm(env: EnvironmentFile, onChange: (EnvironmentFile) ->
 private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
     fun set(i: Int, s: AptSource?) = onChange(model.copy(sources = model.sources.toMutableList().also { if (s == null) it.removeAt(i) else it[i] = s }))
 
-    Section("Repositories", "Where apt finds packages. Turn one off instead of deleting it if you might want it back.")
+    Section(
+        stringResource(R.string.configforms_sources_section),
+        stringResource(R.string.configforms_sources_hint),
+    )
+    val newSource = stringResource(R.string.configforms_new_source)
+    val onLabel = stringResource(R.string.configforms_on)
+    val offLabel = stringResource(R.string.configforms_off)
+    val appsLabel = stringResource(R.string.configforms_packages_apps)
+    val sourceLabel = stringResource(R.string.configforms_packages_source)
     model.sources.forEachIndexed { i, s ->
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(s.uris.substringAfter("://").ifBlank { "New source" }, style = MaterialTheme.typography.titleMedium)
-                        Text(if (s.enabled) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(s.uris.substringAfter("://").ifBlank { newSource }, style = MaterialTheme.typography.titleMedium)
+                        Text(if (s.enabled) onLabel else offLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = s.enabled, onCheckedChange = { set(i, s.copy(enabled = it)) })
-                    IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, "Delete source") }
+                    IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.configforms_delete_source)) }
                 }
                 Spacer(Modifier.height(8.dp))
-                Field(s.uris, "Address", { set(i, s.copy(uris = it.trim())) })
-                Field(s.suites, "Releases (e.g. trixie trixie-updates)", { set(i, s.copy(suites = it)) })
-                Label("Components")
+                Field(s.uris, stringResource(R.string.configforms_address_label), { set(i, s.copy(uris = it.trim())) })
+                Field(s.suites, stringResource(R.string.configforms_releases_label), { set(i, s.copy(suites = it)) })
+                Label(stringResource(R.string.configforms_components_label))
                 val components = (AptSources.KNOWN_COMPONENTS + s.components).distinct()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     components.forEach { c ->
@@ -159,19 +181,19 @@ private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
                         })
                     }
                 }
-                Label("Packages")
+                Label(stringResource(R.string.configforms_packages_label))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("deb" to "Apps (binary)", "deb-src" to "Source code").forEach { (t, label) ->
+                    listOf("deb" to appsLabel, "deb-src" to sourceLabel).forEach { (t, label) ->
                         FilterChip(selected = t in s.types, label = { Text(label) }, onClick = {
                             set(i, s.copy(types = if (t in s.types) s.types - t else listOf("deb", "deb-src").filter { it in s.types || it == t }))
                         })
                     }
                 }
-                Field(s.signedBy, "Signing key file", { set(i, s.copy(signedBy = it.trim())) })
+                Field(s.signedBy, stringResource(R.string.configforms_signing_key_label), { set(i, s.copy(signedBy = it.trim())) })
             }
         }
     }
-    AddButton("Add source") { onChange(model.copy(sources = model.sources + AptSource(suites = model.sources.firstOrNull()?.suites?.substringBefore(' ') ?: "trixie"))) }
+    AddButton(stringResource(R.string.configforms_add_source)) { onChange(model.copy(sources = model.sources + AptSource(suites = model.sources.firstOrNull()?.suites?.substringBefore(' ') ?: "trixie"))) }
 }
 
 // ---------------------------------------------------------------- resolv.conf, hosts
@@ -179,32 +201,38 @@ private fun SourcesForm(model: AptSources, onChange: (AptSources) -> Unit) {
 @Composable
 private fun ResolvForm(model: ResolvConf, onChange: (ResolvConf) -> Unit) {
     fun set(i: Int, l: ResolvLine?) = onChange(model.copy(lines = model.lines.toMutableList().also { if (l == null) it.removeAt(i) else it[i] = l }))
-    Section("DNS servers", "Asked in order to turn names like debian.org into addresses.")
+    Section(
+        stringResource(R.string.configforms_resolv_section),
+        stringResource(R.string.configforms_resolv_hint),
+    )
     model.lines.forEachIndexed { i, l ->
         if (l is ResolvLine.Server) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(l.address, { set(i, ResolvLine.Server(it.trim())) }, label = { Text("Server address") },
+                OutlinedTextField(l.address, { set(i, ResolvLine.Server(it.trim())) }, label = { Text(stringResource(R.string.configforms_server_address_label)) },
                     singleLine = true, textStyle = mono(), modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-                IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, "Remove") }
+                IconButton(onClick = { set(i, null) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_remove)) }
             }
         }
     }
-    AddButton("Add server") { onChange(model.copy(lines = model.lines + ResolvLine.Server(""))) }
+    AddButton(stringResource(R.string.configforms_add_server)) { onChange(model.copy(lines = model.lines + ResolvLine.Server(""))) }
     val other = model.lines.count { it is ResolvLine.Other && it.text.isNotBlank() }
-    if (other > 0) KeptNote("$other other lines (search domains, options, comments) are kept as written.")
+    if (other > 0) KeptNote(pluralStringResource(R.plurals.configforms_resolv_other_lines, other, other))
 }
 
 @Composable
 private fun HostsForm(model: HostsFile, onChange: (HostsFile) -> Unit) {
     fun set(i: Int, l: HostsLine?) = onChange(model.copy(lines = model.lines.toMutableList().also { if (l == null) it.removeAt(i) else it[i] = l }))
-    Section("Host names", "Names that resolve to a fixed address without asking DNS.")
+    Section(
+        stringResource(R.string.configforms_hosts_section),
+        stringResource(R.string.configforms_hosts_hint),
+    )
     model.lines.forEachIndexed { i, l ->
         if (l is HostsLine.Entry) {
-            PairRow(l.address, "Address", l.names, "Names", onFirst = { set(i, l.copy(address = it.trim())) },
+            PairRow(l.address, stringResource(R.string.configforms_address_label), l.names, stringResource(R.string.configforms_names_label), onFirst = { set(i, l.copy(address = it.trim())) },
                 onSecond = { set(i, l.copy(names = it)) }, onDelete = { set(i, null) }, firstWeight = 0.45f)
         }
     }
-    AddButton("Add host") { onChange(model.copy(lines = model.lines + HostsLine.Entry("", ""))) }
+    AddButton(stringResource(R.string.configforms_add_host)) { onChange(model.copy(lines = model.lines + HostsLine.Entry("", ""))) }
 }
 
 // ---------------------------------------------------------------- pieces
@@ -240,7 +268,7 @@ private fun PairRow(
         OutlinedTextField(first, onFirst, label = { Text(firstLabel) }, singleLine = true, textStyle = mono(), modifier = Modifier.weight(firstWeight))
         Spacer(Modifier.width(8.dp))
         OutlinedTextField(second, onSecond, label = { Text(secondLabel) }, singleLine = true, textStyle = mono(), modifier = Modifier.weight(1f - firstWeight))
-        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, "Remove") }
+        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_remove)) }
     }
 }
 
