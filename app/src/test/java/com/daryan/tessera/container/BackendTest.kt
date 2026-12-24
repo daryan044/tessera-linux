@@ -3,16 +3,19 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class BackendTest {
+    @Before fun setUp() = TestStrings.install()
     private val paths = ContainerPaths(
         nativeLibDir = File("/app/lib"),
         filesDir = File("/app/files"),
@@ -278,6 +281,7 @@ class BackendTest {
 }
 
 class PermissionManifestTest {
+    @Before fun setUp() = TestStrings.install()
     @Test fun `parses sample manifests`() {
         val dir = File("src/main/assets/apps")
         val files = dir.listFiles { f -> f.extension == "json" }.orEmpty()

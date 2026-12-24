@@ -3,13 +3,16 @@
 
 package com.daryan.tessera.widgets
 
+import com.daryan.tessera.TestStrings
 import com.daryan.tessera.WidgetKind
 import com.daryan.tessera.WidgetTarget
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 class WidgetStatsTest {
+    @Before fun setUp() = TestStrings.install()
     @Test fun `sizes read the way the phone's settings do`() {
         assertEquals("512 GB", WidgetStats.size(512_000_000_000))
         assertEquals("7.3 GB", WidgetStats.size(7_300_000_000))

@@ -3,15 +3,18 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class FlatpakTest {
+    @Before fun setUp() = TestStrings.install()
     // As installed on the test phone (trimmed).
     private val files = mapOf(
         "/var/lib/flatpak/app/io.mpv.Mpv/current/active/metadata" to """
