@@ -29,7 +29,9 @@ set -euo pipefail
 PANVK_VERSION=${PANVK_VERSION:-26.3.0-devel}
 PANVK_REVISION=t1
 MESA_COMMIT=5a07217f034b3e50d8c7c7794f97a2df1742613b
-MESA_URL="https://gitlab.freedesktop.org/mesa/mesa/-/archive/$MESA_COMMIT/mesa-$MESA_COMMIT.tar.bz2"
+# gitlab.freedesktop.org answers automated archive downloads with HTTP 429, so the same archive
+# (byte for byte: git archive | bzip2 -9 of the commit) is kept with our patch mirror, first.
+MESA_URLS="https://github.com/daryan044/panvk-kbase-android/releases/download/mesa-${MESA_COMMIT:0:7}/mesa-$MESA_COMMIT.tar.bz2 https://gitlab.freedesktop.org/mesa/mesa/-/archive/$MESA_COMMIT/mesa-$MESA_COMMIT.tar.bz2"
 MESA_SHA256=9e3d3ee02fbbf074c29a7bcf7dbb319daf731fbfcb72b7a552a61d9e6c310840
 # Our mirror of the files this build reads from zenithblue-oss/panvk-kbase-android at
 # cf70e02b918e1864cbcd746a7fefa57b96c673ce, unchanged, so builds don't depend on another account.
@@ -159,7 +161,11 @@ if [ ! -f "\$ARCHIVE" ]; then
     echo "PANVK_OFFLINE=1: Mesa archive missing at \$ARCHIVE" >&2; exit 1
   fi
   mkdir -p "\$(dirname "\$ARCHIVE")"
-  retry 3 10 curl -fsSL --connect-timeout 30 --max-time 600 "$MESA_URL" -o "\$ARCHIVE.tmp"
+  got=
+  for url in $MESA_URLS; do
+    if retry 3 10 curl -fsSL --connect-timeout 30 --max-time 600 "\$url" -o "\$ARCHIVE.tmp"; then got=1; break; fi
+  done
+  [ -n "\$got" ] || { echo "couldn't download Mesa $MESA_COMMIT" >&2; exit 1; }
   mv -f "\$ARCHIVE.tmp" "\$ARCHIVE"
 fi
 ACTUAL_SHA=\$(sha256sum "\$ARCHIVE" | cut -d' ' -f1)
