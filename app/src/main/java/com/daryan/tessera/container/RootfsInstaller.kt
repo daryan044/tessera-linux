@@ -294,6 +294,7 @@ object RootfsSetup {
         File(etc, "apt/apt.conf.d").takeIf { it.isDirectory }?.let {
             File(it, "99launcher").writeText("APT::Sandbox::User \"root\";\n")
         }
+        dropDockerClean(etc)
         enableAllComponents(etc)
 
         // Non-root sessions run as the app's real uid; give it a name and a home.
@@ -330,6 +331,29 @@ object RootfsSetup {
     }
 
     private val DEBIAN_COMPONENTS = listOf("main", "contrib", "non-free", "non-free-firmware")
+
+    /**
+     * Debian's container image comes with Docker's docker-clean, whose apt hooks empty apt's
+     * caches after every update and install. apt runs those through system(), which fails under
+     * PRoot on some phones (an Xperia 1 II on Android 17, #74), and then so does every install.
+     * It's turned off (apt skips a name ending in .disabled) and what it did is kept without
+     * hooks: packages are deleted once installed, and the package caches stay off. Run at every
+     * PRoot launch too, for systems installed before; does nothing once done.
+     */
+    fun dropDockerClean(etc: File) {
+        val dir = File(etc, "apt/apt.conf.d")
+        val clean = File(dir, "docker-clean")
+        if (!clean.isFile) return
+        File(dir, "98tessera-clean").writeText(
+            "// Instead of Docker's docker-clean (now docker-clean.disabled): its hooks can't run on\n" +
+                "// some phones, and then every install fails (#74).\n" +
+                "APT::Keep-Downloaded-Packages \"false\";\n" +
+                "Dir::Cache::pkgcache \"\";\n" +
+                "Dir::Cache::srcpkgcache \"\";\n",
+        )
+        val disabled = File(dir, "docker-clean.disabled")
+        if (disabled.exists()) clean.delete() else clean.renameTo(disabled)
+    }
 
     private fun replace(f: File, content: String) {
         f.delete() // drops a dangling symlink rather than writing through it

@@ -171,3 +171,32 @@ class RootfsSetupTest {
         assertFalse("PROOT_NO_SECCOMP" in paths.prootEnv())
     }
 }
+
+class DockerCleanTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    @Test fun `docker-clean's hooks are turned off and what it did is kept`() {
+        val etc = tmp.newFolder("etc")
+        val conf = File(etc, "apt/apt.conf.d").apply { mkdirs() }
+        File(conf, "docker-clean").writeText(
+            "DPkg::Post-Invoke { \"rm -f /var/cache/apt/archives/*.deb || true\"; };\n" +
+                "APT::Update::Post-Invoke { \"rm -f /var/cache/apt/archives/*.deb || true\"; };\n",
+        )
+        repeat(2) { RootfsSetup.dropDockerClean(etc) }
+
+        assertFalse(File(conf, "docker-clean").exists())
+        assertTrue("Post-Invoke" in File(conf, "docker-clean.disabled").readText())
+        val ours = File(conf, "98tessera-clean").readText()
+        assertTrue("APT::Keep-Downloaded-Packages \"false\";" in ours)
+        assertTrue("Dir::Cache::pkgcache \"\";" in ours)
+        assertFalse("Invoke" in ours)
+    }
+
+    @Test fun `a system without docker-clean is left alone`() {
+        val etc = tmp.newFolder("etc")
+        val conf = File(etc, "apt/apt.conf.d").apply { mkdirs() }
+        RootfsSetup.dropDockerClean(etc)
+        assertEquals(emptyList<String>(), conf.list()!!.toList())
+        RootfsSetup.dropDockerClean(tmp.newFolder("empty"))
+    }
+}

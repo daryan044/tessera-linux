@@ -34,6 +34,7 @@ class ProotBackend(
         val p = app.permissions
         val tmp = paths.sessionTmp(session)
         HostDns.refresh(File(paths.prootRootfs, "etc/resolv.conf"), dns())
+        RootfsSetup.dropDockerClean(File(paths.prootRootfs, "etc"))
         val argv = buildList {
             add(paths.proot.invariantSeparatorsPath)
             add("--kill-on-exit")
