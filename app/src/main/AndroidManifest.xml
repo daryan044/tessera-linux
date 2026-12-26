@@ -113,6 +113,48 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Flathub's app pages, its Install links and .flatpakref files show the app in the
+             Store (#68). Android opens web links in the browser unless the user turns on
+             flathub.org under Tessera's "Open by default"; the rest come here directly. -->
+        <activity-alias
+            android:name=".OpenInStore"
+            android:exported="true"
+            android:label="@string/open_in_store_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="flathub.org" />
+                <data android:host="www.flathub.org" />
+                <data android:pathPattern="/apps/.*" />
+                <data android:pathPattern="/.*/apps/.*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="flatpak+https" />
+                <data android:host="dl.flathub.org" />
+                <data android:pathPattern="/repo/appstream/.*\\.flatpakref" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="appstream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/vnd.flatpak.ref" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Widgets for the phone's home screen, each kind with settings per widget (PhoneWidgets). -->
         <receiver android:name=".widgets.AppHomeWidget" android:exported="true" android:label="@string/widget_app_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

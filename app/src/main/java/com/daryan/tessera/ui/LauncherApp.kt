@@ -299,6 +299,33 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         }
     }
 
+    // A Flathub link or .flatpakref (#68): to Flathub in the Store, then the app's sheet once
+    // the catalog is in (after Flathub is set up, if it isn't yet).
+    val storeRequest by vm.storeRequests.collectAsStateWithLifecycle()
+    LaunchedEffect(storeRequest, status) {
+        val id = storeRequest ?: return@LaunchedEffect
+        if (status == null) return@LaunchedEffect
+        if (id.isEmpty()) {
+            vm.storeRequests.value = null
+            snackbar.showSnackbar(context.getString(R.string.launcher_not_flathub_app))
+            return@LaunchedEffect
+        }
+        openApp = null
+        showQueue = false
+        showSettings = false
+        destination = Destination.Store
+        if (storeSource != StoreSource.FLATHUB) vm.setStoreSource(StoreSource.FLATHUB)
+    }
+    LaunchedEffect(storeRequest, flathubCatalog, destination) {
+        val id = storeRequest?.takeIf { it.isNotEmpty() } ?: return@LaunchedEffect
+        val ready = flathubCatalog as? CatalogState.Ready ?: return@LaunchedEffect
+        if (destination != Destination.Store) return@LaunchedEffect
+        vm.storeRequests.value = null
+        val app = ready.apps.firstOrNull { it.id.equals(id, ignoreCase = true) }
+        if (app != null) openStoreApp = app
+        else snackbar.showSnackbar(context.getString(R.string.launcher_flathub_app_not_found, id))
+    }
+
     // An app's icon on the phone's home screen asks for it to start, once Linux is checked.
     val launchRequest by vm.launchRequests.collectAsStateWithLifecycle()
     LaunchedEffect(launchRequest, apps, status) {
@@ -1025,6 +1052,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onInstallDeb = { info -> done(); vm.installDeb(entry, info) },
             onInstallFlatpak = { info -> done(); vm.installFlatpakBundle(entry, info) },
             onInstallAppImage = { done(); vm.installAppImage(entry) },
+            onShowInStore = { id -> done(); vm.storeRequests.value = id },
             onOpenLinux = { opener ->
                 done()
                 openWith(vm.appFor(opener), listOf(entry.path))

@@ -9,6 +9,8 @@
     <string name="launcher_dest_setup">Настройка</string>
     <string name="launcher_reopen_ready">У приложения %1$s теперь есть всё, чего ему не хватало</string>
     <string name="launcher_app_gone">Это приложение больше не установлено</string>
+    <string name="launcher_not_flathub_app">Эта ссылка не ведёт на приложение из Flathub</string>
+    <string name="launcher_flathub_app_not_found">%1$s нет в каталоге Flathub для этого телефона</string>
     <string name="launcher_looking_missing">Ищем пакет для %1$s; следите за ходом в «Установках»</string>
     <string name="launcher_linux_not_ready">Linux ещё не готов</string>
     <string name="launcher_install_file_hint">Нажмите на файл .deb, .flatpak или AppImage, чтобы установить его</string>
@@ -121,6 +123,10 @@
     <string name="openwith_flatpak_note">flatpak установит его вместе со средой выполнения из Flathub в фоне; следите за ходом в «Установках». Затем оно откроется из приложений Tessera.</string>
     <string name="openwith_flatpak_arch_mismatch">Этот файл предназначен для процессоров %1$s; этому телефону нужна версия для %2$s.</string>
     <string name="openwith_flatpak_no_app">В этом файле .flatpak не указано приложение, поэтому его нельзя установить.</string>
+    <string name="openwith_flatpakref_detail">Приложение из Flathub</string>
+    <string name="openwith_show_in_store">Показать в магазине</string>
+    <string name="openwith_flatpakref_note">Его страница в магазине Tessera, где его можно установить.</string>
+    <string name="openwith_flatpakref_not_flathub">Этот .flatpakref не для приложения из Flathub, единственного источника, откуда Tessera устанавливает приложения Flatpak.</string>
     <string name="openwith_appimage_detail">Файл AppImage</string>
     <string name="openwith_add_to_my_apps">Добавить в мои приложения</string>
     <string name="openwith_appimage_note">Tessera один раз распакует его в Linux в фоне (следите за ходом в «Установках») и добавит в ваши приложения со своим значком. После этого файл больше не нужен.</string>

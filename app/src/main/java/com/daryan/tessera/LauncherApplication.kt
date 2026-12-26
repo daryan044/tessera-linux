@@ -199,6 +199,12 @@ class LauncherContainer(private val app: Application) {
     /** What another app wants opened in Linux (set from Android's "Open with" and "Share"). */
     val sharedRequests = kotlinx.coroutines.flow.MutableStateFlow<com.daryan.tessera.files.SharedIn?>(null)
 
+    /**
+     * A Flathub app the Store should show, from a link or a .flatpakref (#68); "" when what came
+     * wasn't a Flathub app, so the launcher can say so.
+     */
+    val storeRequests = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
     /** What the phone's widgets last showed as running; session states change far more often. */
     private var widgetSessions: List<Pair<String, String>>? = null
 

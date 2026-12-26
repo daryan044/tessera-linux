@@ -105,6 +105,7 @@
     <string name="widget_stats_memory">Память</string>
     <string name="widget_stats_storage">Хранилище</string>
     <string name="open_in_linux_label">Открыть в Linux</string>
+    <string name="open_in_store_label">Показать в магазине Tessera</string>
     <string name="action_stop">Остановить</string>
     <string name="confirm_sure">Точно?</string>
 </resources>

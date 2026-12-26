@@ -9,9 +9,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import com.daryan.tessera.files.SharedIn
+import com.daryan.tessera.store.FlathubLinks
 import com.daryan.tessera.ui.LauncherApp
 import com.daryan.tessera.ui.theme.LauncherTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,10 +48,36 @@ class MainActivity : ComponentActivity() {
             if (session.terminal != null) TerminalActivity.open(this, session.session.id) else container.sessions.showWindow(session.session.id)
             return
         }
+        if (intent?.component?.className == OPEN_IN_STORE) {
+            val data = intent.data ?: return
+            if (data.scheme.equals("content", ignoreCase = true)) {
+                lifecycleScope.launch {
+                    val text = withContext(Dispatchers.IO) { readSmall(data) }
+                    container.storeRequests.value = text?.let(FlathubLinks::fromRef).orEmpty()
+                }
+            } else {
+                container.storeRequests.value = FlathubLinks.appId(data.toString()).orEmpty()
+            }
+            return
+        }
         // Only through "Open in Linux": a plain start of Tessera is never about a file.
         if (intent?.component?.className != OPEN_IN_LINUX) return
         container.sharedRequests.value = SharedIn.of(intent.action, intent.dataString, streams(intent), intent.getStringExtra(Intent.EXTRA_TEXT), packageName)
     }
+
+    /** The text of a small file another app handed us; null when it's unreadable or too big to be a .flatpakref. */
+    private fun readSmall(uri: Uri): String? = runCatching {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            while (out.size() <= MAX_REF) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+            if (out.size() > MAX_REF) null else out.toString(Charsets.UTF_8.name())
+        }
+    }.getOrNull()
 
     @Suppress("DEPRECATION")
     private fun streams(intent: Intent): List<String> = runCatching {
@@ -58,6 +89,10 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** The manifest's alias that puts Tessera in Android's "Open with" and "Share" menus. */
         const val OPEN_IN_LINUX = "com.daryan.tessera.OpenInLinux"
+
+        /** The alias for Flathub's links and .flatpakref files, which show the app in the Store. */
+        const val OPEN_IN_STORE = "com.daryan.tessera.OpenInStore"
+        private const val MAX_REF = 64 * 1024
 
         /** Starts the app named by [EXTRA_APP_ID]; what home screen icons ([HomeShortcuts]) send. */
         const val ACTION_LAUNCH_APP = "com.daryan.tessera.LAUNCH_APP"

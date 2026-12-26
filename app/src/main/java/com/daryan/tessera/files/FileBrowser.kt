@@ -27,6 +27,7 @@ import com.daryan.tessera.R
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
 import com.daryan.tessera.store.DesktopEntry
+import com.daryan.tessera.store.FlathubLinks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,8 @@ data class OpenOptions(
     val flatpak: FlatpakBundleInfo? = null,
     /** Set for an .AppImage. */
     val appImage: AppImageInfo? = null,
+    /** Set for a .flatpakref of a Flathub app: the app's id. */
+    val flathubRef: String? = null,
 )
 
 /**
@@ -630,7 +633,10 @@ class FileBrowser(
         val deb = if (entry.extension == "deb") runCatching { withShell { it.debInfo(entry.path) } }.getOrNull() else null
         val flatpak = if (entry.extension == "flatpak") runCatching { withShell { it.flatpakBundleInfo(entry.path) } }.getOrNull() else null
         val appImage = if (entry.extension == "appimage") runCatching { withShell { it.appImageInfo(entry.path) } }.getOrNull() else null
-        return OpenOptions(listOfNotNull(hint) + (mimes - setOfNotNull(hint)), linux, text, archive, deb, flatpak, appImage)
+        val flathubRef = if (entry.extension == "flatpakref" && entry.size <= MAX_FLATPAKREF) {
+            runCatching { withShell { it.readText(entry.path, MAX_FLATPAKREF) } }.getOrNull()?.let(FlathubLinks::fromRef)
+        } else null
+        return OpenOptions(listOfNotNull(hint) + (mimes - setOfNotNull(hint)), linux, text, archive, deb, flatpak, appImage, flathubRef)
     }
 
     /** Puts [entry] where the install queue can reach it, as [name]; returns its path there. */
@@ -837,6 +843,9 @@ class FileBrowser(
     }
 
     companion object {
+        /** A .flatpakref is a few lines and a signing key; anything far bigger isn't one. */
+        private const val MAX_FLATPAKREF = 64L * 1024
+
         const val PLACES = ""
         const val PHONE = "/storage/emulated/0"
         const val HOME = "/home/user"

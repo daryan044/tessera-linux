@@ -1427,6 +1427,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val sharedRequests = container.sharedRequests
+    val storeRequests = container.storeRequests
 
     /**
      * Gets what another app shared ready to open: its files copied into Linux, and the Linux apps

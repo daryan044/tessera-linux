@@ -9,6 +9,8 @@
     <string name="launcher_dest_setup">Setup</string>
     <string name="launcher_reopen_ready">%1$s has what it was missing now</string>
     <string name="launcher_app_gone">That app isn\'t installed anymore</string>
+    <string name="launcher_not_flathub_app">That link isn\'t to an app on Flathub</string>
+    <string name="launcher_flathub_app_not_found">%1$s isn\'t in Flathub\'s catalog for this phone</string>
     <string name="launcher_looking_missing">Looking for %1$s; follow it under Installs</string>
     <string name="launcher_linux_not_ready">Linux isn\'t ready yet</string>
     <string name="launcher_install_file_hint">Tap a .deb, .flatpak or AppImage file to install it</string>
@@ -113,6 +115,10 @@
     <string name="openwith_flatpak_note">flatpak installs it, with its runtime from Flathub, in the background; follow it under Installs. It then opens from Tessera\'s apps.</string>
     <string name="openwith_flatpak_arch_mismatch">This file is for %1$s processors; this phone needs the %2$s one.</string>
     <string name="openwith_flatpak_no_app">This .flatpak file doesn\'t name an app, so it can\'t be installed.</string>
+    <string name="openwith_flatpakref_detail">A Flathub app</string>
+    <string name="openwith_show_in_store">Show in the Store</string>
+    <string name="openwith_flatpakref_note">Its page in Tessera\'s Store, where you can install it.</string>
+    <string name="openwith_flatpakref_not_flathub">This .flatpakref isn\'t for an app on Flathub, the one source Tessera installs Flatpak apps from.</string>
     <string name="openwith_appimage_detail">An AppImage</string>
     <string name="openwith_add_to_my_apps">Add to my apps</string>
     <string name="openwith_appimage_note">Tessera unpacks it into Linux once, in the background (follow it under Installs), and adds it to your apps with its own icon. The file isn\'t needed afterwards.</string>

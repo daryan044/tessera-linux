@@ -106,6 +106,7 @@
     <string name="widget_stats_memory">Memory</string>
     <string name="widget_stats_storage">Storage</string>
     <string name="open_in_linux_label">Open in Linux</string>
+    <string name="open_in_store_label">Show in Tessera\'s Store</string>
     <string name="action_stop">Stop</string>
     <string name="confirm_sure">Sure?</string>
 </resources>

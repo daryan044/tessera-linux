@@ -120,6 +120,8 @@ fun OpenWithSheet(
     onInstallDeb: (DebInfo) -> Unit,
     onInstallFlatpak: (com.daryan.tessera.files.FlatpakBundleInfo) -> Unit,
     onInstallAppImage: () -> Unit,
+    /** Shows a Flathub app, from its .flatpakref, in the Store. */
+    onShowInStore: (String) -> Unit,
     onOpenLinux: (LinuxOpener) -> Unit,
     onOpenApp: (PermissionManifest) -> Unit,
     onMessage: (String) -> Unit,
@@ -212,6 +214,23 @@ fun OpenWithSheet(
                     note = if (here) stringResource(R.string.openwith_flatpak_note)
                     else stringResource(R.string.openwith_flatpak_arch_mismatch, bundle.arch, flatpakArch()),
                     onInstall = if (here) ({ onInstallFlatpak(bundle) }) else null,
+                )
+            }
+            o.flathubRef?.let { id ->
+                InstallCard(
+                    title = id,
+                    detail = stringResource(R.string.openwith_flatpakref_detail),
+                    button = stringResource(R.string.openwith_show_in_store),
+                    note = stringResource(R.string.openwith_flatpakref_note),
+                    onInstall = { onShowInStore(id) },
+                )
+            }
+            if (entry.extension == "flatpakref" && o.flathubRef == null) {
+                Text(
+                    stringResource(R.string.openwith_flatpakref_not_flathub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 12.dp),
                 )
             }
             if (entry.extension == "flatpak" && o.flatpak == null) {
