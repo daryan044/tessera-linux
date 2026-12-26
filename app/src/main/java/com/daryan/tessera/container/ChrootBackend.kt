@@ -3,6 +3,7 @@
 
 package com.daryan.tessera.container
 
+import androidx.annotation.StringRes
 import com.daryan.tessera.AppStrings
 import com.daryan.tessera.R
 
@@ -120,3 +121,26 @@ internal const val FIND_UNSHARE =
 internal fun shellQuote(s: String): String =
     if (s.isNotEmpty() && s.all { it.isLetterOrDigit() || it in "@%+=:,./_-" }) s
     else "'" + s.replace("'", """'\''""") + "'"
+
+/**
+ * A translated message as one shell word, for a script to echo: its text single-quoted, so a
+ * translation can hold anything (a quote, a $, a backtick) without changing what the script does,
+ * and each of [expansions] ("${'$'}R") put where the translation has its placeholder, in double
+ * quotes so the shell still expands it.
+ */
+internal fun shellText(@StringRes id: Int, vararg expansions: String): String =
+    shellSplice(AppStrings.get(id, *Array(expansions.size) { "$SPLICE$it$SPLICE" }), expansions)
+
+/** [text] with [SPLICE]-marked indexes into [expansions], as [shellText] makes it. */
+internal fun shellSplice(text: String, expansions: Array<out String>): String {
+    val word = text.split(SPLICE).mapIndexedNotNull { i, part ->
+        when {
+            i % 2 == 1 -> "\"" + expansions[part.toInt()] + "\""
+            part.isEmpty() -> null
+            else -> "'" + part.replace("'", """'\''""") + "'"
+        }
+    }.joinToString("")
+    return word.ifEmpty { "''" }
+}
+
+private const val SPLICE = '\u0001'

@@ -11,7 +11,8 @@ import org.junit.Test
 
 class ChrootRemovalTest {
     @Before fun setUp() = TestStrings.install()
-    private val script = ChrootSetup.removeScript("/data/local/linux/debian")
+    // After setUp, so the messages in it are the English ones.
+    private val script get() = ChrootSetup.removeScript("/data/local/linux/debian")
 
     @Test fun `nothing is deleted before the folder and the mounts are checked`() {
         val rm = script.indexOf("rm -rf")
@@ -21,7 +22,7 @@ class ChrootRemovalTest {
     }
 
     @Test fun `a mount at or under the system's folder stops it`() {
-        assertTrue("\"\$P\"|\"\$P\"/*) echo \"Nothing was removed" in script)
+        assertTrue("\"\$P\"|\"\$P\"/*) echo 'Nothing was removed" in script)
         assertTrue("exit 3" in script)
     }
 

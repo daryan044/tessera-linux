@@ -76,20 +76,20 @@ object MissingPackages {
      */
     fun script(missing: Missing): String {
         val label = missing.label.replace("'", "")
-        val installingAptFile = AppStrings.get(R.string.missingpkg_script_installing_apt_file)
-        val downloadingLists = AppStrings.get(R.string.missingpkg_script_downloading_lists)
-        val looking = AppStrings.get(R.string.missingpkg_script_looking, label)
-        val noneFound = AppStrings.get(R.string.missingpkg_none_found, label)
-        val installingPkg = AppStrings.get(R.string.missingpkg_script_installing_pkg, "\$pkg")
+        val installingAptFile = com.daryan.tessera.container.shellText(R.string.missingpkg_script_installing_apt_file)
+        val downloadingLists = com.daryan.tessera.container.shellText(R.string.missingpkg_script_downloading_lists)
+        val looking = com.daryan.tessera.container.shellQuote(AppStrings.get(R.string.missingpkg_script_looking, label))
+        val noneFound = com.daryan.tessera.container.shellQuote(AppStrings.get(R.string.missingpkg_none_found, label))
+        val installingPkg = com.daryan.tessera.container.shellText(R.string.missingpkg_script_installing_pkg, "\$pkg")
         return "set -e; export DEBIAN_FRONTEND=noninteractive; " +
-            "if ! command -v apt-file >/dev/null 2>&1; then echo '$installingAptFile'; " +
+            "if ! command -v apt-file >/dev/null 2>&1; then echo $installingAptFile; " +
             "apt-get update; apt-get install -y --no-install-recommends apt-file; fi; " +
             "if [ -z \"\$(find /var/lib/apt/lists -maxdepth 1 -name '*Contents-*' -mtime -7 2>/dev/null | head -n 1)\" ]; then " +
-            "echo \"$downloadingLists\"; apt-file update; fi; " +
-            "echo '$looking'; " +
+            "echo $downloadingLists; apt-file update; fi; " +
+            "echo $looking; " +
             "pkg=\$(apt-file search -x '${missing.pattern}' 2>/dev/null | cut -d: -f1 | grep -v -e '-dbg\$' -e '-dbgsym\$' | head -n 1); " +
-            "[ -n \"\$pkg\" ] || { echo '$noneFound'; exit 1; }; " +
-            "echo \"$PACKAGE_MARK \$pkg\"; echo \"$installingPkg\"; " +
+            "[ -n \"\$pkg\" ] || { echo $noneFound; exit 1; }; " +
+            "echo ${com.daryan.tessera.container.shellQuote(PACKAGE_MARK)} \"\$pkg\"; echo $installingPkg; " +
             "apt-get install -y --no-install-recommends \"\$pkg\""
     }
 

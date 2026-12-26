@@ -317,30 +317,30 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             // Debian 13's sources for what the system lacks, once; taken out again if they can't
             // be read, so a failed download doesn't break the system's apt.
             val fallback = if (!pick || !job.fallback) "" else {
-                val sourcesMissing = AppStrings.get(R.string.installq_fallback_adding, "\$lack")
-                val updateFailed = AppStrings.get(R.string.installq_fallback_update_failed)
-                val noKeyring = AppStrings.get(R.string.installq_fallback_no_keyring)
+                val sourcesMissing = com.daryan.tessera.container.shellText(R.string.installq_fallback_adding, "\$lack")
+                val updateFailed = com.daryan.tessera.container.shellText(R.string.installq_fallback_update_failed)
+                val noKeyring = com.daryan.tessera.container.shellText(R.string.installq_fallback_no_keyring)
                 "lack=; for p in ${list(job.packages)}; do pick \"\$p\" >/dev/null || lack=\"\$lack \${p%%|*}\"; done; " +
                     "if [ -n \"\$lack\" ] && [ ! -e $FALLBACK_SOURCE ]; then " +
-                    "echo \"$sourcesMissing\"; " +
+                    "echo $sourcesMissing; " +
                     "[ -e $DEBIAN_KEYRING ] || apt-get install -y --no-install-recommends $opts debian-archive-keyring; " +
                     "if [ -e $DEBIAN_KEYRING ]; then " +
                     "printf '%s\n' ${com.daryan.tessera.container.shellQuote(FALLBACK_SOURCES)} > $FALLBACK_SOURCE; " +
                     "mkdir -p ${FALLBACK_PIN.substringBeforeLast('/')}; " +
                     "printf '%s\n' ${com.daryan.tessera.container.shellQuote(FALLBACK_PREFERENCES)} > $FALLBACK_PIN; " +
-                    "apt-get update $opts || { echo \"$updateFailed\"; " +
+                    "apt-get update $opts || { echo $updateFailed; " +
                     "rm -f $FALLBACK_SOURCE $FALLBACK_PIN; apt-get update $opts; }; " +
-                    "else echo \"$noKeyring\"; fi; fi; "
+                    "else echo $noKeyring; fi; fi; "
             }
             // After apt-get update, so the lists it checks are current. A required package the
             // lists lack goes to apt as named, which then says so.
             val filter = if (!pick) "" else {
-                val skipOptional = AppStrings.get(R.string.installq_skip_optional, "\$p")
+                val skipOptional = com.daryan.tessera.container.shellText(R.string.installq_skip_optional, "\$p")
                 val (optional, required) = job.packages.partition { it in job.optional }
                 "pkgs=; " +
                     (if (required.isEmpty()) "" else "for p in ${list(required)}; do a=\$(pick \"\$p\") || a=\${p%%|*}; pkgs=\"\$pkgs \$a\"; done; ") +
                     (if (optional.isEmpty()) "" else "for p in ${list(optional)}; do if a=\$(pick \"\$p\"); then pkgs=\"\$pkgs \$a\"; " +
-                        "else echo \"$skipOptional\"; fi; done; ") +
+                        "else echo $skipOptional; fi; done; ") +
                     "[ -n \"\$pkgs\" ] || exit 0; "
             }
             val main = when (job.action) {
@@ -349,8 +349,8 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             }
             // A package setup step that was interrupted (or stumbled) leaves dpkg half done and
             // apt failing; finish what's pending and try once more before calling it failed.
-            val retrySetup = AppStrings.get(R.string.installq_retry_setup)
-            val retry = "{ echo '$retrySetup'; dpkg --configure -a; $main; }"
+            val retrySetup = com.daryan.tessera.container.shellText(R.string.installq_retry_setup)
+            val retry = "{ echo $retrySetup; dpkg --configure -a; $main; }"
             return "export DEBIAN_FRONTEND=noninteractive; " +
                 (if (install) "echo '##phase update'; apt-get update $opts || exit \$?; " else "") +
                 helpers + fallback + filter + "echo '##phase main'; $main || $retry"

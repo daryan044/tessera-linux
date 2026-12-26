@@ -209,13 +209,13 @@ internal fun prootErrors(output: List<String>): String {
  */
 object ChrootSetup {
     fun script(root: String, tarball: String, marker: String): String {
-        val already = AppStrings.get(R.string.rootfs_chroot_already_at, "${'$'}R")
-        val installed = AppStrings.get(R.string.rootfs_installed_at, "${'$'}R")
+        val already = shellText(R.string.rootfs_chroot_already_at, "${'$'}R")
+        val installed = shellText(R.string.rootfs_installed_at, "${'$'}R")
         return """
         set -e
         R='$root'
         T="${'$'}R.partial"
-        if [ -e "${'$'}R/usr/bin/env" ]; then echo "$already"; exit 0; fi
+        if [ -e "${'$'}R/usr/bin/env" ]; then echo $already; exit 0; fi
         # Something unusable in the way: keep it aside rather than delete it.
         [ -e "${'$'}R" ] && mv "${'$'}R" "${'$'}R.old-${'$'}(date +%s)"
         rm -rf "${'$'}T"; mkdir -p "${'$'}T"
@@ -235,7 +235,7 @@ object ChrootSetup {
         mkdir -p "${'$'}T/home/user" "${'$'}T/root"
         echo '$marker' > "${'$'}T/${ContainerPaths.INSTALLED_MARKER}"
         mv "${'$'}T" "${'$'}R"
-        echo "$installed"
+        echo $installed
     """.trimIndent()
     }
 
@@ -247,27 +247,27 @@ object ChrootSetup {
      * Built in to the shell, so a root shell short of tools can still check.
      */
     fun removeScript(root: String): String {
-        val notRemoving = AppStrings.get(R.string.rootfs_not_removing_foreign, "${'$'}R")
-        val stillMounted = AppStrings.get(R.string.rootfs_nothing_removed_mounted, "${'$'}point")
-        val couldntRemoveAll = AppStrings.get(R.string.rootfs_couldnt_remove_all, "${'$'}R")
-        val removed = AppStrings.get(R.string.rootfs_removed, "${'$'}R")
+        val notRemoving = shellText(R.string.rootfs_not_removing_foreign, "${'$'}R")
+        val stillMounted = shellText(R.string.rootfs_nothing_removed_mounted, "${'$'}point")
+        val couldntRemoveAll = shellText(R.string.rootfs_couldnt_remove_all, "${'$'}R")
+        val removed = shellText(R.string.rootfs_removed, "${'$'}R")
         return """
         export PATH=/system/bin:${'$'}PATH
         R=${shellQuote(root)}
         P="${'$'}{R%/*}"
         case "${'$'}R" in
           /data/local/*/*) ;;
-          *) echo "$notRemoving"; exit 2 ;;
+          *) echo $notRemoving; exit 2 ;;
         esac
         while read -r id parent dev base point rest; do
           case "${'$'}point" in
-            "${'$'}P"|"${'$'}P"/*) echo "$stillMounted"; exit 3 ;;
+            "${'$'}P"|"${'$'}P"/*) echo $stillMounted; exit 3 ;;
           esac
         done < /proc/self/mountinfo
         rm -rf -- "${'$'}R" "${'$'}R.partial" "${'$'}R".old-*
         rmdir "${'$'}P" 2>/dev/null
-        if [ -e "${'$'}R" ]; then echo "$couldntRemoveAll"; exit 1; fi
-        echo "$removed"
+        if [ -e "${'$'}R" ]; then echo $couldntRemoveAll; exit 1; fi
+        echo $removed
     """.trimIndent()
     }
 

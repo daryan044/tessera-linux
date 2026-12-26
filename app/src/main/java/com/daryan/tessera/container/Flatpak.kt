@@ -108,13 +108,13 @@ object Flatpak {
     fun updateScript(fsync: Boolean = true, bwrap: String? = null, id: String? = null, languages: String = languages()): String {
         require(id == null || validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id.orEmpty()) }
         val left = "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); "
-        val notUpdatedAll = AppStrings.get(R.string.flatpak_not_updated_all, "${'$'}(echo ${'$'}left)")
+        val notUpdatedAll = shellText(R.string.flatpak_not_updated_all, "${'$'}(echo ${'$'}left)")
         return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() + languagesScript(languages) +
             "flatpak update -y --arch=aarch64${id?.let { " $it" }.orEmpty()}; " + left +
-            if (id == null) "if [ -n \"\$left\" ]; then echo \"error: $notUpdatedAll\"; exit 1; fi"
+            if (id == null) "if [ -n \"\$left\" ]; then echo error: $notUpdatedAll; exit 1; fi"
             else {
-                val notUpdatedOne = AppStrings.get(R.string.flatpak_not_updated_one, id)
-                "if echo \"\$left\" | grep -qx '$id'; then echo \"error: $notUpdatedOne\"; exit 1; fi"
+                val notUpdatedOne = shellQuote(AppStrings.get(R.string.flatpak_not_updated_one, id))
+                "if echo \"\$left\" | grep -qx '$id'; then echo error: $notUpdatedOne; exit 1; fi"
             }
     }
 

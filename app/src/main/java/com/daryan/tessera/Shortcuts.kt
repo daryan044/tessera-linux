@@ -90,8 +90,8 @@ data class Shortcut(
                   cat ~/.tessera/TESSERA.md >> ~/CLAUDE.md
                 fi
                 if ! command -v claude >/dev/null 2>&1; then
-                  echo "${AppStrings.get(R.string.shortcuts_claude_installing).ifEmpty { "Installing Claude Code (first run only)..." }}"
-                  curl -fsSL https://claude.ai/install.sh | bash || { echo "${AppStrings.get(R.string.shortcuts_claude_install_failed).ifEmpty { "Install failed; see above." }}"; exec bash -l; }
+                  echo ${com.daryan.tessera.container.shellQuote(AppStrings.get(R.string.shortcuts_claude_installing).ifEmpty { "Installing Claude Code (first run only)..." })}
+                  curl -fsSL https://claude.ai/install.sh | bash || { echo ${com.daryan.tessera.container.shellQuote(AppStrings.get(R.string.shortcuts_claude_install_failed).ifEmpty { "Install failed; see above." })}; exec bash -l; }
                 fi
                 cd ~ && exec claude
             """.trimIndent(),
