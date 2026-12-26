@@ -51,6 +51,7 @@ import com.daryan.tessera.container.Enforcement
 import com.daryan.tessera.container.FsGrant
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.container.Permissions
+import com.daryan.tessera.container.PhoneStorage
 
 private data class SharedFolder(@StringRes val label: Int, val name: String, val dir: String)
 
@@ -63,7 +64,7 @@ private val SHARED_FOLDERS = listOf(
     SharedFolder(R.string.permissions_folder_music, "Music", "Music"),
     SharedFolder(R.string.permissions_folder_movies, "Movies", "Movies"),
 )
-private const val STORAGE = "/storage/emulated/0"
+private val STORAGE = PhoneStorage.root
 
 /**
  * An app's permissions, each with how well the current engine can hold the app to it, and

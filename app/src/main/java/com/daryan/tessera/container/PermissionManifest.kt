@@ -56,7 +56,11 @@ data class PermissionManifest(
         private val PACKAGE = Regex("[a-z0-9][a-z0-9+.-]{0,127}")
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun parse(text: String): PermissionManifest = json.decodeFromString(serializer(), text)
+        /** Reads a manifest, its shared folders in this Android user's storage ([PhoneStorage]). */
+        fun parse(text: String): PermissionManifest = json.decodeFromString(serializer(), text).let { m ->
+            val folders = m.permissions.filesystem.map { it.copy(path = PhoneStorage.local(it.path)) }
+            if (folders == m.permissions.filesystem) m else m.copy(permissions = m.permissions.copy(filesystem = folders))
+        }
     }
 }
 

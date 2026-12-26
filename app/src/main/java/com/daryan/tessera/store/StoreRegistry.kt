@@ -7,6 +7,7 @@ import com.daryan.tessera.container.ConfigStore
 import com.daryan.tessera.container.FsGrant
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.container.Permissions
+import com.daryan.tessera.container.PhoneStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -268,7 +269,7 @@ class StoreRegistry(private val appsDir: File, private val catalog: StoreCatalog
                     display = !terminal,
                     audio = !terminal,
                     filesystem = folders.map {
-                        FsGrant("/storage/emulated/0/$it", "/home/user/${if (it == "Download") "Downloads" else it}")
+                        FsGrant("${PhoneStorage.root}/$it", "/home/user/${if (it == "Download") "Downloads" else it}")
                     },
                     // File managers are for drives as much as folders.
                     drives = "FileManager" in cats,

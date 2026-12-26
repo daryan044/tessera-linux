@@ -6,6 +6,7 @@ package com.daryan.tessera.store
 import com.daryan.tessera.container.FsGrant
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.container.Permissions
+import com.daryan.tessera.container.PhoneStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -122,7 +123,7 @@ class SystemApps {
                     display = !terminal,
                     audio = !terminal,
                     filesystem = if ("Development" in cats || "Office" in cats) {
-                        listOf(FsGrant("/storage/emulated/0/Documents", "/home/user/Documents"))
+                        listOf(FsGrant("${PhoneStorage.root}/Documents", "/home/user/Documents"))
                     } else {
                         emptyList()
                     },

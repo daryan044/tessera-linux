@@ -26,6 +26,7 @@ import com.daryan.tessera.AppStrings
 import com.daryan.tessera.R
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
+import com.daryan.tessera.container.PhoneStorage
 import com.daryan.tessera.store.DesktopEntry
 import com.daryan.tessera.store.FlathubLinks
 import kotlinx.coroutines.CancellationException
@@ -850,9 +851,9 @@ class FileBrowser(
         private const val MAX_FLATPAKREF = 64L * 1024
 
         const val PLACES = ""
-        const val PHONE = "/storage/emulated/0"
+        val PHONE = PhoneStorage.root
         const val HOME = "/home/user"
-        const val DOWNLOADS = "$PHONE/Download"
+        val DOWNLOADS = "$PHONE/Download"
 
         /**
          * Where files other apps share with Linux go. Not Downloads, Pictures or the like: apps

@@ -236,7 +236,7 @@ class AndroidOpener(private val context: Context, private val paths: ContainerPa
 
     private companion object {
         const val TAG = "AndroidHandoff"
-        const val PHONE = "/storage/emulated/0/"
+        val PHONE = "${PhoneStorage.root}/"
         const val TRANSFER = "files-transfer"
         const val PREFIX = "handoff-"
         const val MAX_COPY = 2L * 1024 * 1024 * 1024
