@@ -20,6 +20,13 @@
 set -euo pipefail
 
 MESA_VERSION=${MESA_VERSION:-26.2.4}
+# The default version's archive, as Mesa's release notes give its SHA-256. Another version
+# needs MESA_SHA256 set too, or is built unchecked.
+[ "$MESA_VERSION" != 26.2.4 ] || MESA_SHA256=${MESA_SHA256:-bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9}
+MESA_SHA256=${MESA_SHA256:-}
+# archive.mesa3d.org first; the mirror holds the default version's archive, unchanged, for when
+# it doesn't answer (it once didn't, for a whole release build).
+MESA_URLS="https://archive.mesa3d.org/mesa-$MESA_VERSION.tar.xz https://github.com/daryan044/panvk-kbase-android/releases/download/mesa-$MESA_VERSION/mesa-$MESA_VERSION.tar.xz"
 TRIXIE=${TRIXIE:-/opt/trixie}
 PREFIX=/opt/tessera-gpu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -59,7 +66,34 @@ apt-get install -y -qq --no-install-recommends \
 fi
 
 mkdir -p \$WORK/src && cd \$WORK/src
-[ -d mesa-$MESA_VERSION ] || curl -fsSL https://archive.mesa3d.org/mesa-$MESA_VERSION.tar.xz | tar xJ
+retry() {
+  local attempts=\$1 delay=\$2 n=1
+  shift 2
+  until "\$@"; do
+    if [ "\$n" -ge "\$attempts" ]; then
+      return 1
+    fi
+    echo "attempt \$n/\$attempts failed, retrying in \${delay}s: \$*" >&2
+    sleep "\$delay"
+    n=\$((n + 1))
+    delay=\$((delay * 2))
+  done
+}
+if [ ! -d mesa-$MESA_VERSION ]; then
+  got=
+  for url in $MESA_URLS; do
+    if retry 3 10 curl -fsSL --connect-timeout 30 --max-time 600 "\$url" -o mesa.tar.xz.tmp; then got=1; break; fi
+  done
+  [ -n "\$got" ] || { echo "couldn't download Mesa $MESA_VERSION" >&2; exit 1; }
+  if [ -n "$MESA_SHA256" ]; then
+    ACTUAL_SHA=\$(sha256sum mesa.tar.xz.tmp | cut -d' ' -f1)
+    [ "\$ACTUAL_SHA" = "$MESA_SHA256" ] || {
+      echo "checksum mismatch for Mesa $MESA_VERSION: got \$ACTUAL_SHA expected $MESA_SHA256" >&2
+      rm -f mesa.tar.xz.tmp; exit 1
+    }
+  fi
+  tar xJf mesa.tar.xz.tmp && rm -f mesa.tar.xz.tmp
+fi
 cd mesa-$MESA_VERSION
 # Our fixes (scripts/gpu/patches). One a reused source tree already has is skipped; one that
 # doesn't apply stops the build, rather than shipping a driver without it.
