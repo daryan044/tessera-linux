@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LauncherViewModel.kt: backend modes -->
+    <string name="vm_backend_proot_label">PRoot</string>
+    <string name="vm_backend_chroot_label">Chroot (root)</string>
+    <string name="vm_backend_droidspaces_label">Droidspaces (root)</string>
+    <string name="vm_backend_proot_short">PRoot</string>
+    <string name="vm_backend_chroot_short">Chroot</string>
+    <string name="vm_backend_droidspaces_short">Droidspaces</string>
+
+    <!-- LauncherViewModel.kt: tabs -->
+    <string name="vm_tab_all">All</string>
+    <string name="vm_tab_favorites">Favorites</string>
+
+    <!-- LauncherViewModel.kt: messages and errors -->
+    <string name="vm_job_missing_title">What %1$s needs: %2$s</string>
+    <string name="vm_job_compositor">Compositor (%1$s)</string>
+    <string name="vm_msg_installing_compositor">Installing the compositor; follow it under Installs</string>
+    <string name="vm_err_open_file">Couldn\'t open that file</string>
+    <string name="vm_theme_imported">Imported %1$s</string>
+    <string name="vm_theme_imported_light_dark">Imported %1$s (light and dark)</string>
+    <string name="vm_err_import_theme">Couldn\'t import: %1$s</string>
+    <string name="vm_err_phantom_limit">Couldn\'t change it; was root access refused?</string>
+    <string name="vm_msg_wait_install_remove">Wait for what\'s installing to finish, or cancel it, then remove Linux</string>
+    <string name="vm_msg_linux_removed">Linux is removed from chroot mode</string>
+    <string name="vm_msg_linux_removed_limit_failed">Linux is removed, but Android\'s process limit couldn\'t be put back</string>
+    <string name="vm_backup_busy">A backup or restore is already going</string>
+    <string name="vm_backup_droidspaces">Droidspaces keeps its own backups of its containers</string>
+    <string name="vm_backup_wait_install">Wait for what\'s installing to finish first</string>
+    <string name="vm_backup_close_apps">Close the Linux apps that are open first: their files change while they run</string>
+    <string name="vm_err_no_root">Root access not found</string>
+    <string name="vm_msg_backup_done">Linux is backed up</string>
+    <string name="vm_err_backup_failed">The backup failed</string>
+    <string name="vm_err_restore_failed">The restore failed</string>
+    <string name="vm_msg_restore_done">Linux is restored</string>
+    <plurals name="vm_files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+
+    <!-- LauncherViewModel.kt: Droidspaces -->
+    <string name="vm_ds_starting">Starting</string>
+    <string name="vm_ds_installing_tools">Installing util-linux in</string>
+    <string name="vm_ds_stopping">Stopping</string>
+    <string name="vm_ds_setting_up">Setting up</string>
+    <string name="vm_container_failed">%1$s %2$s failed: %3$s</string>
+    <string name="vm_ds_no_reason">Droidspaces gave no reason</string>
+
+    <!-- LauncherViewModel.kt: blockers -->
+    <string name="vm_checking_system">Checking the system</string>
+    <string name="vm_blocker_no_proot">PRoot isn\'t bundled in this build yet</string>
+    <string name="vm_blocker_no_linux">No Linux system installed yet</string>
+    <string name="vm_blocker_no_chroot_linux">No Linux system for chroot mode yet</string>
+    <string name="vm_blocker_checking_ds">Checking Droidspaces</string>
+    <string name="vm_blocker_no_ds">Droidspaces isn\'t installed</string>
+    <string name="vm_blocker_no_ds_containers">No Droidspaces containers found</string>
+    <string name="vm_blocker_pick_ds">Pick a Droidspaces container in Setup</string>
+    <string name="vm_blocker_ds_unsupported">Tessera can\'t use %1$s containers yet; pick a Debian or Ubuntu one in Setup</string>
+    <string name="vm_blocker_ds_not_setup">Set the container up for Tessera in Setup</string>
+    <string name="vm_blocker_ds_stopped">%1$s is stopped; start it in Setup</string>
+    <string name="vm_blocker_ds_missing_tools">%1$s lacks %2$s; install them in Setup</string>
+
+    <!-- LauncherViewModel.kt: install queue and apps -->
+    <string name="vm_job_graphics_libs">Graphics and app libraries</string>
+    <string name="vm_job_gui_helpers">Sound, keyboard and theme helpers</string>
+    <string name="vm_job_flathub_updates">Flathub updates</string>
+    <string name="vm_job_app_update">%1$s update</string>
+    <string name="vm_job_linux_updates">Linux system updates</string>
+    <string name="vm_job_adb">adb and fastboot</string>
+    <string name="vm_msg_installing">Installing %1$s; follow it under Installs</string>
+    <string name="vm_msg_adding">Adding %1$s; follow it under Installs</string>
+    <string name="vm_msg_installing_adb">Installing adb and fastboot; follow it under Installs</string>
+    <string name="vm_err_linux_not_ready">Linux isn\'t ready</string>
+    <string name="vm_err_file_not_ready">Couldn\'t get %1$s ready</string>
+    <string name="vm_err_flathub_first">Set up Flathub first, in the Store: it brings flatpak, and the runtime this app needs comes from it</string>
+    <string name="vm_err_flatpak_launcher">%1$s was installed, but its files weren\'t found to add it to the launcher</string>
+    <string name="vm_adb_needs_root">needs root</string>
+    <string name="vm_adb_ds_unavailable">not available in Droidspaces containers yet</string>
+    <string name="vm_adb_needs_network">needs the Network permission too</string>
+    <string name="vm_err_adb_control">%1$s can\'t control this phone: %2$s</string>
+    <string name="vm_err_backend_unavailable">Backend unavailable</string>
+    <string name="vm_err_usb_open">%1$s: couldn\'t open %2$s (unplugged, or permission refused)</string>
+    <string name="vm_err_ds_grant">%1$s won\'t see %2$s: that isn\'t in the Droidspaces container (its Android storage option shares /storage/emulated/0)</string>
+    <string name="vm_err_start_app">Couldn\'t start %1$s: %2$s</string>
+
+    <!-- Built-in apps from assets/apps/*.json -->
+    <string name="assetapp_bash_name">Terminal</string>
+    <string name="assetapp_bash_description">A Debian shell with your Downloads folder and internet access.</string>
+    <string name="assetapp_bash_category">System</string>
+    <string name="assetapp_desktop_name">Desktop</string>
+    <string name="assetapp_desktop_description">A Linux desktop with movable windows, in your phone\'s colors. Apps opened from its Start menu share its window.</string>
+    <string name="assetapp_desktop_category">System</string>
+    <string name="assetapp_firefox_name">Firefox</string>
+    <string name="assetapp_firefox_description">Desktop Firefox in its own window and display.</string>
+    <string name="assetapp_firefox_category">Internet</string>
+    <string name="assetapp_gimp_name">GIMP</string>
+    <string name="assetapp_gimp_description">Image editor with your Pictures folder and no network.</string>
+    <string name="assetapp_gimp_category">Graphics</string>
+    <string name="assetapp_htop_name">htop</string>
+    <string name="assetapp_htop_description">Process viewer. Needs nothing but its own container.</string>
+    <string name="assetapp_htop_category">System</string>
+    <string name="assetapp_python_name">Python</string>
+    <string name="assetapp_python_description">Offline Python REPL with read-only access to Documents.</string>
+    <string name="assetapp_python_category">Development</string>
+    <string name="assetapp_root_shell_name">Root shell</string>
+    <string name="assetapp_root_shell_description">Debian as root, for apt install and system changes. Under PRoot this is a fake root: it can\'t touch Android.</string>
+    <string name="assetapp_root_shell_category">System</string>
+    <string name="assetapp_xterm_name">xterm</string>
+    <string name="assetapp_xterm_description">The classic X terminal, in its own window. Good first test for the display.</string>
+    <string name="assetapp_xterm_category">System</string>
+
+    <!-- Shortcuts.kt -->
+    <string name="shortcuts_tab">Shortcuts</string>
+    <string name="shortcuts_claude_description">Anthropic\'s coding agent, in a terminal. Knows how Tessera works, and reads what just failed.</string>
+    <string name="shortcuts_claude_installing">Installing Claude Code (first run only)...</string>
+    <string name="shortcuts_claude_install_failed">Install failed; see above.</string>
+
+    <!-- ContainerService.kt -->
+    <string name="svc_channel_running">Running Linux</string>
+    <string name="svc_starting">Starting</string>
+    <string name="svc_installing">Installing</string>
+    <string name="svc_removing">Removing</string>
+    <plurals name="svc_jobs_waiting">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+    <string name="svc_downloading_linux">Downloading Linux %1$d%%</string>
+    <string name="svc_installing_linux">Installing Linux</string>
+    <plurals name="svc_sessions_running">
+        <item quantity="one">%1$d session running</item>
+        <item quantity="other">%1$d sessions running</item>
+    </plurals>
+    <string name="svc_stop_all">Stop all</string>
+
+    <!-- TerminalActivity.kt -->
+    <string name="app_recents_title">%1$s (Linux)</string>
+
+    <!-- Updates.kt -->
+    <string name="updates_no_release">GitHub\'s answer named no release</string>
+    <string name="updates_http_error">GitHub answered %1$d</string>
+</resources>

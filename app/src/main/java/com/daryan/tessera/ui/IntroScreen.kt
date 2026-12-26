@@ -3,6 +3,7 @@
 
 package com.daryan.tessera.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -37,111 +38,73 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import kotlinx.coroutines.launch
 
 /** One page of the intro. */
 private data class Slide(
     val icon: ImageVector,
-    val title: String,
-    val body: String,
-    val points: List<String> = emptyList(),
+    @StringRes val title: Int,
+    @StringRes val body: Int,
+    val points: List<Int> = emptyList(),
 )
 
 private val SLIDES = listOf(
     Slide(
         LauncherIcons.Apps,
-        "Linux apps on your phone",
-        "Firefox, VS Code, GIMP, LibreOffice, all of Debian and Flathub, each with its own icon " +
-            "and its own window, on your phone's GPU and in your phone's colors. No terminal " +
-            "setup, no VNC, no guides to follow.",
+        R.string.intro_s1_title,
+        R.string.intro_s1_body,
     ),
     Slide(
         LauncherIcons.Terminal,
-        "Set it up once",
-        "Open Setup and tap Install. Tessera downloads Debian and gets it ready; everything after " +
-            "that happens on its own.",
-        listOf(
-            "Allow it to lift Android's background limit when asked, so your apps don't get stopped.",
-            "Root is optional. Without it everything still works; with it, apps are better isolated and run faster.",
-        ),
+        R.string.intro_s2_title,
+        R.string.intro_s2_body,
+        listOf(R.string.intro_s2_p1, R.string.intro_s2_p2),
     ),
     Slide(
         LauncherIcons.Store,
-        "Pick apps from the Store",
-        "Nearly 2,000 Debian desktop apps, and with one switch Flathub's 2,800 more, with icons, " +
-            "screenshots and search. Installs run in the background while you keep using your phone.",
-        listOf(
-            "Flathub is optional: the first time, one tap sets it up. Its apps run like any other, GPU included, no root needed.",
-            "Anything you install yourself with apt or a .deb shows up in the launcher too.",
-        ),
+        R.string.intro_s3_title,
+        R.string.intro_s3_body,
+        listOf(R.string.intro_s3_p1, R.string.intro_s3_p2),
     ),
     Slide(
         LauncherIcons.Keyboard,
-        "They behave like Android apps",
-        "Each app gets its own window and its own card in Recents, and can be pinned to your home " +
-            "screen next to everything else.",
-        listOf(
-            "The keyboard opens by itself when you tap a text field.",
-            "Clipboard works both ways, and sound plays through Android.",
-            "Scroll and pinch with your fingers, or switch to touchpad or mouse mode, where touch and hold right-clicks.",
-            "Swipe in from the edge for the window panel: right click, keys, Scale (bigger or smaller, live, kept per app), cast and USB.",
-        ),
+        R.string.intro_s4_title,
+        R.string.intro_s4_body,
+        listOf(R.string.intro_s4_p1, R.string.intro_s4_p2, R.string.intro_s4_p3, R.string.intro_s4_p4),
     ),
     Slide(
         LauncherIcons.Palette,
-        "Your phone's look, on Linux",
-        "Linux apps take your wallpaper's colors and follow dark mode, live: flip Android to dark " +
-            "and every open Linux app follows within seconds.",
-        listOf(
-            "Prefer a Linux theme? Import one in Settings → Appearance, and Linux apps and Tessera itself both wear it, colors and corners.",
-            "A white, rounded pointer in every app.",
-            "An app looks wrong themed? Hold its icon, Look and graphics, and leave it out.",
-        ),
+        R.string.intro_s5_title,
+        R.string.intro_s5_body,
+        listOf(R.string.intro_s5_p1, R.string.intro_s5_p2, R.string.intro_s5_p3),
     ),
     Slide(
         LauncherIcons.Monitor,
-        "Real GPU acceleration",
-        "On Snapdragon phones Tessera brings its own graphics driver, so apps get OpenGL and " +
-            "Vulkan with no setup.",
-        listOf(
-            "If something draws wrong, hold the app's icon and open Look and graphics.",
-            "Each fix is named after what you see: black blocks, flicker, missing parts.",
-        ),
+        R.string.intro_s6_title,
+        R.string.intro_s6_body,
+        listOf(R.string.intro_s6_p1, R.string.intro_s6_p2),
     ),
     Slide(
         Icons.Rounded.Lock,
-        "Every app in its own sandbox",
-        "An app only gets what you grant it: certain folders, the network, sound, a display, " +
-            "devices. Change any of it from the app's page.",
-        listOf("Tessera tells you honestly which permissions it can enforce and which are best-effort."),
+        R.string.intro_s7_title,
+        R.string.intro_s7_body,
+        listOf(R.string.intro_s7_p1),
     ),
     Slide(
         LauncherIcons.Folder,
-        "And the tools around them",
-        "The dock has more than apps.",
-        listOf(
-            "Files: your phone's storage and the Linux system side by side. Copy, compress, edit, open with any app, install a .deb.",
-            "Sessions: a task manager with every Linux process, live CPU and memory, and End task (tap twice to be sure).",
-            "PC trackpad, in the side menu: your phone becomes a trackpad and keyboard for a computer, over Bluetooth (or USB, with root).",
-        ),
+        R.string.intro_s8_title,
+        R.string.intro_s8_body,
+        listOf(R.string.intro_s8_p1, R.string.intro_s8_p2, R.string.intro_s8_p3),
     ),
     Slide(
         LauncherIcons.Spark,
-        "If something goes wrong",
-        "Running desktop Linux on a phone is not always tidy, so Tessera comes with a way to get " +
-            "help that knows how it works.",
-        listOf(
-            "Open the Claude Code shortcut and sign in with your own Anthropic account. It " +
-                "installs itself the first time.",
-            "It is given Tessera's architecture and its known problems, and it reads the logs of " +
-                "apps that just failed, so it can usually name the fix.",
-            "No account, or you'd rather use something else? Setup → Copy diagnostics puts the " +
-                "same notes and logs on your clipboard, ready to paste into any AI.",
-            "If it turns out to be a real bug, it will write the report and hand it to you to " +
-                "post. Nothing is ever sent anywhere without you.",
-        ),
+        R.string.intro_s9_title,
+        R.string.intro_s9_body,
+        listOf(R.string.intro_s9_p1, R.string.intro_s9_p2, R.string.intro_s9_p3, R.string.intro_s9_p4),
     ),
 )
 
@@ -165,13 +128,13 @@ fun IntroScreen(onDone: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Keeps the dots centred once Skip is gone on the last page.
-                if (last) Spacer(Modifier.width(1.dp)) else TextButton(onClick = onDone) { Text("Skip") }
+                if (last) Spacer(Modifier.width(1.dp)) else TextButton(onClick = onDone) { Text(stringResource(R.string.intro_skip)) }
                 Spacer(Modifier.weight(1f))
                 Dots(pager.currentPage, SLIDES.size)
                 Spacer(Modifier.weight(1f))
                 Button(onClick = {
                     if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                }) { Text(if (last) "Get started" else "Next") }
+                }) { Text(stringResource(if (last) R.string.intro_get_started else R.string.intro_next)) }
             }
         }
     }
@@ -192,13 +155,13 @@ private fun SlidePage(slide: Slide) {
         }
         Spacer(Modifier.height(28.dp))
         Text(
-            slide.title,
+            stringResource(slide.title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            slide.body,
+            stringResource(slide.body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -215,7 +178,7 @@ private fun SlidePage(slide: Slide) {
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            point,
+                            stringResource(point),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

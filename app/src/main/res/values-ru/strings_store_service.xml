@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- InstallQueue.kt -->
+    <string name="installq_status_starting">Запуск</string>
+    <string name="installq_status_stopped">остановлено</string>
+    <string name="installq_status_killed">процесс убит (сигнал 9), скорее всего, сработало ограничение Android на фоновые процессы; см. «Настройку»</string>
+    <string name="installq_status_signal_filter">остановлено фильтром системных вызовов Android (сигнал 31); пожалуйста, сообщите об этом и приложите диагностику (кнопка «Скопировать диагностику» в «Настройке»)</string>
+    <string name="installq_status_ended_signal">завершено по сигналу %1$d</string>
+    <string name="installq_error_apt_failed">apt завершился с кодом %1$d</string>
+    <string name="installq_error_couldnt_start">не удалось запустить</string>
+    <string name="installq_fallback_adding">Нет в источниках этой системы: %1$s. Добавляем источники Debian 13 для них</string>
+    <string name="installq_fallback_update_failed">Не удалось прочитать источники Debian; продолжаем без них</string>
+    <string name="installq_fallback_no_keyring">Связка ключей Debian отсутствует, поэтому её источники не добавить</string>
+    <string name="installq_skip_optional">Пропускаем %1$s: в этой системе нет такого пакета</string>
+    <string name="installq_retry_setup">Завершаем прерванную настройку пакетов и пробуем снова</string>
+    <string name="installq_apt_refreshing">Обновление списков пакетов</string>
+    <string name="installq_apt_preparing">Подготовка</string>
+    <string name="installq_apt_downloading">Скачивание</string>
+    <string name="installq_apt_installing">Установка</string>
+    <string name="installq_flatpak_installing">Установка</string>
+    <string name="installq_flatpak_updating">Обновление</string>
+    <string name="installq_flatpak_uninstalling">Удаление</string>
+    <string name="installq_flatpak_runtime">%1$s среды выполнения %2$s</string>
+    <string name="installq_flatpak_step_of">%1$d из %2$d</string>
+
+    <!-- MissingPackages.kt -->
+    <string name="missingpkg_command">программы %1$s</string>
+    <string name="missingpkg_python_module">модуля Python %1$s</string>
+    <string name="missingpkg_typelib">%1$s (интроспекция GObject)</string>
+    <string name="missingpkg_none_found">E: В Debian нет пакета для %1$s</string>
+    <string name="missingpkg_package_mark">Найдено в</string>
+    <string name="missingpkg_script_installing_apt_file">Устанавливаем apt-file, который ищет пакеты по их файлам</string>
+    <string name="missingpkg_script_downloading_lists">Скачиваем списки файлов всех пакетов Debian (несколько десятков МБ, не чаще раза в неделю)</string>
+    <string name="missingpkg_script_looking">Ищем пакет для %1$s</string>
+    <string name="missingpkg_script_installing_pkg">Устанавливаем %1$s</string>
+
+    <!-- StoreCatalog.kt -->
+    <string name="storecat_loading_catalog">Чтение каталога %1$s</string>
+    <string name="storecat_loading_icons">Загрузка значков %1$s</string>
+    <string name="storecat_http_error">Не удалось загрузить %1$s (HTTP %2$d)</string>
+
+    <!-- FlathubCatalog.kt -->
+    <string name="flathubcat_loading_catalog">Чтение каталога Flathub</string>
+    <string name="flathubcat_http_error">Не удалось загрузить %1$s (HTTP %2$d)</string>
+
+    <!-- Tar.kt -->
+    <string name="tar_truncated_header">неожиданный конец заголовка tar</string>
+    <string name="tar_truncated_entry">неожиданный конец записи tar</string>
+</resources>

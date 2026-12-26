@@ -3,6 +3,9 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
+
 /**
  * Root backend. Each launch gets its own mount namespace (and network namespace when network is
  * not granted), a minimal /dev, and runs as an unprivileged uid, so the manifest is enforced by
@@ -52,7 +55,7 @@ class ChrootBackend(
     }
 
     override fun buildFlatpakLaunch(app: PermissionManifest, session: Session, env: Map<String, String>): LaunchSpec {
-        val ref = requireNotNull(app.flatpak) { "${app.id} isn't a Flathub app" }
+        val ref = requireNotNull(app.flatpak) { AppStrings.get(R.string.chroot_not_flatpak, app.id) }
         val p = app.permissions
         val vars = linkedMapOf(
             "R" to paths.chrootRootfs.invariantSeparatorsPath,

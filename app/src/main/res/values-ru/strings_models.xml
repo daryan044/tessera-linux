@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HomeLayout.kt -->
+    <string name="homesort_default">По умолчанию</string>
+    <string name="homesort_name">От А до Я</string>
+    <string name="homesort_name_reversed">От Я до А</string>
+    <string name="homesort_recent">Недавние</string>
+    <string name="homesort_category">Категория</string>
+    <string name="homesort_manual">Ваш порядок</string>
+
+    <string name="homeiconsize_small">Маленькие</string>
+    <string name="homeiconsize_medium">Средние</string>
+    <string name="homeiconsize_large">Большие</string>
+
+    <string name="widgetkind_app">Приложение</string>
+    <string name="widgetkind_app_description">Запуск одного приложения</string>
+    <string name="widgetkind_running">Запущенные приложения</string>
+    <string name="widgetkind_running_description">Что сейчас открыто в Linux</string>
+    <string name="widgetkind_stats">Этот телефон</string>
+    <string name="widgetkind_stats_description">Память, хранилище и запущенные приложения</string>
+    <string name="widgetkind_command">Быстрая команда</string>
+    <string name="widgetkind_command_description">Запуск одного из ваших ярлыков</string>
+
+    <!-- Appearance.kt -->
+    <string name="colormode_system">Системная</string>
+    <string name="colormode_light">Светлая</string>
+    <string name="colormode_dark">Тёмная</string>
+
+    <!-- X11Window.kt -->
+    <string name="x11win_display_not_ready">Экран приложения ещё не готов</string>
+    <string name="x11win_cast_failed">Не удалось показать приложение на %1$s</string>
+    <string name="x11win_picture_failed">Не удалось использовать эту картинку</string>
+    <string name="x11win_new_folder">Новая папка</string>
+    <string name="x11win_dropped_file">Перетащенный файл</string>
+
+    <string name="x11win_usb_in_use">Доступно этому приложению</string>
+    <string name="x11win_usb_next_launch">Будет доступно после следующего запуска приложения</string>
+    <string name="x11win_usb_not_shared">Недоступно этому приложению</string>
+
+    <string name="x11win_touch_direct">Прямое касание</string>
+    <string name="x11win_touch_direct_detail">Как в приложении телефона: нажимайте, смахивайте для прокрутки, сводите пальцы для масштаба.</string>
+    <string name="x11win_touch_touchpad">Тачпад</string>
+    <string name="x11win_touch_touchpad_detail">Экран становится тачпадом: двигайте указатель, нажимайте для клика, прокручивайте двумя пальцами.</string>
+    <string name="x11win_touch_simulated">Сенсорная мышь</string>
+    <string name="x11win_touch_simulated_detail">Нажатие — клик в месте касания, проведите пальцем — перетаскивание. Для приложений без поддержки касаний.</string>
+
+    <string name="x11win_back_keyboard">Показать клавиатуру</string>
+    <string name="x11win_back_keyboard_detail">Открывает клавиатуру телефона; «Назад» снова её закрывает</string>
+    <string name="x11win_back_escape">Esc</string>
+    <string name="x11win_back_escape_detail">Закрывает меню, диалоги и всплывающие окна в большинстве приложений</string>
+    <string name="x11win_back_browser">Клавиша «Назад»</string>
+    <string name="x11win_back_browser_detail">Клавиша «Назад» на клавиатуре: возвращает назад в браузерах, файловых менеджерах и Steam</string>
+
+    <string name="x11win_title_bars_small">Маленькие</string>
+    <string name="x11win_title_bars_medium">Средние</string>
+    <string name="x11win_title_bars_large">Большие</string>
+    <string name="x11win_title_bars_own">Ваша тема xfwm4</string>
+</resources>

@@ -8,6 +8,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
 import kotlinx.coroutines.CoroutineScope
@@ -50,21 +52,27 @@ data class RunningSession(
     /** "Running", "Stopped", "Killed by user" or "Exited (code)". */
     val statusLabel: String
         get() = when {
-            running && endedBy != null -> "Stopping"
-            running -> "Running"
+            running && endedBy != null -> AppStrings.get(R.string.sessionmgr_status_stopping)
+            running -> AppStrings.get(R.string.sessionmgr_status_running)
             endedBy != null -> endedBy.label
-            else -> "Exited ($exitCode)"
+            else -> AppStrings.get(R.string.sessionmgr_status_exited, exitCode ?: 0)
         }
 
     /** What it printed, for Logs: a terminal app's whole transcript, a GUI app's output tail. */
     val log: String get() = terminal?.emulator?.screen?.transcriptText ?: output
 }
 
-enum class EndReason(val label: String) {
+enum class EndReason {
     /** Stop button, notification's Stop all, or dismissing the card. */
-    STOPPED("Stopped"),
+    STOPPED,
     /** The app's card was swiped away in Recents. */
-    CLOSED_FROM_RECENTS("Killed by user"),
+    CLOSED_FROM_RECENTS;
+
+    val label: String
+        get() = when (this) {
+            STOPPED -> AppStrings.get(R.string.sessionmgr_end_stopped)
+            CLOSED_FROM_RECENTS -> AppStrings.get(R.string.sessionmgr_end_killed)
+        }
 }
 
 /** Owns launched processes; lives in [com.daryan.tessera.LauncherContainer]. */
@@ -302,8 +310,8 @@ class SessionManager(
                 diagnostics?.recordSession(app, session, backend.name, code, output)
             } catch (e: Exception) {
                 Log.w(TAG, "GUI session ${session.id} failed", e)
-                update(session.id) { it.copy(output = "Couldn't start: ${e.message}", exitCode = -1) }
-                diagnostics?.recordSession(app, session, backend.name, -1, "Couldn't start: ${e.stackTraceToString()}")
+                update(session.id) { it.copy(output = AppStrings.get(R.string.sessionmgr_couldnt_start, e.message.orEmpty()), exitCode = -1) }
+                diagnostics?.recordSession(app, session, backend.name, -1, AppStrings.get(R.string.sessionmgr_couldnt_start, e.stackTraceToString()))
             } finally {
                 windowReports.remove(session.id)?.stopWatching()
                 mediaControls.clear(session.id)
@@ -336,7 +344,7 @@ class SessionManager(
                 while (!published.isFile) kotlinx.coroutines.delay(100)
                 true
             }
-            checkNotNull(ready) { "the session didn't start" }
+            checkNotNull(ready) { AppStrings.get(R.string.sessionmgr_session_didnt_start) }
             val shared = published.readLines().mapNotNull { line ->
                 line.indexOf('=').takeIf { it > 0 }?.let { line.substring(0, it) to line.substring(it + 1) }
             }.toMap().filterKeys { it in FLATPAK_SHARED_ENV }
@@ -350,7 +358,7 @@ class SessionManager(
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "Flathub app ${app.id} couldn't start", e)
-            update(session.id) { it.copy(output = it.output + "\nCouldn't start ${app.name}: ${e.message}") }
+            update(session.id) { it.copy(output = it.output + "\n" + AppStrings.get(R.string.sessionmgr_couldnt_start_app, app.name, e.message.orEmpty())) }
             127
         }
         runCatching { exit.writeText("$code") }
@@ -637,7 +645,7 @@ class SessionManager(
                 Pty.waitFor(pid[0])
             }.onFailure { e ->
                 Log.w(TAG, "Flathub app ${app.id} couldn't start in ${running.session.id}", e)
-                update(sessionId) { it.copy(output = it.output + "\nCouldn't start ${app.name}: ${e.message}") }
+                update(sessionId) { it.copy(output = it.output + "\n" + AppStrings.get(R.string.sessionmgr_couldnt_start_app, app.name, e.message.orEmpty())) }
             }
         }
         return true
@@ -681,7 +689,7 @@ class SessionManager(
 
         override fun onCopyTextToClipboard(session: TerminalSession, text: String?) {
             context.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("Terminal", text ?: return))
+                .setPrimaryClip(ClipData.newPlainText(AppStrings.get(R.string.sessionmgr_clip_terminal), text ?: return))
         }
 
         override fun onPasteTextFromClipboard(session: TerminalSession?) {

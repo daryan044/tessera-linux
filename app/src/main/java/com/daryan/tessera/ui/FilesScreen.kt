@@ -18,6 +18,7 @@ import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -142,6 +143,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -149,6 +152,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ConfigFile
 import com.daryan.tessera.container.ConfigKind
 import com.daryan.tessera.container.ConfigStore
@@ -227,7 +231,7 @@ fun FilesTopBar(
             val last = remember { mutableIntStateOf(count) }
             SideEffect { if (count > 0) last.intValue = count }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = { b.selection = emptySet() }) { Icon(Icons.Rounded.Close, "Clear selection") } },
+                navigationIcon = { IconButton(onClick = { b.selection = emptySet() }) { Icon(Icons.Rounded.Close, stringResource(R.string.files_clear_selection)) } },
                 title = {
                     AnimatedContent(
                         targetState = if (count > 0) count else last.intValue,
@@ -237,41 +241,41 @@ fun FilesTopBar(
                                 .togetherWith(slideOutVertically(motion.fastSpatialSpec()) { if (up) -it else it } + fadeOut(motion.fastEffectsSpec()))
                         },
                         label = "selectedCount",
-                    ) { n -> Text("$n selected") }
+                    ) { n -> Text(pluralStringResource(R.plurals.files_selected_count, n, n)) }
                 },
                 actions = {
-                    IconButton(onClick = b::selectAll) { Icon(LauncherIcons.SelectAll, "Select all") }
-                    IconButton(onClick = { b.copySelection(cut = false); onMessage("Copied. Open a folder and paste") }) { Icon(LauncherIcons.Copy, "Copy") }
-                    IconButton(onClick = { b.copySelection(cut = true); onMessage("Cut. Open a folder and paste") }) { Icon(LauncherIcons.Cut, "Cut") }
-                    IconButton(onClick = { ui.dialog = FilesDialog.Delete(selected) }) { Icon(Icons.Rounded.Delete, "Delete") }
+                    IconButton(onClick = b::selectAll) { Icon(LauncherIcons.SelectAll, stringResource(R.string.files_select_all)) }
+                    IconButton(onClick = { b.copySelection(cut = false); onMessage(context.getString(R.string.files_copied_hint)) }) { Icon(LauncherIcons.Copy, stringResource(R.string.action_copy)) }
+                    IconButton(onClick = { b.copySelection(cut = true); onMessage(context.getString(R.string.files_cut_hint)) }) { Icon(LauncherIcons.Cut, stringResource(R.string.files_cut)) }
+                    IconButton(onClick = { ui.dialog = FilesDialog.Delete(selected) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                     Box {
-                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, "More") }
+                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.files_more)) }
                         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                             val one = selected.singleOrNull()
                             if (one != null) {
-                                MenuItem("Rename", Icons.Rounded.Edit) { more = false; ui.dialog = FilesDialog.Rename(one) }
-                                MenuItem("Properties", Icons.Rounded.Info) { more = false; ui.dialog = FilesDialog.Properties(one) }
+                                MenuItem(stringResource(R.string.action_rename), Icons.Rounded.Edit) { more = false; ui.dialog = FilesDialog.Rename(one) }
+                                MenuItem(stringResource(R.string.files_properties), Icons.Rounded.Info) { more = false; ui.dialog = FilesDialog.Properties(one) }
                             }
                             if (selected.any { !it.isDir }) {
-                                MenuItem("Share", Icons.Rounded.Share) {
+                                MenuItem(stringResource(R.string.action_share), Icons.Rounded.Share) {
                                     more = false
                                     scope.launch {
-                                        ui.busy = "Getting files ready"
+                                        ui.busy = context.getString(R.string.files_getting_ready)
                                         runCatching { b.export(selected) }
                                             .onSuccess { share(context, it, onMessage) }
-                                            .onFailure { onMessage(it.message ?: "Couldn't share") }
+                                            .onFailure { onMessage(it.message ?: context.getString(R.string.files_share_failed)) }
                                         ui.busy = null
                                     }
                                 }
                             }
-                            MenuItem("Compress", LauncherIcons.Archive) { more = false; ui.dialog = FilesDialog.Compress(selected) }
-                            MenuItem("Copy path", LauncherIcons.Link) {
+                            MenuItem(stringResource(R.string.files_compress), LauncherIcons.Archive) { more = false; ui.dialog = FilesDialog.Compress(selected) }
+                            MenuItem(stringResource(R.string.files_copy_path), LauncherIcons.Link) {
                                 more = false
                                 copyText(context, selected.joinToString("\n") { it.path })
-                                onMessage(if (selected.size == 1) "Path copied" else "Paths copied")
+                                onMessage(context.getString(if (selected.size == 1) R.string.files_path_copied else R.string.files_paths_copied))
                             }
                             if (one?.isDir == true) {
-                                MenuItem("Open terminal here", LauncherIcons.Terminal) { more = false; onTerminalHere(one.path) }
+                                MenuItem(stringResource(R.string.files_open_terminal_here), LauncherIcons.Terminal) { more = false; onTerminalHere(one.path) }
                             }
                         }
                     }
@@ -282,13 +286,13 @@ fun FilesTopBar(
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = b::closeSearch) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close search") } },
+                navigationIcon = { IconButton(onClick = b::closeSearch) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.files_close_search)) } },
                 title = {
                     val q = b.query.orEmpty()
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (q.isEmpty()) {
                             Text(
-                                "Search ${b.dir.substringAfterLast('/').ifEmpty { "/" }}",
+                                stringResource(R.string.files_search_placeholder, b.dir.substringAfterLast('/').ifEmpty { "/" }),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -305,16 +309,17 @@ fun FilesTopBar(
                     }
                 },
                 actions = {
-                    if (!b.query.isNullOrEmpty()) IconButton(onClick = { b.search("") }) { Icon(Icons.Rounded.Close, "Clear") }
+                    if (!b.query.isNullOrEmpty()) IconButton(onClick = { b.search("") }) { Icon(Icons.Rounded.Close, stringResource(R.string.files_clear)) }
                 },
             )
         }
         BarMode.BROWSE -> {
             var more by remember { mutableStateOf(false) }
             TopAppBar(
-                navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Rounded.Menu, "Configuration") } },
+                navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Rounded.Menu, stringResource(R.string.files_menu)) } },
                 title = {
-                    val title = if (inFolder) prettyName(b.dir, b.dir.substringAfterLast('/').ifEmpty { "Linux" }) else "Files"
+                    val fallbackName = stringResource(R.string.files_section_linux)
+                    val title = if (inFolder) prettyName(context, b.dir, b.dir.substringAfterLast('/').ifEmpty { fallbackName }) else stringResource(R.string.files_title)
                     AnimatedContent(
                         targetState = title,
                         transitionSpec = {
@@ -324,10 +329,10 @@ fun FilesTopBar(
                         label = "folderTitle",
                     ) { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 },
-                subtitle = { Text(if (inFolder) prettyPath(b.dir) else "Android and Linux", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                subtitle = { Text(if (inFolder) prettyPath(context, b.dir) else stringResource(R.string.files_subtitle_android_linux), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (inFolder) {
-                        IconButton(onClick = b::openSearch) { Icon(LauncherIcons.Search, "Search") }
+                        IconButton(onClick = b::openSearch) { Icon(LauncherIcons.Search, stringResource(R.string.files_search)) }
                         IconButton(onClick = { b.showAs(if (b.view == FileView.LIST) FileView.GRID else FileView.LIST) }) {
                             AnimatedContent(
                                 targetState = b.view,
@@ -337,16 +342,16 @@ fun FilesTopBar(
                                 },
                                 label = "viewToggle",
                             ) { v ->
-                                if (v == FileView.LIST) Icon(LauncherIcons.Grid, "Show as grid") else Icon(LauncherIcons.Rows, "Show as list")
+                                if (v == FileView.LIST) Icon(LauncherIcons.Grid, stringResource(R.string.files_show_as_grid)) else Icon(LauncherIcons.Rows, stringResource(R.string.files_show_as_list))
                             }
                         }
                     }
                     Box {
-                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, "More") }
+                        IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.files_more)) }
                         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                             if (inFolder) {
                                 Text(
-                                    "Sort by",
+                                    stringResource(R.string.files_sort_by),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -359,23 +364,23 @@ fun FilesTopBar(
                                     )
                                 }
                                 HorizontalDivider()
-                                CheckItem("Folders first", b.foldersFirst) { b.groupFolders(it) }
+                                CheckItem(stringResource(R.string.files_folders_first), b.foldersFirst) { b.groupFolders(it) }
                             }
-                            CheckItem("Show hidden files", b.showHidden) { b.showHiddenFiles(it) }
-                            CheckItem(if (realRoot) "Browse as root" else "Browse as root (PRoot)", b.root) { more = false; b.useRoot(it) }
+                            CheckItem(stringResource(R.string.files_show_hidden), b.showHidden) { b.showHiddenFiles(it) }
+                            CheckItem(stringResource(if (realRoot) R.string.files_browse_as_root else R.string.files_browse_as_root_proot), b.root) { more = false; b.useRoot(it) }
                             if (inFolder) {
                                 HorizontalDivider()
                                 val marked = b.dir in b.bookmarks
-                                MenuItem(if (marked) "Remove bookmark" else "Bookmark this folder", LauncherIcons.Bookmark) {
+                                MenuItem(stringResource(if (marked) R.string.files_remove_bookmark else R.string.files_bookmark_folder), LauncherIcons.Bookmark) {
                                     more = false
                                     b.toggleBookmark()
-                                    onMessage(if (marked) "Bookmark removed" else "Added to Places")
+                                    onMessage(context.getString(if (marked) R.string.files_bookmark_removed else R.string.files_added_to_places))
                                 }
-                                MenuItem("Open terminal here", LauncherIcons.Terminal) { more = false; onTerminalHere(b.dir) }
-                                MenuItem("Copy path", LauncherIcons.Link) { more = false; copyText(context, b.dir); onMessage("Path copied") }
+                                MenuItem(stringResource(R.string.files_open_terminal_here), LauncherIcons.Terminal) { more = false; onTerminalHere(b.dir) }
+                                MenuItem(stringResource(R.string.files_copy_path), LauncherIcons.Link) { more = false; copyText(context, b.dir); onMessage(context.getString(R.string.files_path_copied)) }
                             }
-                            MenuItem("Go to folder…", LauncherIcons.Folder) { more = false; ui.dialog = FilesDialog.GoTo }
-                            if (inFolder) MenuItem("Refresh", Icons.Rounded.Refresh) { more = false; b.reload() }
+                            MenuItem(stringResource(R.string.files_go_to_folder), LauncherIcons.Folder) { more = false; ui.dialog = FilesDialog.GoTo }
+                            if (inFolder) MenuItem(stringResource(R.string.action_refresh), Icons.Rounded.Refresh) { more = false; b.reload() }
                         }
                     }
                 },
@@ -421,7 +426,7 @@ fun FilesScreen(
         val path = pendingPlace
         pendingPlace = null
         if (path != null) {
-            if (result.values.all { it }) b.open(path) else onMessage("Allow storage access to see the phone's files")
+            if (result.values.all { it }) b.open(path) else onMessage(context.getString(R.string.files_storage_permission_denied))
         }
     }
     val openPlace: (String) -> Unit = { path ->
@@ -444,13 +449,15 @@ fun FilesScreen(
     }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) b.import(uris) { onMessage(it ?: "Added ${uris.size} from the phone") }
+        if (uris.isNotEmpty()) b.import(uris) {
+            onMessage(it ?: context.resources.getQuantityString(R.plurals.files_added_from_phone, uris.size, uris.size))
+        }
     }
 
     val openEntry: (FileEntry) -> Unit = { e ->
         when {
             e.isDir -> b.open(e.path)
-            e.broken -> onMessage("${e.name} points to ${e.linkTarget}, which isn't there")
+            e.broken -> onMessage(context.getString(R.string.files_broken_link_message, e.name, e.linkTarget.orEmpty()))
             else -> ui.opening = e
         }
     }
@@ -473,7 +480,7 @@ fun FilesScreen(
                 FilterChip(
                     selected = b.deepSearch,
                     onClick = { b.setDeep(!b.deepSearch) },
-                    label = { Text("Include subfolders") },
+                    label = { Text(stringResource(R.string.files_include_subfolders)) },
                     leadingIcon = if (b.deepSearch) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
                 )
                 AnimatedVisibility(b.searching, enter = fadeIn(motion.defaultEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec())) {
@@ -481,7 +488,7 @@ fun FilesScreen(
                         Spacer(Modifier.width(12.dp))
                         LoadingIndicator(Modifier.size(24.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Searching", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.files_searching), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -510,7 +517,7 @@ fun FilesScreen(
                         LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                     }
                 }
-                if (op != null) TextButton(onClick = b::cancelOperation) { Text("Stop") } else Spacer(Modifier.height(48.dp))
+                if (op != null) TextButton(onClick = b::cancelOperation) { Text(stringResource(R.string.action_stop)) } else Spacer(Modifier.height(48.dp))
             }
         }
 
@@ -552,10 +559,22 @@ fun FilesScreen(
                     exit = slideOutVertically(motion.fastSpatialSpec()) { it * 2 } + fadeOut(motion.fastEffectsSpec()),
                 ) {
                     shownClip.value?.let { c ->
+                        val pasteText = if (c.paths.size == 1) {
+                            stringResource(
+                                if (c.cut) R.string.files_move_name else R.string.files_copy_name,
+                                c.paths[0].substringAfterLast('/'),
+                            )
+                        } else {
+                            pluralStringResource(
+                                if (c.cut) R.plurals.files_move_items else R.plurals.files_copy_items,
+                                c.paths.size,
+                                c.paths.size,
+                            )
+                        }
                         PasteBar(
-                            text = "${if (c.cut) "Move" else "Copy"} ${if (c.paths.size == 1) c.paths[0].substringAfterLast('/') else "${c.paths.size} items"}",
+                            text = pasteText,
                             onCancel = { b.clip = null },
-                            onPaste = { b.paste { onMessage(it ?: if (c.cut) "Moved" else "Copied") } },
+                            onPaste = { b.paste { onMessage(it ?: context.getString(if (c.cut) R.string.files_moved else R.string.files_copied)) } },
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     }
@@ -624,24 +643,24 @@ private fun NewButton(ui: FilesUi, onImport: () -> Unit) {
         button = {
             ToggleFloatingActionButton(checked = open, onCheckedChange = { open = it }) {
                 val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) Icons.Rounded.Close else Icons.Rounded.Add } }
-                Icon(icon, if (open) "Close" else "New", modifier = Modifier.animateIcon({ checkedProgress }))
+                Icon(icon, if (open) stringResource(R.string.action_close) else stringResource(R.string.files_new), modifier = Modifier.animateIcon({ checkedProgress }))
             }
         },
     ) {
         FloatingActionButtonMenuItem(
             onClick = { open = false; onImport() },
             icon = { Icon(LauncherIcons.Upload, null) },
-            text = { Text("Add from the phone") },
+            text = { Text(stringResource(R.string.files_add_from_phone)) },
         )
         FloatingActionButtonMenuItem(
             onClick = { open = false; ui.dialog = FilesDialog.NewFile },
             icon = { Icon(LauncherIcons.File, null) },
-            text = { Text("New file") },
+            text = { Text(stringResource(R.string.files_new_file)) },
         )
         FloatingActionButtonMenuItem(
             onClick = { open = false; ui.dialog = FilesDialog.NewFolder },
             icon = { Icon(LauncherIcons.NewFolder, null) },
-            text = { Text("New folder") },
+            text = { Text(stringResource(R.string.files_new_folder)) },
         )
     }
 }
@@ -659,8 +678,8 @@ private fun PasteBar(text: String, onCancel: () -> Unit, onPaste: () -> Unit, mo
             Icon(LauncherIcons.Paste, null, Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
             Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text("Cancel", color = MaterialTheme.colorScheme.inverseOnSurface) }
-            FilledTonalButton(onClick = onPaste) { Text("Paste here") }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.inverseOnSurface) }
+            FilledTonalButton(onClick = onPaste) { Text(stringResource(R.string.files_paste_here)) }
         }
     }
 }
@@ -668,15 +687,16 @@ private fun PasteBar(text: String, onCancel: () -> Unit, onPaste: () -> Unit, mo
 /** The folder's path as tappable steps, from the place it's in; new steps grow in. */
 @Composable
 private fun PathBar(b: FileBrowser, onOpen: (String) -> Unit) {
+    val context = LocalContext.current
     val motion = MaterialTheme.motionScheme
-    val crumbs = remember(b.dir, b.storage) { crumbs(b.dir, b.storage) }
+    val crumbs = remember(b.dir, b.storage, context) { crumbs(context, b.dir, b.storage) }
     val scroll = rememberScrollState()
     LaunchedEffect(b.dir) { scroll.animateScrollTo(scroll.maxValue, motion.defaultSpatialSpec()) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 8.dp, vertical = 2.dp),
     ) {
-        Crumb("Places", Icons.Rounded.Home, current = false) { onOpen(FileBrowser.PLACES) }
+        Crumb(stringResource(R.string.files_places), Icons.Rounded.Home, current = false) { onOpen(FileBrowser.PLACES) }
         crumbs.forEachIndexed { i, (title, path) ->
             key(path) {
                 val appear = remember { MutableTransitionState(false) }.apply { targetState = true }
@@ -728,9 +748,13 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
     val detail: (Place) -> String = { p ->
         if (p.kind == PlaceKind.USB || p.kind == PlaceKind.SD_CARD) {
             b.space(android = true, path = p.path)?.let {
-                "${Formatter.formatShortFileSize(context, it.free)} free of ${Formatter.formatShortFileSize(context, it.total)}"
+                context.getString(
+                    R.string.files_free_of,
+                    Formatter.formatShortFileSize(context, it.free),
+                    Formatter.formatShortFileSize(context, it.total),
+                )
             } ?: p.path
-        } else prettyPath(p.path)
+        } else prettyPath(context, p.path)
     }
     val places = b.places()
     var removing by remember { mutableStateOf<Place?>(null) }
@@ -743,19 +767,19 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
         val linux = places.filter { !it.android && it.kind != PlaceKind.BOOKMARK && it.kind != PlaceKind.SYSTEM }
         val marks = places.filter { it.kind == PlaceKind.BOOKMARK }
         // Each step rises in a beat after the one above it.
-        item { Section("Android", "The phone's own storage", Modifier.rise(0)) }
-        item { SpaceCard("Phone storage", b.space(android = true), LauncherIcons.Phone, Modifier.rise(1)) { onOpen(FileBrowser.PHONE) } }
+        item { Section(stringResource(R.string.files_section_android), stringResource(R.string.files_section_android_detail), Modifier.rise(0)) }
+        item { SpaceCard(stringResource(R.string.files_phone_storage), b.space(android = true), LauncherIcons.Phone, Modifier.rise(1)) { onOpen(FileBrowser.PHONE) } }
         item { PlaceGroup(android, onOpen, first = 2, detail = detail) }
-        item { Section("Linux", "Debian, as your apps see it", Modifier.rise(2 + android.size)) }
-        item { SpaceCard("Linux system", b.space(android = false), LauncherIcons.Drive, Modifier.rise(3 + android.size)) { onOpen("/") } }
+        item { Section(stringResource(R.string.files_section_linux), stringResource(R.string.files_section_linux_detail), Modifier.rise(2 + android.size)) }
+        item { SpaceCard(stringResource(R.string.files_linux_system), b.space(android = false), LauncherIcons.Drive, Modifier.rise(3 + android.size)) { onOpen("/") } }
         item { PlaceGroup(linux, onOpen, first = 4 + android.size) }
         if (marks.isNotEmpty()) {
-            item { Section("Bookmarks", "Hold one to remove it", Modifier.rise(4 + android.size + linux.size)) }
+            item { Section(stringResource(R.string.files_section_bookmarks), stringResource(R.string.files_section_bookmarks_detail), Modifier.rise(4 + android.size + linux.size)) }
             item { PlaceGroup(marks, onOpen, first = 5 + android.size + linux.size, onLongClick = { removing = it }) }
         }
         item {
             Text(
-                "Android's folders are the same ones apps see when you share them in an app's permissions.",
+                stringResource(R.string.files_android_folders_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
@@ -765,10 +789,10 @@ private fun PlacesPage(b: FileBrowser, bottom: androidx.compose.ui.unit.Dp, onOp
     removing?.let { p ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            title = { Text("Remove bookmark?") },
+            title = { Text(stringResource(R.string.files_remove_bookmark_title)) },
             text = { Text(p.path) },
-            confirmButton = { TextButton(onClick = { b.toggleBookmark(p.path); removing = null }) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { b.toggleBookmark(p.path); removing = null }) { Text(stringResource(R.string.action_remove)) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -806,7 +830,11 @@ private fun SpaceCard(title: String, space: com.daryan.tessera.files.Space?, ico
                 LinearProgressIndicator(progress = { used }, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "${Formatter.formatShortFileSize(context, space.free)} free of ${Formatter.formatShortFileSize(context, space.total)}",
+                    stringResource(
+                        R.string.files_free_of,
+                        Formatter.formatShortFileSize(context, space.free),
+                        Formatter.formatShortFileSize(context, space.total),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -821,8 +849,9 @@ private fun PlaceGroup(
     onOpen: (String) -> Unit,
     first: Int,
     onLongClick: ((Place) -> Unit)? = null,
-    detail: (Place) -> String = { prettyPath(it.path) },
+    detail: ((Place) -> String)? = null,
 ) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 2.dp)) {
         places.forEachIndexed { i, p ->
             val last = i == places.lastIndex
@@ -847,7 +876,7 @@ private fun PlaceGroup(
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(p.title, style = MaterialTheme.typography.bodyLarge)
-                    Text(detail(p), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(detail?.invoke(p) ?: prettyPath(context, p.path), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -914,7 +943,7 @@ private fun FileList(b: FileBrowser, items: List<FileEntry>, bottom: androidx.co
                 Column(Modifier.weight(1f)) {
                     Text(e.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (deep) prettyPath(e.path.substringBeforeLast('/').ifEmpty { "/" }) else details(context, e),
+                        if (deep) prettyPath(context, e.path.substringBeforeLast('/').ifEmpty { "/" }) else details(context, e),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -1037,7 +1066,7 @@ private fun FileIcon(b: FileBrowser, e: FileEntry, size: androidx.compose.ui.uni
         }
         if (e.isLink && !selected) {
             Icon(
-                LauncherIcons.Link, "Link",
+                LauncherIcons.Link, stringResource(R.string.files_link),
                 tint = if (e.broken) colors.error else fg,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(size * 0.3f)
                     .clip(CircleShape).background(bg).padding(1.dp),
@@ -1087,9 +1116,9 @@ private fun fileIcon(e: FileEntry): ImageVector = when {
 private fun details(context: Context, e: FileEntry): String {
     val date = DateUtils.getRelativeTimeSpanString(e.modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
     return when {
-        e.broken -> "Broken link to ${e.linkTarget}"
-        e.isLink -> "Link to ${e.linkTarget}"
-        e.isDir -> "Folder · $date"
+        e.broken -> context.getString(R.string.files_broken_link_to, e.linkTarget.orEmpty())
+        e.isLink -> context.getString(R.string.files_link_to, e.linkTarget.orEmpty())
+        e.isDir -> context.getString(R.string.files_folder_date, date)
         else -> "${Formatter.formatShortFileSize(context, e.size)} · $date"
     }
 }
@@ -1103,13 +1132,13 @@ private fun ErrorState(b: FileBrowser, error: String) {
     ) {
         Icon(LauncherIcons.Folder, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(16.dp))
-        Text("Couldn't open this folder", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.files_folder_open_failed), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(error, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = b::reload) { Text("Try again") }
-            if (!b.root && "denied" in error.lowercase()) FilledTonalButton(onClick = { b.useRoot(true) }) { Text("Browse as root") }
+            TextButton(onClick = b::reload) { Text(stringResource(R.string.files_try_again)) }
+            if (!b.root && "denied" in error.lowercase()) FilledTonalButton(onClick = { b.useRoot(true) }) { Text(stringResource(R.string.files_browse_as_root)) }
         }
     }
 }
@@ -1126,14 +1155,14 @@ private fun EmptyState(b: FileBrowser) {
         val hidden = !b.showHidden && b.entries.any { it.hidden }
         Text(
             when {
-                b.query != null && b.searching -> "Searching…"
-                b.query != null -> "Nothing matches"
-                hidden -> "Only hidden files here"
-                else -> "This folder is empty"
+                b.query != null && b.searching -> stringResource(R.string.files_searching)
+                b.query != null -> stringResource(R.string.files_nothing_matches)
+                hidden -> stringResource(R.string.files_only_hidden)
+                else -> stringResource(R.string.files_folder_empty)
             },
             style = MaterialTheme.typography.titleMedium,
         )
-        if (hidden && b.query == null) TextButton(onClick = { b.showHiddenFiles(true) }) { Text("Show hidden files") }
+        if (hidden && b.query == null) TextButton(onClick = { b.showHiddenFiles(true) }) { Text(stringResource(R.string.files_show_hidden)) }
     }
 }
 
@@ -1141,55 +1170,61 @@ private fun EmptyState(b: FileBrowser) {
 
 @Composable
 fun FilesDialogs(b: FileBrowser, ui: FilesUi, onMessage: (String) -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val close = { ui.dialog = null }
     when (val d = ui.dialog) {
         null -> {}
-        FilesDialog.NewFolder -> NameDialog("New folder", "", "Create", close) { name ->
+        FilesDialog.NewFolder -> NameDialog(R.string.files_new_folder, "", R.string.files_create, close) { name ->
             scope.launch { b.newFolder(name)?.let(onMessage) }
         }
-        FilesDialog.NewFile -> NameDialog("New file", "", "Create", close) { name ->
+        FilesDialog.NewFile -> NameDialog(R.string.files_new_file, "", R.string.files_create, close) { name ->
             scope.launch { b.newFile(name)?.let(onMessage) }
         }
-        FilesDialog.GoTo -> NameDialog("Go to folder", if (b.dir == FileBrowser.PLACES) "/" else b.dir, "Go", close, label = "Path") { path ->
+        FilesDialog.GoTo -> NameDialog(R.string.files_go_to_folder_title, if (b.dir == FileBrowser.PLACES) "/" else b.dir, R.string.files_go, close, label = R.string.files_path_label, allowPath = true) { path ->
             b.open(path.trim().trimEnd('/').ifEmpty { "/" }.let { if (it.startsWith("/")) it else "/$it" })
         }
-        is FilesDialog.Rename -> NameDialog("Rename", d.entry.name, "Rename", close) { name ->
+        is FilesDialog.Rename -> NameDialog(R.string.action_rename, d.entry.name, R.string.action_rename, close) { name ->
             if (name != d.entry.name) scope.launch { b.rename(d.entry, name)?.let(onMessage) }
         }
         is FilesDialog.Delete -> AlertDialog(
             onDismissRequest = close,
             icon = { Icon(Icons.Rounded.Delete, null) },
-            title = { Text(if (d.entries.size == 1) "Delete ${d.entries[0].name}?" else "Delete ${d.entries.size} items?") },
+            title = {
+                Text(
+                    if (d.entries.size == 1) stringResource(R.string.files_delete_title_one, d.entries[0].name)
+                    else pluralStringResource(R.plurals.files_delete_title_many, d.entries.size, d.entries.size),
+                )
+            },
             text = {
                 Text(
-                    if (d.entries.any { it.isDir }) "Folders go with everything in them. This can't be undone."
-                    else "This can't be undone.",
+                    if (d.entries.any { it.isDir }) stringResource(R.string.files_delete_folders_note)
+                    else stringResource(R.string.files_delete_note),
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     close()
-                    b.delete(d.entries) { onMessage(it ?: "Deleted") }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    b.delete(d.entries) { onMessage(it ?: context.getString(R.string.files_deleted)) }
+                }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.action_cancel)) } },
         )
         is FilesDialog.Compress -> CompressDialog(b, d.entries, close) { name, format ->
-            b.compress(d.entries, name, format) { onMessage(it ?: "Compressed") }
+            b.compress(d.entries, name, format) { onMessage(it ?: context.getString(R.string.files_compressed)) }
         }
         is FilesDialog.Extract -> AlertDialog(
             onDismissRequest = close,
             icon = { Icon(LauncherIcons.Archive, null) },
             title = { Text(d.entry.name) },
-            text = { Text("Unpack it into a new folder next to it?") },
+            text = { Text(stringResource(R.string.files_extract_question)) },
             confirmButton = {
                 TextButton(onClick = {
                     close()
-                    b.extract(d.entry) { onMessage(it ?: "Extracted") }
-                }) { Text("Extract") }
+                    b.extract(d.entry) { onMessage(it ?: context.getString(R.string.files_extracted)) }
+                }) { Text(stringResource(R.string.files_extract)) }
             },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.action_cancel)) } },
         )
         is FilesDialog.Properties -> PropertiesDialog(b, d.entry, close, onMessage)
     }
@@ -1197,42 +1232,44 @@ fun FilesDialogs(b: FileBrowser, ui: FilesUi, onMessage: (String) -> Unit) {
 
 @Composable
 private fun NameDialog(
-    title: String,
+    @StringRes title: Int,
     initial: String,
-    confirm: String,
+    @StringRes confirm: Int,
     onDismiss: () -> Unit,
-    label: String = "Name",
+    @StringRes label: Int = R.string.files_name_label,
+    allowPath: Boolean = false,
     onDone: (String) -> Unit,
 ) {
     var text by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(initial, androidx.compose.ui.text.TextRange(0, initial.substringBeforeLast('.').takeIf { '.' in initial && !initial.startsWith('.') }?.length ?: initial.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    val valid = text.text.isNotBlank() && (label == "Path" || ('/' !in text.text && text.text != "." && text.text != ".."))
+    val valid = text.text.isNotBlank() && (allowPath || ('/' !in text.text && text.text != "." && text.text != ".."))
     val submit = { if (valid) { onDismiss(); onDone(text.text.trim()) } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(stringResource(title)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                label = { Text(label) },
+                label = { Text(stringResource(label)) },
                 isError = text.text.isNotEmpty() && !valid,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier.focusRequester(focus),
             )
         },
-        confirmButton = { TextButton(enabled = valid, onClick = submit) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(enabled = valid, onClick = submit) { Text(stringResource(confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
 @Composable
 private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: () -> Unit, onDone: (String, ArchiveFormat) -> Unit) {
+    val defaultArchiveName = stringResource(R.string.files_default_archive_name)
     val initial = if (entries.size == 1) entries[0].name.substringBeforeLast('.').ifEmpty { entries[0].name }
-    else b.dir.substringAfterLast('/').ifEmpty { "archive" }
+    else b.dir.substringAfterLast('/').ifEmpty { defaultArchiveName }
     var name by remember { mutableStateOf(initial) }
     var format by remember { mutableStateOf(ArchiveFormat.TAR_GZ) }
     var zip by remember { mutableStateOf(false) }
@@ -1240,14 +1277,14 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(LauncherIcons.Archive, null) },
-        title = { Text("Compress") },
+        title = { Text(stringResource(R.string.files_compress)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.files_name_label)) },
                     suffix = { Text(format.extension) },
                 )
                 Spacer(Modifier.height(12.dp))
@@ -1263,9 +1300,9 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
                             Text(f.label)
                             Text(
                                 when (f) {
-                                    ArchiveFormat.TAR_GZ -> "Quick; keeps Linux permissions"
-                                    ArchiveFormat.TAR_XZ -> "Smaller, slower"
-                                    ArchiveFormat.ZIP -> if (zip) "Opens anywhere, Windows included" else "Install the zip package first"
+                                    ArchiveFormat.TAR_GZ -> stringResource(R.string.files_compress_targz_detail)
+                                    ArchiveFormat.TAR_XZ -> stringResource(R.string.files_compress_tarxz_detail)
+                                    ArchiveFormat.ZIP -> if (zip) stringResource(R.string.files_compress_zip_ok) else stringResource(R.string.files_compress_zip_missing)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1279,9 +1316,9 @@ private fun CompressDialog(b: FileBrowser, entries: List<FileEntry>, onDismiss: 
             TextButton(
                 enabled = name.isNotBlank() && '/' !in name,
                 onClick = { onDismiss(); onDone(name.trim(), format) },
-            ) { Text("Compress") }
+            ) { Text(stringResource(R.string.files_compress)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -1299,24 +1336,33 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
         title = { Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Prop("Where", prettyPath(entry.path.substringBeforeLast('/').ifEmpty { "/" }))
-                Prop("Full path", entry.path, mono = true)
-                if (entry.isLink) Prop(if (entry.broken) "Links to (missing)" else "Links to", entry.linkTarget.orEmpty(), mono = true)
+                Prop(stringResource(R.string.files_prop_where), prettyPath(context, entry.path.substringBeforeLast('/').ifEmpty { "/" }))
+                Prop(stringResource(R.string.files_prop_full_path), entry.path, mono = true)
+                if (entry.isLink) Prop(stringResource(if (entry.broken) R.string.files_prop_links_missing else R.string.files_prop_links_to), entry.linkTarget.orEmpty(), mono = true)
                 Prop(
-                    "Size",
+                    stringResource(R.string.files_prop_size),
                     when {
-                        !entry.isDir -> "${Formatter.formatFileSize(context, entry.size)} (${"%,d".format(entry.size)} bytes)"
-                        usage == null -> "Counting…"
-                        else -> "${Formatter.formatFileSize(context, usage!!.bytes)} · ${usage!!.files} files, ${usage!!.folders} folders"
+                        !entry.isDir -> stringResource(
+                            R.string.files_size_with_bytes,
+                            Formatter.formatFileSize(context, entry.size),
+                            "%,d".format(entry.size),
+                        )
+                        usage == null -> stringResource(R.string.files_counting)
+                        else -> {
+                            val u = usage!!
+                            val filesText = pluralStringResource(R.plurals.files_count_files, u.files, u.files)
+                            val foldersText = pluralStringResource(R.plurals.files_count_folders, u.folders, u.folders)
+                            "${Formatter.formatFileSize(context, u.bytes)} · $filesText, $foldersText"
+                        }
                     },
                 )
-                Prop("Modified", DateUtils.formatDateTime(context, entry.modified, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR))
-                if (entry.owner.isNotEmpty()) Prop("Owner", "${entry.owner} · group ${entry.group}")
+                Prop(stringResource(R.string.files_prop_modified), DateUtils.formatDateTime(context, entry.modified, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR))
+                if (entry.owner.isNotEmpty()) Prop(stringResource(R.string.files_prop_owner), stringResource(R.string.files_owner_group, entry.owner, entry.group))
                 Spacer(Modifier.height(12.dp))
-                Text("Permissions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.files_permissions), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 if (GuestFiles.onAndroid(entry.path)) {
                     Text(
-                        "Android's storage doesn't keep Linux permissions.",
+                        stringResource(R.string.files_android_permissions_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1330,7 +1376,7 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
                     )
                     if (entry.isDir) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            Text("Everything inside too", modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.files_recursive_permissions), modifier = Modifier.weight(1f))
                             Switch(checked = recursive, onCheckedChange = { recursive = it })
                         }
                     }
@@ -1342,12 +1388,12 @@ private fun PropertiesDialog(b: FileBrowser, entry: FileEntry, onDismiss: () -> 
             TextButton(onClick = {
                 onDismiss()
                 if (changed && !GuestFiles.onAndroid(entry.path)) scope.launch {
-                    onMessage(b.chmod(entry, mode, recursive) ?: "Permissions changed")
+                    onMessage(b.chmod(entry, mode, recursive) ?: context.getString(R.string.files_permissions_changed))
                 }
-            }) { Text(if (changed) "Apply" else "Done") }
+            }) { Text(stringResource(if (changed) R.string.files_apply else R.string.action_done)) }
         },
         dismissButton = {
-            TextButton(onClick = { copyText(context, entry.path); onMessage("Path copied") }) { Text("Copy path") }
+            TextButton(onClick = { copyText(context, entry.path); onMessage(context.getString(R.string.files_path_copied)) }) { Text(stringResource(R.string.files_copy_path)) }
         },
     )
 }
@@ -1363,8 +1409,16 @@ private fun Prop(label: String, value: String, mono: Boolean = false) {
 /** Read, write and run for owner, group and everyone else. */
 @Composable
 private fun PermissionGrid(mode: Int, onChange: (Int) -> Unit) {
-    val who = listOf("Owner" to 6, "Group" to 3, "Others" to 0)
-    val what = listOf("Read" to 4, "Write" to 2, "Run" to 1)
+    val who = listOf(
+        stringResource(R.string.files_perm_owner) to 6,
+        stringResource(R.string.files_perm_group) to 3,
+        stringResource(R.string.files_perm_others) to 0,
+    )
+    val what = listOf(
+        stringResource(R.string.files_perm_read) to 4,
+        stringResource(R.string.files_perm_write) to 2,
+        stringResource(R.string.files_perm_run) to 1,
+    )
     Column {
         Row {
             Spacer(Modifier.width(64.dp))
@@ -1401,34 +1455,47 @@ fun FileBrowser.textStore() = object : ConfigStore {
     override suspend fun write(path: String, text: String) = writeText(path, text)
 }
 
-fun editorFile(e: FileEntry) = ConfigFile("Files", e.name, e.path, prettyPath(e.path.substringBeforeLast('/').ifEmpty { "/" }), ConfigKind.TEXT)
+@Composable
+fun editorFile(e: FileEntry): ConfigFile {
+    val context = LocalContext.current
+    return ConfigFile(
+        stringResource(R.string.files_title),
+        e.name,
+        e.path,
+        prettyPath(context, e.path.substringBeforeLast('/').ifEmpty { "/" }),
+        ConfigKind.TEXT,
+    )
+}
 
 // ---- Helpers ----
 
 /** Paths the way people know them: the phone's storage and the home folder by name. */
-fun prettyPath(path: String): String = when {
-    path == FileBrowser.PHONE -> "Phone storage"
-    path.startsWith(FileBrowser.PHONE + "/") -> "Phone storage" + path.removePrefix(FileBrowser.PHONE)
-    path == FileBrowser.HOME -> "Home"
-    path.startsWith(FileBrowser.HOME + "/") -> "Home" + path.removePrefix(FileBrowser.HOME)
+@Composable
+fun prettyPath(path: String): String = prettyPath(LocalContext.current, path)
+
+fun prettyPath(context: Context, path: String): String = when {
+    path == FileBrowser.PHONE -> context.getString(R.string.files_phone_storage)
+    path.startsWith(FileBrowser.PHONE + "/") -> context.getString(R.string.files_phone_storage) + path.removePrefix(FileBrowser.PHONE)
+    path == FileBrowser.HOME -> context.getString(R.string.files_home)
+    path.startsWith(FileBrowser.HOME + "/") -> context.getString(R.string.files_home) + path.removePrefix(FileBrowser.HOME)
     else -> path
 }
 
-private fun prettyName(path: String, name: String) = when (path) {
-    FileBrowser.PHONE -> "Phone storage"
-    FileBrowser.HOME -> "Home"
-    "/" -> "Linux"
+private fun prettyName(context: Context, path: String, name: String) = when (path) {
+    FileBrowser.PHONE -> context.getString(R.string.files_phone_storage)
+    FileBrowser.HOME -> context.getString(R.string.files_home)
+    "/" -> context.getString(R.string.files_section_linux)
     else -> name
 }
 
 /** Steps from the place [path] is in down to it, as (title, path). */
-private fun crumbs(path: String, volumes: List<com.daryan.tessera.files.Volume>): List<Pair<String, String>> {
+private fun crumbs(context: Context, path: String, volumes: List<com.daryan.tessera.files.Volume>): List<Pair<String, String>> {
     val (rootTitle, rootPath) = when {
-        path.startsWith(FileBrowser.PHONE) -> "Phone storage" to FileBrowser.PHONE
+        path.startsWith(FileBrowser.PHONE) -> context.getString(R.string.files_phone_storage) to FileBrowser.PHONE
         volumes.any { !it.primary && (path == it.path || path.startsWith(it.path + "/")) } ->
             volumes.first { !it.primary && (path == it.path || path.startsWith(it.path + "/")) }.let { it.title to it.path }
-        path.startsWith(FileBrowser.HOME) -> "Home" to FileBrowser.HOME
-        else -> "Linux" to "/"
+        path.startsWith(FileBrowser.HOME) -> context.getString(R.string.files_home) to FileBrowser.HOME
+        else -> context.getString(R.string.files_section_linux) to "/"
     }
     val rest = path.removePrefix(rootPath).trim('/').split('/').filter { it.isNotEmpty() }
     return buildList {
@@ -1439,14 +1506,14 @@ private fun crumbs(path: String, volumes: List<com.daryan.tessera.files.Volume>)
 }
 
 private fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Path", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(context.getString(R.string.files_path_label), text))
 }
 
 private fun uriFor(context: Context, file: File): Uri =
     FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
 private fun share(context: Context, files: List<File>, onMessage: (String) -> Unit) {
-    if (files.isEmpty()) return onMessage("Folders can't be shared; compress them first")
+    if (files.isEmpty()) return onMessage(context.getString(R.string.files_share_folders))
     val uris = ArrayList(files.map { uriFor(context, it) })
     val intent = if (uris.size == 1) {
         Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
@@ -1454,7 +1521,7 @@ private fun share(context: Context, files: List<File>, onMessage: (String) -> Un
         Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     }
     intent.type = "*/*"
-    intent.clipData = ClipData.newUri(context.contentResolver, "Files", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+    intent.clipData = ClipData.newUri(context.contentResolver, context.getString(R.string.files_title), uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(chooserWithoutTessera(context, intent, "Share"))
+    context.startActivity(chooserWithoutTessera(context, intent, context.getString(R.string.action_share)))
 }

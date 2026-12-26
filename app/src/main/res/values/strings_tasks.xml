@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TaskManager.kt -->
+    <string name="taskmanager_title">Task manager</string>
+    <string name="taskmanager_measuring">Measuring…</string>
+    <string name="taskmanager_nothing_running">Nothing running in Linux</string>
+    <plurals name="taskmanager_process_count">
+        <item quantity="one">%1$d process</item>
+        <item quantity="other">%1$d processes</item>
+    </plurals>
+    <string name="taskmanager_close_all">Close all</string>
+    <string name="taskmanager_cpu">CPU</string>
+    <plurals name="taskmanager_cpu_usage">
+        <item quantity="one">%1$s%% of one core · %2$d core</item>
+        <item quantity="other">%1$s%% of one core · %2$d cores</item>
+    </plurals>
+    <string name="taskmanager_memory">Memory</string>
+    <string name="taskmanager_memory_value">%1$s of %2$s</string>
+    <string name="taskmanager_gpu">GPU</string>
+    <string name="taskmanager_gpu_value">%1$s%% busy · the whole phone</string>
+    <string name="taskmanager_ram">RAM</string>
+    <string name="taskmanager_draws_with_gpu">Draws with the GPU</string>
+    <string name="taskmanager_processes">Processes</string>
+    <string name="taskmanager_hide_processes">Hide processes</string>
+    <string name="taskmanager_show_processes">Show processes</string>
+    <string name="taskmanager_end_process_title">End %1$s?</string>
+    <string name="taskmanager_process_pid">Process %1$d</string>
+    <string name="taskmanager_process_pid_root">Process %1$d, running as root</string>
+    <string name="taskmanager_end_process_message">%1$s. It\'s asked to quit, then stopped if it doesn\'t. Ending a helper (the window manager, D-Bus) can take the app down with it.</string>
+    <string name="taskmanager_end_task">End task</string>
+    <string name="taskmanager_root_badge">root</string>
+    <plurals name="taskmanager_threads">
+        <item quantity="one">%1$d thread</item>
+        <item quantity="other">%1$d threads</item>
+    </plurals>
+    <string name="taskmanager_state_running">running</string>
+    <string name="taskmanager_state_sleeping">sleeping</string>
+    <string name="taskmanager_state_waiting_disk">waiting on disk</string>
+    <string name="taskmanager_state_zombie">zombie</string>
+    <string name="taskmanager_state_stopped">stopped</string>
+    <string name="taskmanager_state_idle">idle</string>
+    <string name="taskmanager_background_tessera">Tessera itself: X servers and helpers</string>
+    <string name="taskmanager_background_files_tab">Files tab</string>
+    <string name="taskmanager_background_files_op">Files: copying or extracting</string>
+    <string name="taskmanager_background_installs">Installs (apt)</string>
+    <string name="taskmanager_background_session">Session %1$s</string>
+
+    <!-- SessionsScreen.kt -->
+    <string name="sessions_empty_title">No sessions running</string>
+    <string name="sessions_empty_body">Open an app from the Apps tab. Running apps stay here, even when you leave.</string>
+    <string name="sessions_background_title">In the background</string>
+    <string name="sessions_display">display :%1$d</string>
+    <string name="sessions_dismiss">Dismiss</string>
+    <string name="sessions_missing">Missing %1$s</string>
+    <string name="sessions_find_and_install">Find and install</string>
+    <string name="sessions_log_empty">Nothing has run yet. Apps\' output shows here while they run and after they stop.</string>
+    <string name="sessions_printed_nothing">%1$s printed nothing.</string>
+    <string name="sessions_clip_label">%1$s log</string>
+    <string name="sessions_show_less">Show less</string>
+    <plurals name="sessions_show_all_lines">
+        <item quantity="one">Show all %1$d line</item>
+        <item quantity="other">Show all %1$d lines</item>
+    </plurals>
+
+    <!-- PcTrackpadScreen.kt -->
+    <string name="pctrackpad_bluetooth_permission_denied">Bluetooth needs the Nearby devices permission, which was declined.</string>
+    <string name="pctrackpad_usb">USB</string>
+    <string name="pctrackpad_bluetooth">Bluetooth</string>
+    <string name="pctrackpad_settings">Settings</string>
+    <string name="pctrackpad_note_usb">The PC sees a USB mouse and keyboard.</string>
+    <string name="pctrackpad_note_bluetooth">Waiting for the PC to connect.</string>
+    <string name="pctrackpad_note_off">Pick USB or Bluetooth. Nothing to install on the PC.</string>
+    <string name="pctrackpad_not_connected">Not connected</string>
+    <string name="pctrackpad_new_pc">A new PC</string>
+    <string name="pctrackpad_new_pc_body">Make the phone visible, then add a Bluetooth device on the PC and pick this phone. If the PC paired with this phone before Tessera was set up, remove it there first and pair again.</string>
+    <string name="pctrackpad_make_visible">Make visible</string>
+    <string name="pctrackpad_paired_computers">Paired computers</string>
+    <string name="pctrackpad_connect">Connect</string>
+    <string name="pctrackpad_title">Trackpad</string>
+    <string name="pctrackpad_pointer_speed">Pointer speed</string>
+    <string name="pctrackpad_scroll_speed">Scroll speed</string>
+    <string name="pctrackpad_zoom_speed">Zoom speed</string>
+    <string name="pctrackpad_natural_scroll">Natural scrolling</string>
+    <string name="pctrackpad_natural_scroll_detail">Content follows your fingers</string>
+    <string name="pctrackpad_pinch_zoom">Pinch to zoom</string>
+    <string name="pctrackpad_pinch_zoom_detail">Off, two fingers only ever scroll</string>
+    <string name="pctrackpad_open_keyboard">Open the keyboard</string>
+    <string name="pctrackpad_open_keyboard_detail">As soon as a PC is connected</string>
+    <string name="pctrackpad_speed_value">%1$sx</string>
+    <string name="pctrackpad_key_enter">Enter</string>
+    <string name="pctrackpad_key_space">Space</string>
+    <string name="pctrackpad_type_to_pc">Type to the PC</string>
+
+    <!-- ShortcutDialog.kt -->
+    <string name="shortcut_icon_terminal">Terminal</string>
+    <string name="shortcut_icon_code">Code</string>
+    <string name="shortcut_icon_web">Web</string>
+    <string name="shortcut_icon_desktop">Desktop</string>
+    <string name="shortcut_icon_files">Files</string>
+    <string name="shortcut_icon_ai">AI</string>
+    <string name="shortcut_new_title">New shortcut</string>
+    <string name="shortcut_edit_title">Edit shortcut</string>
+    <string name="shortcut_name">Name</string>
+    <string name="shortcut_command">Command</string>
+    <string name="shortcut_command_placeholder">htop</string>
+    <string name="shortcut_command_hint">Runs in bash as a login shell. Several lines are fine.</string>
+    <string name="shortcut_type">Type</string>
+    <string name="shortcut_type_terminal">Terminal</string>
+    <string name="shortcut_type_window">Window</string>
+    <string name="shortcut_window_hint">Opens in a window with a display and sound, for graphical programs.</string>
+    <string name="shortcut_terminal_hint">Opens in a terminal, for command-line programs.</string>
+    <string name="shortcut_icon">Icon</string>
+    <string name="shortcut_run_as_root">Run as root</string>
+    <string name="shortcut_run_as_root_detail">Root inside the container</string>
+</resources>

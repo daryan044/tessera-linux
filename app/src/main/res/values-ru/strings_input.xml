@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamecontrols_jump">Прыжок</string>
+    <string name="gamecontrols_run">Бег</string>
+    <string name="gamecontrols_fire">Огонь</string>
+    <string name="trackpad_casting">Трансляция</string>
+    <string name="trackpad_window_default">Окно</string>
+    <string name="trackpad_hint">Ведите одним пальцем · касание — клик\nКасание с удержанием — перетаскивание · двумя пальцами — прокрутка или правая кнопка</string>
+    <string name="trackpad_left">Левая</string>
+    <string name="trackpad_right">Правая</string>
+    <string name="trackpad_keyboard">Клавиатура</string>
+</resources>

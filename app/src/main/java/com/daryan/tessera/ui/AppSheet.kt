@@ -61,8 +61,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.CustomTab
+import com.daryan.tessera.R
 import com.daryan.tessera.container.Capability
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.Enforcement
@@ -130,8 +132,8 @@ fun AppSheet(
                         )
                     }
                     when {
-                        updating -> UpdateNote("Updating, under Installs")
-                        updateAvailable == null -> UpdateNote("Checking for updates…")
+                        updating -> UpdateNote(stringResource(R.string.appsheet_updating))
+                        updateAvailable == null -> UpdateNote(stringResource(R.string.appsheet_checking_updates))
                         updateAvailable && installed != false -> FilledTonalButton(
                             onClick = onUpdate,
                             enabled = blocker == null,
@@ -140,7 +142,7 @@ fun AppSheet(
                         ) {
                             Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Update available")
+                            Text(stringResource(R.string.appsheet_update_available))
                         }
                     }
                 }
@@ -158,14 +160,15 @@ fun AppSheet(
                     Spacer(Modifier.width(8.dp))
                 }
                 Text(
-                    blocker ?: if (needsInstall) "Install ${app.name}" else "Open ${app.name}",
+                    blocker ?: if (needsInstall) stringResource(R.string.appsheet_install_app, app.name)
+                    else stringResource(R.string.appsheet_open_app, app.name),
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
             if (needsInstall && blocker == null) {
                 Text(
-                    if (app.flatpak != null) "Installs ${app.flatpak.app} from Flathub in this engine's Linux system, in the background; follow it under Installs."
-                    else "Installs ${app.packages.joinToString()} with apt in the background; follow it under Installs.",
+                    if (app.flatpak != null) stringResource(R.string.appsheet_install_flatpak, app.flatpak.app)
+                    else stringResource(R.string.appsheet_install_packages, app.packages.joinToString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -183,10 +186,10 @@ fun AppSheet(
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("GPU acceleration", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.appsheet_gpu_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (gpu) "Draws with the phone's GPU"
-                                else "Draws in software",
+                                if (gpu) stringResource(R.string.appsheet_gpu_on)
+                                else stringResource(R.string.appsheet_gpu_off),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -199,9 +202,9 @@ fun AppSheet(
 
             Spacer(Modifier.height(24.dp))
             Column(peek) {
-                Text("Permissions", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.appsheet_permissions), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "What ${backend.name} mode can hold this app to. Drag up for all of them",
+                    stringResource(R.string.appsheet_permissions_summary, backend.name),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -211,7 +214,7 @@ fun AppSheet(
 
             if (customTabs.isNotEmpty()) {
                 Spacer(Modifier.height(24.dp))
-                Text("Show in tabs", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.appsheet_show_in_tabs), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     customTabs.forEach { tab ->
@@ -236,9 +239,9 @@ fun AppSheet(
 internal fun EnforcementPill(e: Enforcement) {
     val c = MaterialTheme.colorScheme
     val (label, bg: Color, fg: Color) = when (e) {
-        Enforcement.ENFORCED -> Triple("Enforced", c.tertiaryContainer, c.onTertiaryContainer)
-        Enforcement.ADVISORY -> Triple("Best-effort", c.secondaryContainer, c.onSecondaryContainer)
-        Enforcement.UNAVAILABLE -> Triple("Not enforced", c.errorContainer, c.onErrorContainer)
+        Enforcement.ENFORCED -> Triple(stringResource(R.string.appsheet_enforced), c.tertiaryContainer, c.onTertiaryContainer)
+        Enforcement.ADVISORY -> Triple(stringResource(R.string.appsheet_best_effort), c.secondaryContainer, c.onSecondaryContainer)
+        Enforcement.UNAVAILABLE -> Triple(stringResource(R.string.appsheet_not_enforced), c.errorContainer, c.onErrorContainer)
     }
     Surface(shape = CircleShape, color = bg, contentColor = fg) {
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
@@ -250,11 +253,12 @@ internal fun EnforcementPill(e: Enforcement) {
 fun DesktopSheetNotes(running: Boolean) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(if (running) "Running" else "Windows you can move", style = MaterialTheme.typography.titleSmall)
             Text(
-                if (running) "Opening it again goes back to it, with its windows as you left them."
-                else "Drag windows by their top bar, to an edge to fill half the screen. " +
-                    "Apps opened from its Start menu run inside it, with the permissions below.",
+                stringResource(if (running) R.string.appsheet_desktop_running_title else R.string.appsheet_desktop_movable_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                stringResource(if (running) R.string.appsheet_desktop_running_body else R.string.appsheet_desktop_movable_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

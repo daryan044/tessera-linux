@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.util.concurrent.TimeUnit
 
 /** A Droidspaces container as found on the phone. */
@@ -148,8 +150,9 @@ class DroidspacesHost(private val su: String) {
      */
     fun installLaunchTools(binary: String, name: String): Result {
         val packages = Droidspaces.LAUNCH_TOOLS.values.distinct().joinToString(" ")
+        val noApt = AppStrings.get(R.string.droidspaces_no_apt_get)
         val script = "export PATH=${ContainerPaths.GUEST_PATH} DEBIAN_FRONTEND=noninteractive; " +
-            "command -v apt-get >/dev/null 2>&1 || { echo 'This container has no apt-get'; exit 127; }; " +
+            "command -v apt-get >/dev/null 2>&1 || { echo ${shellQuote(noApt)}; exit 127; }; " +
             "apt-get update || exit \$?; pk=; " +
             "for p in $packages; do LC_ALL=C apt-cache policy \"\$p\" 2>/dev/null | grep -q '^ *Candidate: [^(]' && pk=\"\$pk \$p\"; done; " +
             "apt-get install -y --no-install-recommends \$pk"
@@ -177,26 +180,28 @@ class DroidspacesHost(private val su: String) {
      * is restarted when [restart] says so (its apps end). Everything else in the config stays.
      */
     fun prepare(binary: String, name: String, needed: List<DroidspacesBind>, restart: Boolean): Result {
-        if (!Droidspaces.validName(name)) return Result(false, "Unusable container name")
+        if (!Droidspaces.validName(name)) return Result(false, AppStrings.get(R.string.droidspaces_unusable_name))
         val file = shellQuote("${Droidspaces.CONTAINERS}/$name/container.config")
         val current = suRun("if [ -f $file ]; then cat $file; else exit 3; fi", 15)
         if (current == null || current.code != 0) {
-            return Result(false, "Couldn't read the container's config (it may live outside ${Droidspaces.CONTAINERS})")
+            return Result(false, AppStrings.get(R.string.droidspaces_config_unreadable, Droidspaces.CONTAINERS))
         }
         val updated = DroidspacesConfig.withBinds(current.text, needed)
         // A copy of the original, once; the write keeps the file's owner and mode.
         val write = suRun("[ -f $file.bak-tessera ] || cp -p $file $file.bak-tessera; cat > $file", 15, stdin = updated)
-        if (write == null || write.code != 0) return Result(false, "Couldn't save the container's config: ${write?.text?.trim().orEmpty()}")
+        if (write == null || write.code != 0) {
+            return Result(false, AppStrings.get(R.string.droidspaces_config_save_failed, write?.text?.trim().orEmpty()))
+        }
         return if (restart) restart(binary, name) else Result(true, "")
     }
 
     /** Runs [command] on the container with its output in a file, not on our pipe: a container that boots from it must not hold the pipe open. */
     private fun control(binary: String, name: String, command: String, seconds: Long): Result {
-        if (!Droidspaces.validName(name)) return Result(false, "Unusable container name")
+        if (!Droidspaces.validName(name)) return Result(false, AppStrings.get(R.string.droidspaces_unusable_name))
         val script = "f=\$(mktemp 2>/dev/null || echo /data/local/tmp/tessera-ds.\$\$); " +
             "${shellQuote(binary)} --name=${shellQuote(name)} $command >\"\$f\" 2>&1 </dev/null; c=\$?; " +
             "cat \"\$f\"; rm -f \"\$f\"; exit \$c"
-        val r = suRun(script, seconds) ?: return Result(false, "Droidspaces didn't answer in time")
+        val r = suRun(script, seconds) ?: return Result(false, AppStrings.get(R.string.droidspaces_no_answer))
         return Result(r.code == 0, r.text.trim())
     }
 

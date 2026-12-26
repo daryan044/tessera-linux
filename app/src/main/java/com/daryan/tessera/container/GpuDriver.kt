@@ -7,6 +7,8 @@ import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 
 /**
@@ -30,8 +32,11 @@ object GpuDriver {
     /** Whether the phone has a Mali GPU node the app can open. */
     fun isMali(): Boolean = File(MALI).canRead()
 
+    /** Whether the GPU is a Mali, driven by PanVK; an Adreno wins if a phone somehow has both. */
+    fun onMali(): Boolean = !isAdreno() && isMali()
+
     /** The GPU device node to hand to containers. */
-    fun deviceNode(): String = if (!isAdreno() && isMali()) MALI else KGSL
+    fun deviceNode(): String = if (onMali()) MALI else KGSL
 
     /**
      * What makes apps use it. Frames reach the X server as plain images: Termux:X11's DRI3
@@ -54,7 +59,7 @@ object GpuDriver {
     )
 
     /** What makes an app use the driver, with [fixes] for its drawing bugs. */
-    fun env(fixes: Set<GpuFix>, mali: Boolean = !isAdreno() && isMali()): Map<String, String> =
+    fun env(fixes: Set<GpuFix>, mali: Boolean = onMali()): Map<String, String> =
         if (mali) {
             buildMap {
                 putAll(ENV)
@@ -79,14 +84,28 @@ object GpuDriver {
     )
 
     /**
-     * Whether this build carries the driver and the phone has an Adreno GPU the app can open (of
-     * a model Turnip knows; one it doesn't, like Adreno 710 in #20, gets no Vulkan device and
-     * shows black windows) or a Mali GPU the app can open.
+     * Whether this build carries the driver and the phone has a GPU the app can open, of a model
+     * it drives: an Adreno Turnip knows, or a Mali on [TESTED_MALI]. Any other gets no Vulkan
+     * device, so Zink has nothing to draw with and every GL app shows a black window, as an
+     * Adreno 710 did (#20); software drawing works.
      */
     fun available(context: Context): Boolean = when {
         isAdreno() -> turnipBundle.available(context) && supports(renderer(context))
-        isMali() -> turnipBundle.available(context) && panvkBundle.available(context)
+        isMali() -> turnipBundle.available(context) && panvkBundle.available(context) && supportsMali(renderer(context))
         else -> false
+    }
+
+    /**
+     * The Mali models PanVK has been seen drawing on, through Android's kbase driver (#71). It's
+     * off elsewhere: PanVK has no Midgard (Mali-T) support at all, and the CSF ones (G710 and
+     * later, Immortalis) are untried. Add a model once someone confirms it in #37.
+     */
+    internal val TESTED_MALI = listOf("G52", "G57")
+
+    /** Whether [renderer] ("Mali-G57 MC2") is a Mali on [TESTED_MALI]; false when unknown. */
+    internal fun supportsMali(renderer: String?): Boolean {
+        val model = renderer?.let { Regex("""Mali-(G\d+)(?!\d)""").find(it) }?.groupValues?.get(1) ?: return false
+        return model in TESTED_MALI
     }
 
     /**
@@ -105,15 +124,16 @@ object GpuDriver {
 
     /** What the diagnostics say about the GPU. */
     fun describe(context: Context): String {
-        if (isAdreno()) {
-            val name = renderer(context) ?: return "Adreno, model unknown"
-            return if (supports(name)) name else "$name, which this build's GPU driver doesn't support yet"
+if (isAdreno()) {
+            val name = renderer(context) ?: return AppStrings.get(R.string.gpudriver_adreno_unknown)
+            return if (supports(name)) name else AppStrings.get(R.string.gpudriver_unsupported_renderer, name)
         }
         if (isMali()) {
-            val name = renderer(context) ?: "Mali, model unknown"
-            return "$name (PanVK kbase)"
+            val name = renderer(context) ?: return AppStrings.get(R.string.gpudriver_mali_unknown)
+            return if (supportsMali(name)) AppStrings.get(R.string.gpudriver_mali_tested, name)
+            else AppStrings.get(R.string.gpudriver_mali_untested, name, TESTED_MALI.joinToString())
         }
-        return "not a supported GPU (no ${KGSL.substringAfterLast('/')} or ${MALI.substringAfterLast('/')})"
+        return AppStrings.get(R.string.gpudriver_none, KGSL.substringAfterLast('/'), MALI.substringAfterLast('/'))
     }
 
     @Volatile private var cachedRenderer: String? = null
@@ -192,9 +212,10 @@ object GpuDriver {
 
 /**
  * Workarounds for drawing bugs in the driver, chosen per app from its Graphics fixes menu. Each
- * is a Turnip option (TU_DEBUG); [default] ones are on until the user turns them off.
+ * is a Turnip option (TU_DEBUG); [default] ones are on until the user turns them off. Those that
+ * PanVK has too ([onMali]) are the only ones offered on a Mali; see [GpuDriver.env].
  */
-enum class GpuFix(val tuDebug: String, val default: Boolean) {
+enum class GpuFix(val tuDebug: String, val default: Boolean, val onMali: Boolean = false) {
     /**
      * UBWC, Adreno's framebuffer compression, off. With it, some frames of Chromium-based apps
      * (VS Code) reach the window with only every sixth 16x16 block drawn, the rest black, until
@@ -206,5 +227,5 @@ enum class GpuFix(val tuDebug: String, val default: Boolean) {
     DIRECT_RENDERING("sysmem", false),
 
     /** Flushes caches and waits after every draw, for flicker and half-drawn frames. Slow. */
-    SYNC_DRAWS("flushall,syncdraw", false),
+    SYNC_DRAWS("flushall,syncdraw", false, onMali = true),
 }

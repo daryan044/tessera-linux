@@ -33,13 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.Shortcut
 
 private val ICON_CHOICES = listOf(
-    "terminal" to "Terminal", "code" to "Code", "globe" to "Web", "monitor" to "Desktop",
-    "folder" to "Files", "spark" to "AI",
+    "terminal" to R.string.shortcut_icon_terminal, "code" to R.string.shortcut_icon_code, "globe" to R.string.shortcut_icon_web,
+    "monitor" to R.string.shortcut_icon_desktop, "folder" to R.string.shortcut_icon_files, "spark" to R.string.shortcut_icon_ai,
 )
 
 /** Makes a new shortcut ([shortcut] with an empty id) or edits one. */
@@ -52,59 +54,66 @@ fun ShortcutDialog(shortcut: Shortcut, onDismiss: () -> Unit, onSave: (Shortcut)
     var icon by remember { mutableStateOf(shortcut.icon) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (shortcut.id.isEmpty()) "New shortcut" else "Edit shortcut") },
+        title = { Text(stringResource(if (shortcut.id.isEmpty()) R.string.shortcut_new_title else R.string.shortcut_edit_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.shortcut_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     command, { command = it },
-                    label = { Text("Command") },
-                    placeholder = { Text("htop") },
+                    label = { Text(stringResource(R.string.shortcut_command)) },
+                    placeholder = { Text(stringResource(R.string.shortcut_command_placeholder)) },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
                 )
                 Text(
-                    "Runs in bash as a login shell. Several lines are fine.",
+                    stringResource(R.string.shortcut_command_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Type", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.shortcut_type), style = MaterialTheme.typography.labelLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false to "Terminal", true to "Window").forEachIndexed { i, (value, label) ->
+                    listOf(false to R.string.shortcut_type_terminal, true to R.string.shortcut_type_window).forEachIndexed { i, (value, label) ->
                         SegmentedButton(
                             selected = window == value,
                             onClick = { window = value },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) { Text(label) }
+                        ) { Text(stringResource(label)) }
                     }
                 }
                 Text(
-                    if (window) "Opens in a window with a display and sound, for graphical programs."
-                    else "Opens in a terminal, for command-line programs.",
+                    if (window) {
+                        stringResource(R.string.shortcut_window_hint)
+                    } else {
+                        stringResource(R.string.shortcut_terminal_hint)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Icon", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.shortcut_icon), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ICON_CHOICES.forEach { (key, label) ->
                         FilterChip(
                             selected = icon == key,
                             onClick = { icon = key },
                             leadingIcon = { Icon(appIcon(key), null, Modifier.size(18.dp)) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(label)) },
                         )
                     }
                 }
-                SwitchLine("Run as root", "Root inside the container", root) { root = it }
+                SwitchLine(
+                    stringResource(R.string.shortcut_run_as_root),
+                    stringResource(R.string.shortcut_run_as_root_detail),
+                    root,
+                ) { root = it }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onSave(shortcut.copy(name = name.trim(), command = command.trim(), window = window, root = root, icon = icon)) },
                 enabled = name.isNotBlank() && command.isNotBlank(),
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

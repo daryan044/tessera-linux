@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import com.daryan.tessera.R
 
 /** How long a first tap stays armed before the button goes back to its label. */
 private const val ARMED_MS = 3000L
@@ -90,5 +92,5 @@ fun ConfirmLabel(armed: Boolean, label: String, style: androidx.compose.ui.text.
                 .using(SizeTransform(clip = false))
         },
         label = "confirmLabel",
-    ) { a -> Text(if (a) "Sure?" else label, style = style) }
+    ) { a -> Text(if (a) stringResource(R.string.confirm_sure) else label, style = style) }
 }

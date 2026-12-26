@@ -4,6 +4,8 @@
 package com.daryan.tessera.store
 
 import android.os.ParcelFileDescriptor
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
 import com.daryan.tessera.container.PermissionManifest
@@ -171,7 +173,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
     }
 
     private fun run(job: QueueJob, backend: ContainerBackend): Boolean {
-        set(job.id, JobState.Running(null, "Starting"))
+        set(job.id, JobState.Running(null, AppStrings.get(R.string.installq_status_starting)))
         val session = Session(id = "q${job.id}")
         paths.sessionTmp(session).apply { deleteRecursively(); mkdirs() }
         paths.sessionShm(session).apply { deleteRecursively(); mkdirs() }
@@ -192,7 +194,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             val flatpak = job.flatpakApp?.let(::FlatpakProgress)
             val tail = ArrayDeque<String>()
             val log = StringBuilder()
-            var state: JobState = JobState.Running(null, "Starting")
+            var state: JobState = JobState.Running(null, AppStrings.get(R.string.installq_status_starting))
             var published = 0L
             val pty = ParcelFileDescriptor.adoptFd(fd)
             val answer = java.io.FileOutputStream(pty.fileDescriptor)
@@ -233,13 +235,13 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
                     else -> tail.lastOrNull { it.startsWith("E:") }
                         // flatpak's own words, not the table row drawn before them.
                         ?: tail.lastOrNull { "error: " in it }?.let { it.substring(it.indexOf("error: ")) }
-                        ?: tail.lastOrNull() ?: "apt failed ($code)"
+                        ?: tail.lastOrNull() ?: AppStrings.get(R.string.installq_error_apt_failed, code)
                 }
                 set(job.id, JobState.Failed(why), log)
                 false
             }
         } catch (e: Exception) {
-            set(job.id, JobState.Failed(e.message ?: "couldn't start"), null)
+            set(job.id, JobState.Failed(e.message ?: AppStrings.get(R.string.installq_error_couldnt_start)), null)
             false
         } finally {
             paths.sessionTmp(session).parentFile?.deleteRecursively()
@@ -268,11 +270,11 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
          * later) kills with SIGKILL and leaves no output, so a bare "Stopped" told no one anything.
          */
         fun ended(signal: Int, byUser: Boolean): String = when {
-            byUser -> "Stopped"
-            signal == 9 -> "Killed (signal 9), most likely by Android's background process limit; see Setup"
+            byUser -> AppStrings.get(R.string.installq_status_stopped)
+            signal == 9 -> AppStrings.get(R.string.installq_status_killed)
             // SIGSYS: a system call Android's filter for apps doesn't allow.
-            signal == 31 -> "Stopped by Android's system call filter (signal 31); please report it with Copy diagnostics"
-            else -> "Ended by signal $signal"
+            signal == 31 -> AppStrings.get(R.string.installq_status_signal_filter)
+            else -> AppStrings.get(R.string.installq_status_ended_signal, signal)
         }
 
         /** Where [QueueJob.fallback] puts Debian 13's sources, and its pin. */
@@ -314,26 +316,31 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
                     "if has \"\$a\"; then echo \"\$a\"; return 0; fi; done; return 1; }; "
             // Debian 13's sources for what the system lacks, once; taken out again if they can't
             // be read, so a failed download doesn't break the system's apt.
-            val fallback = if (!pick || !job.fallback) "" else
+            val fallback = if (!pick || !job.fallback) "" else {
+                val sourcesMissing = AppStrings.get(R.string.installq_fallback_adding, "\$lack")
+                val updateFailed = AppStrings.get(R.string.installq_fallback_update_failed)
+                val noKeyring = AppStrings.get(R.string.installq_fallback_no_keyring)
                 "lack=; for p in ${list(job.packages)}; do pick \"\$p\" >/dev/null || lack=\"\$lack \${p%%|*}\"; done; " +
                     "if [ -n \"\$lack\" ] && [ ! -e $FALLBACK_SOURCE ]; then " +
-                    "echo \"Not in this system's sources:\$lack. Adding Debian 13's for them\"; " +
+                    "echo \"$sourcesMissing\"; " +
                     "[ -e $DEBIAN_KEYRING ] || apt-get install -y --no-install-recommends $opts debian-archive-keyring; " +
                     "if [ -e $DEBIAN_KEYRING ]; then " +
                     "printf '%s\n' ${com.daryan.tessera.container.shellQuote(FALLBACK_SOURCES)} > $FALLBACK_SOURCE; " +
                     "mkdir -p ${FALLBACK_PIN.substringBeforeLast('/')}; " +
                     "printf '%s\n' ${com.daryan.tessera.container.shellQuote(FALLBACK_PREFERENCES)} > $FALLBACK_PIN; " +
-                    "apt-get update $opts || { echo \"Couldn't read Debian's sources; going on without them\"; " +
+                    "apt-get update $opts || { echo \"$updateFailed\"; " +
                     "rm -f $FALLBACK_SOURCE $FALLBACK_PIN; apt-get update $opts; }; " +
-                    "else echo \"Debian's keyring isn't here, so its sources can't be added\"; fi; fi; "
+                    "else echo \"$noKeyring\"; fi; fi; "
+            }
             // After apt-get update, so the lists it checks are current. A required package the
             // lists lack goes to apt as named, which then says so.
             val filter = if (!pick) "" else {
+                val skipOptional = AppStrings.get(R.string.installq_skip_optional, "\$p")
                 val (optional, required) = job.packages.partition { it in job.optional }
                 "pkgs=; " +
                     (if (required.isEmpty()) "" else "for p in ${list(required)}; do a=\$(pick \"\$p\") || a=\${p%%|*}; pkgs=\"\$pkgs \$a\"; done; ") +
                     (if (optional.isEmpty()) "" else "for p in ${list(optional)}; do if a=\$(pick \"\$p\"); then pkgs=\"\$pkgs \$a\"; " +
-                        "else echo \"Skipping \$p: this system has no such package\"; fi; done; ") +
+                        "else echo \"$skipOptional\"; fi; done; ") +
                     "[ -n \"\$pkgs\" ] || exit 0; "
             }
             val main = when (job.action) {
@@ -342,7 +349,8 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
             }
             // A package setup step that was interrupted (or stumbled) leaves dpkg half done and
             // apt failing; finish what's pending and try once more before calling it failed.
-            val retry = "{ echo 'Finishing interrupted package setup and trying again'; dpkg --configure -a; $main; }"
+            val retrySetup = AppStrings.get(R.string.installq_retry_setup)
+            val retry = "{ echo '$retrySetup'; dpkg --configure -a; $main; }"
             return "export DEBIAN_FRONTEND=noninteractive; " +
                 (if (install) "echo '##phase update'; apt-get update $opts || exit \$?; " else "") +
                 helpers + fallback + filter + "echo '##phase main'; $main || $retry"
@@ -379,14 +387,20 @@ class FlatpakProgress(private val app: String) {
         val of = total.toIntOrNull() ?: 1
         val p = pct.toFloat().coerceIn(0f, 100f) / 100f
         val id = steps[step]
+        val verbText = when (verb) {
+            "Installing" -> AppStrings.get(R.string.installq_flatpak_installing)
+            "Updating" -> AppStrings.get(R.string.installq_flatpak_updating)
+            "Uninstalling" -> AppStrings.get(R.string.installq_flatpak_uninstalling)
+            else -> verb
+        }
         val what = when {
-            id == null || id == app -> verb
+            id == null || id == app -> verbText
             // Updating everything: apps and runtimes alike, each by its id.
-            app == EVERYTHING -> "$verb $id"
-            else -> "$verb runtime $id"
+            app == EVERYTHING -> "$verbText $id"
+            else -> AppStrings.get(R.string.installq_flatpak_runtime, verbText, id)
         }
         val speed = SPEED.find(line, m.range.first)?.value?.let { ", $it" }.orEmpty()
-        val count = if (of > 1) " ($step of $of)" else ""
+        val count = if (of > 1) " (" + AppStrings.get(R.string.installq_flatpak_step_of, step, of) + ")" else ""
         return ((step - 1 + p) / of).coerceIn(0f, 1f) to "$what$count$speed"
     }
 
@@ -457,16 +471,20 @@ class AptProgress {
     fun feed(line: String): Pair<Float?, String>? {
         if (line.startsWith("##phase ")) {
             phase = line.removePrefix("##phase ").trim()
-            return if (phase == "update") 0f to "Refreshing package lists" else 0.1f to "Preparing"
+            return if (phase == "update") {
+                0f to AppStrings.get(R.string.installq_apt_refreshing)
+            } else {
+                0.1f to AppStrings.get(R.string.installq_apt_preparing)
+            }
         }
         val parts = line.split(':', limit = 4)
         if (parts.size < 4) return null
         val pct = parts[2].toFloatOrNull()?.coerceIn(0f, 100f)?.div(100f) ?: return null
         val msg = parts[3].trim()
         return when {
-            phase == "update" && parts[0] == "dlstatus" -> pct * 0.1f to "Refreshing package lists"
-            parts[0] == "dlstatus" -> 0.1f + pct * 0.45f to msg.ifBlank { "Downloading" }
-            parts[0] == "pmstatus" -> 0.55f + pct * 0.45f to msg.ifBlank { "Installing" }
+            phase == "update" && parts[0] == "dlstatus" -> pct * 0.1f to AppStrings.get(R.string.installq_apt_refreshing)
+            parts[0] == "dlstatus" -> 0.1f + pct * 0.45f to msg.ifBlank { AppStrings.get(R.string.installq_apt_downloading) }
+            parts[0] == "pmstatus" -> 0.55f + pct * 0.45f to msg.ifBlank { AppStrings.get(R.string.installq_apt_installing) }
             else -> null
         }
     }

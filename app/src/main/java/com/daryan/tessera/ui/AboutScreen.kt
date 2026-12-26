@@ -45,24 +45,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.R
 
 private const val REPO = "https://github.com/daryan044/tessera-linux"
 
+private data class Credit(val name: String, val license: String?, val what: Int)
+
 /** What the app is built on, and under which license. Mirrors the README's table. */
 private val CREDITS = listOf(
-    Triple("PRoot (Termux fork)", "GPL-2.0-or-later", "Runs Linux without root"),
-    Triple("talloc", "LGPL-3.0-or-later", "Memory library used by PRoot"),
-    Triple("Termux:X11", "GPL-3.0", "X server and app windows"),
-    Triple("Termux terminal-view", "Apache-2.0", "The terminal"),
-    Triple("Debian", "Various free licenses", "The Linux system, its packages and app catalog"),
-    Triple("adw-gtk3", "LGPL-2.1", "The modern look of GTK 3 apps"),
-    Triple("Haze", "Apache-2.0", "Background blur"),
-    Triple("AndroidX, Jetpack Compose, Material 3", "Apache-2.0", "User interface"),
-    Triple("kotlinx.serialization", "Apache-2.0", "Reading app manifests"),
-    Triple("XZ for Java", "0BSD", "Reading Linux theme archives"),
+    Credit("PRoot (Termux fork)", "GPL-2.0-or-later", R.string.about_credit_proot),
+    Credit("talloc", "LGPL-3.0-or-later", R.string.about_credit_talloc),
+    Credit("Termux:X11", "GPL-3.0", R.string.about_credit_termux_x11),
+    Credit("Termux terminal-view", "Apache-2.0", R.string.about_credit_termux_view),
+    Credit("Debian", null, R.string.about_credit_debian),
+    Credit("adw-gtk3", "LGPL-2.1", R.string.about_credit_adw_gtk3),
+    Credit("Haze", "Apache-2.0", R.string.about_credit_haze),
+    Credit("AndroidX, Jetpack Compose, Material 3", "Apache-2.0", R.string.about_credit_compose),
+    Credit("kotlinx.serialization", "Apache-2.0", R.string.about_credit_serialization),
+    Credit("XZ for Java", "0BSD", R.string.about_credit_xz),
 )
 
 @Composable
@@ -79,8 +82,8 @@ fun AboutScreen(onClose: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("About") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.about_title)) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
@@ -98,11 +101,11 @@ fun AboutScreen(onClose: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text("Tessera", style = MaterialTheme.typography.headlineMedium)
             if (version.isNotEmpty()) {
-                Text("Version $version", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Linux apps on Android, each in its own container and window, with the permissions you give it.",
+                stringResource(R.string.about_tagline),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
@@ -118,7 +121,7 @@ fun AboutScreen(onClose: () -> Unit) {
                     }
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("Created by", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(stringResource(R.string.about_created_by), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         Text("Daryan Kamaran Karim", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
@@ -126,26 +129,26 @@ fun AboutScreen(onClose: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { open(REPO) }, modifier = Modifier.weight(1f)) { Text("Source code") }
-                OutlinedButton(onClick = { open("$REPO/issues") }, modifier = Modifier.weight(1f)) { Text("Report a problem") }
+                FilledTonalButton(onClick = { open(REPO) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.about_source_code)) }
+                OutlinedButton(onClick = { open("$REPO/issues") }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.about_report_problem)) }
             }
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("License")
+            SectionTitle(stringResource(R.string.about_license_title))
             Text(
-                "Copyright © 2026 Daryan Kamaran Karim. Free software under the GNU General Public License, " +
-                    "version 3 or later: you can use, study, share and change it. It comes with no warranty.",
+                stringResource(R.string.about_license_text),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { open("$REPO/blob/main/LICENSE") }) { Text("Read the license") }
+            OutlinedButton(onClick = { open("$REPO/blob/main/LICENSE") }) { Text(stringResource(R.string.about_read_license)) }
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("Built on")
+            SectionTitle(stringResource(R.string.about_built_on))
             CREDITS.forEach { (name, license, what) ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(name, style = MaterialTheme.typography.titleSmall)
-                    Text("$what · $license", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val licenseText = license ?: stringResource(R.string.about_license_various)
+                    Text("${stringResource(what)} · $licenseText", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

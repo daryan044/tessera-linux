@@ -4,6 +4,8 @@
 package com.daryan.tessera.container
 
 import android.os.Build
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +90,12 @@ class RootfsInstaller(
             val proc = ProcessBuilder(su, "-c", "/system/bin/sh ${script.path}").redirectErrorStream(true).start()
             try {
                 val output = proc.inputStream.bufferedReader().readLines()
-                if (proc.waitFor() != 0) throw InstallFailure(output.lastOrNull { it.isNotBlank() } ?: "chroot install failed", output.joinToString("\n"))
+                if (proc.waitFor() != 0) {
+                    throw InstallFailure(
+                        output.lastOrNull { it.isNotBlank() } ?: AppStrings.get(R.string.rootfs_chroot_install_failed),
+                        output.joinToString("\n"),
+                    )
+                }
             } finally {
                 proc.destroy()
             }
@@ -136,7 +143,7 @@ class RootfsInstaller(
         val copy = File(paths.cacheDir, "host-tools/tar")
         copy.parentFile?.mkdirs()
         File("/system/bin/tar").inputStream().use { input -> copy.outputStream().use { input.copyTo(it) } }
-        check(copy.setExecutable(true)) { "couldn't make ${copy.name} executable" }
+        check(copy.setExecutable(true)) { AppStrings.get(R.string.rootfs_couldnt_make_executable, copy.name) }
         return HostTar(copy, listOf(copy.path))
     }
 
@@ -164,7 +171,8 @@ class RootfsInstaller(
             }
         }
         if (code != 0) {
-            val message = if (ptraceRefused(output)) PTRACE_REFUSED else "extract failed ($code): ${prootErrors(output)}"
+            val message = if (ptraceRefused(output)) PTRACE_REFUSED
+            else AppStrings.get(R.string.rootfs_extract_failed, code, prootErrors(output))
             throw InstallFailure(message, output.joinToString("\n"))
         }
     }
@@ -179,10 +187,8 @@ class RootfsInstaller(
 internal fun ptraceRefused(output: List<String>): Boolean =
     output.any { "ptrace(TRACEME)" in it && "Operation not permitted" in it }
 
-internal const val PTRACE_REFUSED =
-    "This phone doesn't let Tessera trace its own processes (ptrace), which PRoot mode needs to run anything. " +
-        "Some systems block it per app: on GrapheneOS, turn on Native code debugging for Tessera in its app info " +
-        "(Android may also have shown a notification that leads there), then try again. With root, chroot mode doesn't need it."
+internal val PTRACE_REFUSED: String
+    get() = AppStrings.get(R.string.rootfs_ptrace_refused)
 
 /** A failed install step, with all it printed: the message keeps only the lines that matter. */
 class InstallFailure(message: String, val output: String) : IOException(message)
@@ -202,11 +208,14 @@ internal fun prootErrors(output: List<String>): String {
  * and in a directory the app can't write itself.
  */
 object ChrootSetup {
-    fun script(root: String, tarball: String, marker: String): String = """
+    fun script(root: String, tarball: String, marker: String): String {
+        val already = AppStrings.get(R.string.rootfs_chroot_already_at, "${'$'}R")
+        val installed = AppStrings.get(R.string.rootfs_installed_at, "${'$'}R")
+        return """
         set -e
         R='$root'
         T="${'$'}R.partial"
-        if [ -e "${'$'}R/usr/bin/env" ]; then echo "A Linux system is already at ${'$'}R"; exit 0; fi
+        if [ -e "${'$'}R/usr/bin/env" ]; then echo "$already"; exit 0; fi
         # Something unusable in the way: keep it aside rather than delete it.
         [ -e "${'$'}R" ] && mv "${'$'}R" "${'$'}R.old-${'$'}(date +%s)"
         rm -rf "${'$'}T"; mkdir -p "${'$'}T"
@@ -226,8 +235,9 @@ object ChrootSetup {
         mkdir -p "${'$'}T/home/user" "${'$'}T/root"
         echo '$marker' > "${'$'}T/${ContainerPaths.INSTALLED_MARKER}"
         mv "${'$'}T" "${'$'}R"
-        echo "Installed at ${'$'}R"
+        echo "$installed"
     """.trimIndent()
+    }
 
     /**
      * Deletes the system at [root] and what installs left beside it, as root; its last line says
@@ -236,31 +246,38 @@ object ChrootSetup {
      * phone storage could go with it. So any mount there stops it before anything is deleted.
      * Built in to the shell, so a root shell short of tools can still check.
      */
-    fun removeScript(root: String): String = """
+    fun removeScript(root: String): String {
+        val notRemoving = AppStrings.get(R.string.rootfs_not_removing_foreign, "${'$'}R")
+        val stillMounted = AppStrings.get(R.string.rootfs_nothing_removed_mounted, "${'$'}point")
+        val couldntRemoveAll = AppStrings.get(R.string.rootfs_couldnt_remove_all, "${'$'}R")
+        val removed = AppStrings.get(R.string.rootfs_removed, "${'$'}R")
+        return """
         export PATH=/system/bin:${'$'}PATH
         R=${shellQuote(root)}
         P="${'$'}{R%/*}"
         case "${'$'}R" in
           /data/local/*/*) ;;
-          *) echo "Not removing ${'$'}R: it isn't Tessera's folder."; exit 2 ;;
+          *) echo "$notRemoving"; exit 2 ;;
         esac
         while read -r id parent dev base point rest; do
           case "${'$'}point" in
-            "${'$'}P"|"${'$'}P"/*) echo "Nothing was removed: ${'$'}point is still mounted. Restart the phone and try again."; exit 3 ;;
+            "${'$'}P"|"${'$'}P"/*) echo "$stillMounted"; exit 3 ;;
           esac
         done < /proc/self/mountinfo
         rm -rf -- "${'$'}R" "${'$'}R.partial" "${'$'}R".old-*
         rmdir "${'$'}P" 2>/dev/null
-        if [ -e "${'$'}R" ]; then echo "Couldn't remove all of ${'$'}R."; exit 1; fi
-        echo "Removed ${'$'}R"
+        if [ -e "${'$'}R" ]; then echo "$couldntRemoveAll"; exit 1; fi
+        echo "$removed"
     """.trimIndent()
+    }
 
     /** Runs [removeScript] through [su]; null when it's gone, else why not. */
     fun remove(su: String, root: String): String? = runCatching {
         val p = ProcessBuilder(su, "-c", removeScript(root)).redirectErrorStream(true).start()
         val output = p.inputStream.bufferedReader().readLines()
-        if (p.waitFor() == 0) null else output.lastOrNull { it.isNotBlank() } ?: "Root access was refused."
-    }.getOrElse { it.message ?: "Couldn't start the removal." }
+        if (p.waitFor() == 0) null
+        else output.lastOrNull { it.isNotBlank() } ?: AppStrings.get(R.string.rootfs_root_refused)
+    }.getOrElse { it.message ?: AppStrings.get(R.string.rootfs_remove_start_failed) }
 }
 
 /** First-boot configuration of a freshly extracted rootfs. Plain file edits, no guest code runs. */

@@ -3,14 +3,19 @@
 
 package com.daryan.tessera.container
 
+import androidx.annotation.StringRes
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 
-enum class Capability(val label: String) {
-    FILESYSTEM("Files"),
-    NETWORK("Network"),
-    DISPLAY("Display"),
-    AUDIO("Audio"),
-    DEVICES("Devices"),
+enum class Capability(@StringRes private val labelRes: Int) {
+    FILESYSTEM(R.string.containerbackend_cap_files),
+    NETWORK(R.string.containerbackend_cap_network),
+    DISPLAY(R.string.containerbackend_cap_display),
+    AUDIO(R.string.containerbackend_cap_audio),
+    DEVICES(R.string.containerbackend_cap_devices);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /** How far a backend can actually hold an app to its manifest. Shown to users as-is. */
@@ -437,5 +442,5 @@ interface ContainerBackend {
      * environment. Runs beside the session [buildLaunch] started around [FLATPAK_HOLD].
      */
     fun buildFlatpakLaunch(app: PermissionManifest, session: Session, env: Map<String, String>): LaunchSpec =
-        throw UnsupportedOperationException("$name can't run Flathub apps")
+        throw UnsupportedOperationException(AppStrings.get(R.string.containerbackend_no_flatpak, name))
 }

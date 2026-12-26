@@ -3,6 +3,7 @@
 
 package com.daryan.tessera.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,21 +16,27 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
+import com.daryan.tessera.container.GpuDriver
 import com.daryan.tessera.container.GpuFix
 
-private fun GpuFix.title() = when (this) {
-    GpuFix.NO_COMPRESSION -> "Fix black blocks"
-    GpuFix.DIRECT_RENDERING -> "Fix missing or wrong parts"
-    GpuFix.SYNC_DRAWS -> "Fix flicker"
+@StringRes
+private fun GpuFix.title(): Int = when (this) {
+    GpuFix.NO_COMPRESSION -> R.string.gfx_fix_black_blocks_title
+    GpuFix.DIRECT_RENDERING -> R.string.gfx_fix_missing_parts_title
+    GpuFix.SYNC_DRAWS -> R.string.gfx_fix_flicker_title
 }
 
-private fun GpuFix.detail() = when (this) {
-    GpuFix.NO_COMPRESSION -> "Turns off the GPU's image compression. For windows that show a grid of black squares (VS Code and other Chromium apps)"
-    GpuFix.DIRECT_RENDERING -> "Draws the whole window at once instead of in tiles, for parts that are drawn wrong or not at all"
-    GpuFix.SYNC_DRAWS -> "Waits for every draw to finish, for flicker and half-drawn frames. Much slower"
+@StringRes
+private fun GpuFix.detail(): Int = when (this) {
+    GpuFix.NO_COMPRESSION -> R.string.gfx_fix_black_blocks_detail
+    GpuFix.DIRECT_RENDERING -> R.string.gfx_fix_missing_parts_detail
+    GpuFix.SYNC_DRAWS -> R.string.gfx_fix_flicker_detail
 }
 
 /**
@@ -55,36 +62,37 @@ fun GraphicsFixesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Look and graphics for $appName") },
+        title = { Text(stringResource(R.string.gfx_title, appName)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (themed != null) {
-                    FixLine("Phone's theme", "Colors and dark mode from Android. Off for apps that look wrong themed", themed, enabled = true, onThemed)
+                    FixLine(stringResource(R.string.gfx_phone_theme), stringResource(R.string.gfx_phone_theme_detail), themed, enabled = true, onThemed)
                 }
                 if (themed != null && gpu != null) HorizontalDivider()
                 if (gpu != null) {
-                    FixLine("GPU acceleration", "Off draws in software: slower, but always right", gpu, enabled = true, onGpu)
+                    FixLine(stringResource(R.string.gfx_gpu_acceleration), stringResource(R.string.gfx_gpu_off_detail), gpu, enabled = true, onGpu)
                     HorizontalDivider()
-                    GpuFix.entries.forEach { fix ->
-                        FixLine(fix.title(), fix.detail(), fix in fixes, enabled = gpu) { onFix(fix, it) }
+                    val mali = remember { GpuDriver.onMali() }
+                    GpuFix.entries.filter { !mali || it.onMali }.forEach { fix ->
+                        FixLine(stringResource(fix.title()), stringResource(fix.detail()), fix in fixes, enabled = gpu) { onFix(fix, it) }
                     }
                 }
                 if (compositing != null) {
                     if (themed != null || gpu != null) HorizontalDivider()
                     FixLine(
-                        "Compositing",
-                        "For black boxes where something should be see-through: selection handles, rounded corners, shadows around menus. Uses a little more power",
+                        stringResource(R.string.gfx_compositing),
+                        stringResource(R.string.gfx_compositing_detail),
                         compositing, enabled = true, onCompositing,
                     )
                 }
                 Text(
-                    "Changes apply the next time the app opens.",
+                    stringResource(R.string.gfx_changes_next_launch),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
     )
 }
 

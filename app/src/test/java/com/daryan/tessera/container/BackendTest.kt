@@ -3,16 +3,19 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class BackendTest {
+    @Before fun setUp() = TestStrings.install()
     private val paths = ContainerPaths(
         nativeLibDir = File("/app/lib"),
         filesDir = File("/app/files"),
@@ -114,6 +117,24 @@ class BackendTest {
         assertTrue(GpuDriver.supports("Adreno (TM) 619"))
         assertTrue(GpuDriver.supports(null))
         assertTrue(GpuDriver.supports("Mali-G715"))
+    }
+
+    @Test fun `PanVK is offered only on the Mali models it was tested on`() {
+        assertTrue(GpuDriver.supportsMali("Mali-G57 MC2"))
+        assertTrue(GpuDriver.supportsMali("Mali-G52"))
+        assertTrue(GpuDriver.supportsMali("ARM Mali-G52 MC2"))
+        // CSF (G710 and later), Midgard, an unlisted Bifrost, a longer number, and nothing known.
+        assertFalse(GpuDriver.supportsMali("Mali-G710 MC10"))
+        assertFalse(GpuDriver.supportsMali("Mali-T880"))
+        assertFalse(GpuDriver.supportsMali("Mali-G76 MC4"))
+        assertFalse(GpuDriver.supportsMali("Mali-G520"))
+        assertFalse(GpuDriver.supportsMali("Immortalis-G715"))
+        assertFalse(GpuDriver.supportsMali("Adreno (TM) 740"))
+        assertFalse(GpuDriver.supportsMali(null))
+    }
+
+    @Test fun `Mali is offered only the fixes PanVK has`() {
+        assertEquals(listOf(GpuFix.SYNC_DRAWS), GpuFix.entries.filter { it.onMali })
     }
 
     @Test fun `GPU environment selects the right ICD and keeps sync debug opt-in on Mali`() {
@@ -301,6 +322,7 @@ class BackendTest {
 }
 
 class PermissionManifestTest {
+    @Before fun setUp() = TestStrings.install()
     @Test fun `parses sample manifests`() {
         val dir = File("src/main/assets/apps")
         val files = dir.listFiles { f -> f.extension == "json" }.orEmpty()

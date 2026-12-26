@@ -9,8 +9,9 @@
 #
 # Sources (both pinned):
 #   - Mesa 26.3.0-devel commit from zenithblue-oss/panvk-kbase-android's sources.lock
-#   - zenithblue-oss/panvk-kbase-android patch stack (universal v6/v7/v9-v14, MIT + Mesa
-#     patch headers + GPL-2.0 WITH Linux-syscall-note kbase UAPI headers)
+#   - zenithblue-oss/panvk-kbase-android patch stack, from our mirror daryan044/panvk-kbase-android
+#     (universal v6/v7/v9-v14, MIT + Mesa patch headers + GPL-2.0 WITH Linux-syscall-note kbase
+#     UAPI headers)
 #
 # Cross-compiles inside the Debian trixie root used by scripts/gpu/build-mesa.sh (building
 # the native mesa_clc/vtn_bindgen2/panfrost_compile host tools first):
@@ -30,8 +31,10 @@ PANVK_REVISION=t1
 MESA_COMMIT=5a07217f034b3e50d8c7c7794f97a2df1742613b
 MESA_URL="https://gitlab.freedesktop.org/mesa/mesa/-/archive/$MESA_COMMIT/mesa-$MESA_COMMIT.tar.bz2"
 MESA_SHA256=9e3d3ee02fbbf074c29a7bcf7dbb319daf731fbfcb72b7a552a61d9e6c310840
-PANVK_PATCHES_REPO=https://github.com/zenithblue-oss/panvk-kbase-android.git
-PANVK_PATCHES_COMMIT=cf70e02b918e1864cbcd746a7fefa57b96c673ce
+# Our mirror of the files this build reads from zenithblue-oss/panvk-kbase-android at
+# cf70e02b918e1864cbcd746a7fefa57b96c673ce, unchanged, so builds don't depend on another account.
+PANVK_PATCHES_REPO=https://github.com/daryan044/panvk-kbase-android.git
+PANVK_PATCHES_COMMIT=5cabc334867ad5a2c3b64cf0832c0ccbb42eafb5
 PANVK_CSF_MAX=233
 PANVK_WIP_MAX=175
 

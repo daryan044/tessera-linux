@@ -6,6 +6,7 @@
 package com.daryan.tessera.ui
 
 import android.text.format.DateUtils
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,9 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.store.JobState
 import com.daryan.tessera.store.QueueAction
 import com.daryan.tessera.store.QueueJob
@@ -97,20 +101,19 @@ fun InstallsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Installs") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.installs_title)) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) } },
                 actions = {
-                    if (finished.isNotEmpty()) TextButton(onClick = onClearFinished) { Text("Clear finished") }
-                    TextButton(onClick = onInstallFile) { Text("Install a file") }
+                    if (finished.isNotEmpty()) TextButton(onClick = onClearFinished) { Text(stringResource(R.string.installs_clear_finished)) }
+                    TextButton(onClick = onInstallFile) { Text(stringResource(R.string.installs_install_file)) }
                 },
             )
         },
     ) { padding ->
         if (jobs.isEmpty() && updates == null) {
             EmptyState(
-                title = "No installs",
-                body = "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
-                    "Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.",
+                title = stringResource(R.string.installs_empty_title),
+                body = stringResource(R.string.installs_empty_body),
                 padding = padding,
             )
             return@Scaffold
@@ -125,16 +128,15 @@ fun InstallsScreen(
             }
             if (jobs.isEmpty()) item(key = "empty") {
                 Text(
-                    "Apps you install or remove wait here, one after another, and stay listed until you clear them. " +
-                        "Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.",
+                    stringResource(R.string.installs_empty_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(8.dp),
                 )
             }
-            section("Now", running, onCancel, onRetry) { logFor = it }
-            section("Waiting", waiting, onCancel, onRetry) { logFor = it }
-            section("Finished", finished, onCancel, onRetry) { logFor = it }
+            section(R.string.installs_section_now, running, onCancel, onRetry) { logFor = it }
+            section(R.string.installs_section_waiting, waiting, onCancel, onRetry) { logFor = it }
+            section(R.string.installs_section_finished, finished, onCancel, onRetry) { logFor = it }
         }
     }
 
@@ -164,36 +166,43 @@ private fun UpdatesCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("Updates", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.installs_updates_title), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             val names = updates.flathub.map(appName)
+            val updatesText = when {
+                !flathub -> stringResource(R.string.installs_updates_linux_only)
+                updates.checking -> stringResource(R.string.installs_updates_checking)
+                waiting -> {
+                    val listed = names.take(4).joinToString(", ")
+                    val base = stringResource(R.string.installs_updates_newer, listed)
+                    val more = names.size - 4
+                    if (more > 0) base + " " + pluralStringResource(R.plurals.installs_updates_more, more, more) else base
+                }
+                updates.failed -> stringResource(R.string.installs_updates_failed)
+                updates.checkedAt == 0L -> stringResource(R.string.installs_updates_not_checked)
+                else -> stringResource(
+                    R.string.installs_updates_current,
+                    DateUtils.getRelativeTimeSpanString(updates.checkedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+                )
+            }
             Text(
-                when {
-                    !flathub -> "Linux's own programs are updated with apt, which says what it changed when it's done."
-                    updates.checking -> "Asking Flathub…"
-                    waiting -> "Newer versions on Flathub: ${names.take(4).joinToString(", ")}" +
-                        (if (names.size > 4) " and ${names.size - 4} more" else "")
-                    updates.failed -> "Couldn't reach Flathub. Check again when you're online."
-                    updates.checkedAt == 0L -> "Flathub apps are checked for newer versions when you come here."
-                    else -> "Flathub apps are up to date, as of " +
-                        DateUtils.getRelativeTimeSpanString(updates.checkedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) + "."
-                },
+                updatesText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (waiting) colors.onPrimaryContainer else colors.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text("Update all") }
-                if (flathub) TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text("Check now") }
+                if (waiting) FilledTonalButton(onClick = onUpdateFlathub, enabled = !updating) { Text(stringResource(R.string.installs_update_all)) }
+                if (flathub) TextButton(onClick = { onCheck(true) }, enabled = !updates.checking && !updating) { Text(stringResource(R.string.installs_check_now)) }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text("Update Linux") }
+                TextButton(onClick = onUpgradeLinux, enabled = !updating) { Text(stringResource(R.string.installs_update_linux)) }
             }
         }
     }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.section(
-    title: String,
+    @StringRes title: Int,
     jobs: List<QueueJob>,
     onCancel: (Int) -> Unit,
     onRetry: (Int) -> Unit,
@@ -202,7 +211,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
     if (jobs.isEmpty()) return
     item(key = "header-$title") {
         Text(
-            title,
+            stringResource(title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 4.dp).animateItem(),
@@ -214,6 +223,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
 @Composable
 private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Unit, onOpen: (Int) -> Unit, modifier: Modifier) {
     val failed = job.state is JobState.Failed
+    val title = if (job.action == QueueAction.INSTALL) job.title else stringResource(R.string.installs_remove_job, job.title)
     Surface(
         onClick = { onOpen(job.id) },
         shape = MaterialTheme.shapes.large,
@@ -226,7 +236,7 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (job.action == QueueAction.INSTALL) job.title else "Remove ${job.title}",
+                        title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -240,8 +250,8 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
                     )
                 }
                 when {
-                    job.active -> IconButton(onClick = { onCancel(job.id) }) { Icon(Icons.Rounded.Close, "Cancel") }
-                    failed -> IconButton(onClick = { onRetry(job.id) }) { Icon(Icons.Rounded.Refresh, "Retry") }
+                    job.active -> IconButton(onClick = { onCancel(job.id) }) { Icon(Icons.Rounded.Close, stringResource(R.string.action_cancel)) }
+                    failed -> IconButton(onClick = { onRetry(job.id) }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.action_retry)) }
                     else -> Icon(Icons.Rounded.Check, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -268,7 +278,8 @@ private fun JobCard(job: QueueJob, onCancel: (Int) -> Unit, onRetry: (Int) -> Un
 @Composable
 private fun JobLogSheet(job: QueueJob, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val text = job.log.trim().ifEmpty { if (job.state == JobState.Queued) "Not started yet." else "No output yet." }
+    val emptyText = stringResource(if (job.state == JobState.Queued) R.string.installs_log_not_started else R.string.installs_log_no_output)
+    val text = job.log.trim().ifEmpty { emptyText }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
@@ -281,15 +292,20 @@ private fun JobLogSheet(job: QueueJob, onDismiss: () -> Unit) {
                 }
                 FilledTonalButton(onClick = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("${job.title} log", "${job.title}: ${job.statusText()}\n$text"))
-                }) { Text("Copy") }
+                        .setPrimaryClip(
+                            android.content.ClipData.newPlainText(
+                                context.getString(R.string.installs_clip_label, job.title),
+                                "${job.title}: ${job.statusText(context)}\n$text",
+                            ),
+                        )
+                }) { Text(stringResource(R.string.action_copy)) }
             }
             if (job.state is JobState.Failed) {
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Warning, null, tint = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.width(8.dp))
-                    Text("The last lines usually say why.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.installs_log_failed_hint), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(12.dp))

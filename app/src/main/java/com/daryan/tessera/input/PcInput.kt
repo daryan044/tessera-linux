@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,10 +63,14 @@ class PcInput(private val context: Context, private val su: String?) {
 
     /** Listens for the cable while the phone is a USB mouse; see [watchCable]. */
     private var cableWatch: BroadcastReceiver? = null
+
+    /** Set while the Bluetooth profile is still being registered; see [startBluetooth]. */
+    private var registering = false
+
     private val cableGone = Runnable {
         if (link != PcLink.USB) return@Runnable
         stop()
-        status = "The cable came out, so the phone stopped being a USB mouse and keyboard."
+        status = AppStrings.get(R.string.pcinput_cable_out)
     }
 
     /**
@@ -104,24 +110,24 @@ class PcInput(private val context: Context, private val su: String?) {
      */
     fun startUsb(scope: CoroutineScope) {
         val root = su ?: run {
-            status = "USB needs root: the HID gadget is Android's to configure, not an app's."
+            status = AppStrings.get(R.string.pcinput_usb_needs_root)
             return
         }
         stop()
-        status = "Setting up the USB mouse and keyboard…"
+        status = AppStrings.get(R.string.pcinput_usb_setting_up)
         scope.launch {
             val result = withContext(Dispatchers.IO) { UsbHidSink.open(context, root) }
             result.fold(
                 onSuccess = {
                     sink = it
                     link = PcLink.USB
-                    status = "The PC sees a USB mouse and keyboard."
+                    status = AppStrings.get(R.string.pcinput_usb_ready)
                     watchCable()
                 },
                 onFailure = {
                     Log.w("PcInput", "usb: ${it.message}", it)
                     link = PcLink.OFF
-                    status = it.message ?: "The USB gadget would not take a HID function."
+                    status = it.message ?: AppStrings.get(R.string.pcinput_usb_gadget_failed)
                 },
             )
         }
@@ -130,38 +136,43 @@ class PcInput(private val context: Context, private val su: String?) {
     /** Offers the phone as a Bluetooth mouse and keyboard; the PC still has to pair with it. */
     fun startBluetooth() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            status = "Bluetooth keyboards need Android 9 or newer."
+            status = AppStrings.get(R.string.pcinput_bt_needs_android9)
             return
         }
         stop()
-        status = REGISTERING
+        status = AppStrings.get(R.string.pcinput_registering)
+        registering = true
         // Android's callbacks come on its own threads; the state they change is the screen's.
         BtHidSink.open(
             context,
             onReady = { bt ->
                 main.post {
+                    registering = false
                     sink = bt
                     link = PcLink.BLUETOOTH
                     pairedPcs = bt.paired()
                     // A phone answers only devices it knows; to be found and paired it has to be
                     // made discoverable, which only the user can allow.
                     wantsDiscoverable = true
-                    status = "On the PC, add a Bluetooth device and pick “${bt.phoneName}”, or connect to a PC below."
+                    status = AppStrings.get(R.string.pcinput_pair_prompt, bt.phoneName)
                 }
             },
             onHostChanged = { device ->
                 main.post {
+                    registering = false
                     host = device?.name
                     status = if (device == null) {
-                        "Waiting for a PC to connect."
+                        AppStrings.get(R.string.pcinput_waiting_for_pc)
                     } else {
-                        "Connected to ${device.name ?: "the PC"}."
+                        device.name?.let { AppStrings.get(R.string.pcinput_connected_to, it) }
+                            ?: AppStrings.get(R.string.pcinput_connected_to_pc)
                     }
                 }
             },
             onFailed = {
                 Log.w("PcInput", "bluetooth: $it")
                 main.post {
+                    registering = false
                     link = PcLink.OFF
                     status = it
                 }
@@ -169,8 +180,9 @@ class PcInput(private val context: Context, private val su: String?) {
         )
         // Some phones accept the request and then never answer it.
         main.postDelayed({
-            if (link == PcLink.OFF && status == REGISTERING) {
-                status = "Android didn't answer: this phone may not offer being a Bluetooth keyboard."
+            if (link == PcLink.OFF && registering) {
+                registering = false
+                status = AppStrings.get(R.string.pcinput_no_answer)
             }
         }, 8000)
     }
@@ -178,13 +190,15 @@ class PcInput(private val context: Context, private val su: String?) {
     /** Asks a PC this phone is paired with to take it as its mouse and keyboard. */
     fun connect(device: BluetoothDevice) {
         val bt = sink as? BtHidSink ?: return
-        status = "Connecting to ${runCatching { device.name }.getOrNull() ?: "the PC"}…"
+        val name = runCatching { device.name }.getOrNull()
+        status = if (name != null) AppStrings.get(R.string.pcinput_connecting_to, name)
+        else AppStrings.get(R.string.pcinput_connecting_to_pc)
         bt.connectTo(device)
     }
 
     /** Says the phone stayed hidden, after the user declined to make it discoverable. */
     fun stayedHidden() {
-        status = "The phone stays hidden, so new PCs can't find it. Connect to a paired PC below, or make it visible."
+        status = AppStrings.get(R.string.pcinput_stays_hidden)
     }
 
     /** Says something in the status line without changing what is connected. */
@@ -194,6 +208,7 @@ class PcInput(private val context: Context, private val su: String?) {
 
     /** Puts everything back: the gadget as Android had it, the profile unregistered. */
     fun stop() {
+        registering = false
         cableWatch?.let { runCatching { context.unregisterReceiver(it) } }
         cableWatch = null
         main.removeCallbacks(cableGone)
@@ -210,8 +225,6 @@ class PcInput(private val context: Context, private val su: String?) {
         status = ""
     }
 }
-
-private const val REGISTERING = "Registering as a Bluetooth keyboard…"
 
 /** Android's broadcast of the USB cable's state (hidden in the SDK, sticky, sent to everyone). */
 private const val USB_STATE = "android.hardware.usb.action.USB_STATE"

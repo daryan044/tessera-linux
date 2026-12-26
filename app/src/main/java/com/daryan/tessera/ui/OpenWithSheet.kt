@@ -54,9 +54,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.daryan.tessera.R
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.files.DebInfo
 import com.daryan.tessera.files.FileBrowser
@@ -143,15 +145,15 @@ fun OpenWithSheet(
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         try {
                             if (component != null) context.startActivity(intent.setComponent(component))
-                            else context.startActivity(chooserWithoutTessera(context, intent, "Open ${entry.name} with"))
+                            else context.startActivity(chooserWithoutTessera(context, intent, context.getString(R.string.openwith_chooser_title, entry.name)))
                             onDismiss()
                         } catch (_: ActivityNotFoundException) {
-                            onMessage("That app can't open it")
+                            onMessage(context.getString(R.string.openwith_app_cant_open))
                         } catch (e: SecurityException) {
-                            onMessage("That app can't open it")
+                            onMessage(context.getString(R.string.openwith_app_cant_open))
                         }
                     }
-                    .onFailure { onMessage(it.message ?: "Couldn't open ${entry.name}") }
+                    .onFailure { onMessage(it.message ?: context.getString(R.string.openwith_couldnt_open, entry.name)) }
                 busy = false
             }
         }
@@ -191,10 +193,10 @@ fun OpenWithSheet(
                         Button(onClick = { onInstallDeb(deb) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.Add, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Install package")
+                            Text(stringResource(R.string.openwith_install_package))
                         }
                         Text(
-                            "apt installs it with whatever it needs, in the background; follow it under Installs.",
+                            stringResource(R.string.openwith_deb_note),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 8.dp),
                         )
@@ -205,16 +207,16 @@ fun OpenWithSheet(
                 val here = bundle.arch == flatpakArch()
                 InstallCard(
                     title = bundle.id,
-                    detail = "A Flatpak app (${bundle.arch}, ${bundle.branch})",
-                    button = "Install app",
-                    note = if (here) "flatpak installs it, with its runtime from Flathub, in the background; follow it under Installs. It then opens from Tessera's apps."
-                    else "This file is for ${bundle.arch} processors; this phone needs the ${flatpakArch()} one.",
+                    detail = stringResource(R.string.openwith_flatpak_detail, bundle.arch, bundle.branch),
+                    button = stringResource(R.string.openwith_install_app),
+                    note = if (here) stringResource(R.string.openwith_flatpak_note)
+                    else stringResource(R.string.openwith_flatpak_arch_mismatch, bundle.arch, flatpakArch()),
                     onInstall = if (here) ({ onInstallFlatpak(bundle) }) else null,
                 )
             }
             if (entry.extension == "flatpak" && o.flatpak == null) {
                 Text(
-                    "This .flatpak file doesn't name an app, so it can't be installed.",
+                    stringResource(R.string.openwith_flatpak_no_app),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 12.dp),
@@ -226,20 +228,23 @@ fun OpenWithSheet(
                 val runs = image.abi != null && image.abi in Build.SUPPORTED_ABIS
                 InstallCard(
                     title = com.daryan.tessera.container.AppImages.title(entry.name),
-                    detail = "An AppImage",
-                    button = "Add to my apps",
+                    detail = stringResource(R.string.openwith_appimage_detail),
+                    button = stringResource(R.string.openwith_add_to_my_apps),
                     note = when {
-                        runs -> "Tessera unpacks it into Linux once, in the background (follow it under Installs), and adds it to your apps with its own icon. The file isn't needed afterwards."
-                        image.abi == null -> "This file isn't a program, so it can't be an AppImage that runs."
-                        else -> "This AppImage is for ${com.daryan.tessera.container.AppImages.machineName(image.abi)} processors. " +
-                            "Look for its ${com.daryan.tessera.container.AppImages.machineName(abi)} download."
+                        runs -> stringResource(R.string.openwith_appimage_note)
+                        image.abi == null -> stringResource(R.string.openwith_appimage_not_program)
+                        else -> stringResource(
+                            R.string.openwith_appimage_arch_mismatch,
+                            com.daryan.tessera.container.AppImages.machineName(image.abi),
+                            com.daryan.tessera.container.AppImages.machineName(abi),
+                        )
                     },
                     onInstall = if (runs) onInstallAppImage else null,
                 )
             }
             if (entry.extension == "deb" && o.deb == null) {
                 Text(
-                    "This .deb couldn't be read, so it can't be installed.",
+                    stringResource(R.string.openwith_deb_unreadable),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 12.dp),
@@ -250,21 +255,21 @@ fun OpenWithSheet(
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (o.text) FilledTonalButton(onClick = onEdit) {
-                        Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Edit as text")
+                        Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.openwith_edit_as_text))
                     }
                     if (o.archive) FilledTonalButton(onClick = onExtract) {
-                        Icon(LauncherIcons.Archive, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Extract here")
+                        Icon(LauncherIcons.Archive, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.openwith_extract_here))
                     }
                 }
             }
 
             Spacer(Modifier.height(24.dp))
-            Heading("Open in Linux", LauncherIcons.Terminal)
+            Heading(stringResource(R.string.open_in_linux_label), LauncherIcons.Terminal)
             val linux = remember(o) { o.linux.map { (file, e) -> LinuxOpener(file, e, launcherApp(file, e)) } }
             if (linux.isEmpty()) {
                 Note(
-                    if (o.mimes.isEmpty()) "Linux can't tell what kind of file this is."
-                    else "No Linux app here opens ${o.mimes.first()}. Apps for it are in the Store.",
+                    if (o.mimes.isEmpty()) stringResource(R.string.openwith_linux_unknown_mime)
+                    else stringResource(R.string.openwith_no_linux_app_mime, o.mimes.first()),
                 )
             } else {
                 AppTiles(linux.map { l ->
@@ -277,11 +282,14 @@ fun OpenWithSheet(
             AllApps(allApps, onOpenApp)
 
             Spacer(Modifier.height(24.dp))
-            Heading("Open in Android", LauncherIcons.Phone)
+            Heading(stringResource(R.string.openwith_open_in_android), LauncherIcons.Phone)
             val list = android
             when {
                 list == null -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(32.dp)) }
-                list.isEmpty() -> Note("No Android app says it opens ${mime ?: "this kind of file"}. Try another one:")
+                list.isEmpty() -> {
+                    val what = mime ?: stringResource(R.string.openwith_this_kind_of_file)
+                    Note(stringResource(R.string.openwith_no_android_app_mime, what))
+                }
                 else -> AppTiles(list.map { a ->
                     Tile(a.label, { Image(a.icon, null, Modifier.size(36.dp)) }) { openInAndroid(a.component) }
                 })
@@ -293,7 +301,7 @@ fun OpenWithSheet(
             ) {
                 Icon(Icons.Rounded.MoreVert, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(12.dp))
-                Text("Another Android app…", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.openwith_another_android_app), style = MaterialTheme.typography.bodyLarge)
             }
             Spacer(peek)
         }
@@ -317,6 +325,7 @@ fun SharedInSheet(
     onOpen: (LinuxOpener, List<String>) -> Unit,
     onOpenApp: (PermissionManifest, List<String>) -> Unit,
 ) {
+    val context = LocalContext.current
     var ready by remember(shared) { mutableStateOf<SharedReady?>(null) }
     var problem by remember(shared) { mutableStateOf<String?>(null) }
     LaunchedEffect(shared) {
@@ -324,12 +333,12 @@ fun SharedInSheet(
             .onSuccess { ready = it }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it
-                problem = it.message ?: "Couldn't bring that into Linux"
+                problem = it.message ?: context.getString(R.string.openwith_couldnt_bring_in)
             }
     }
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
         Column(Modifier.animateContentSize().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text("Open in Linux", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.open_in_linux_label), style = MaterialTheme.typography.titleLarge)
             val r = ready
             val failed = problem
             when {
@@ -348,7 +357,7 @@ fun SharedInSheet(
                     )
                     Spacer(Modifier.height(16.dp))
                     if (r.openers.isEmpty()) {
-                        Note(if (r.saved) "No Linux app here opens this. Apps for it are in the Store." else "No Linux browser here opens links. You'll find one in the Store.")
+                        Note(if (r.saved) stringResource(R.string.openwith_no_linux_app_saved) else stringResource(R.string.openwith_no_linux_browser))
                     } else {
                         AppTiles(r.openers.map { l ->
                             Tile(l.entry.name.orEmpty(), { l.app?.let { AppGlyph(it, 28.dp, MaterialTheme.colorScheme.onSecondaryContainer) } ?: Icon(LauncherIcons.Terminal, null) }) {
@@ -361,7 +370,7 @@ fun SharedInSheet(
                     if (r.saved) {
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "A copy is in From-Android in your Linux home folder, and stays there.",
+                            stringResource(R.string.openwith_saved_copy_note),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -384,13 +393,13 @@ private fun AllApps(apps: () -> List<PermissionManifest>, onOpen: (PermissionMan
         ) {
             Icon(Icons.Rounded.MoreVert, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(12.dp))
-            Text("All apps", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.openwith_all_apps), style = MaterialTheme.typography.bodyLarge)
         }
         return
     }
     val list = remember { apps() }
-    if (list.isEmpty()) return Note("No apps are installed yet. You'll find them in the Store.")
-    Note("Not every app can open everything; one that can't may open empty or show an error.")
+    if (list.isEmpty()) return Note(stringResource(R.string.openwith_no_apps_installed))
+    Note(stringResource(R.string.openwith_all_apps_note))
     Spacer(Modifier.height(12.dp))
     AppTiles(list.map { app ->
         Tile(app.name, { AppGlyph(app, 28.dp, MaterialTheme.colorScheme.onSecondaryContainer) }) { onOpen(app) }

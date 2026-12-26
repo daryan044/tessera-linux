@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- InstallQueue.kt -->
+    <string name="installq_status_starting">Starting</string>
+    <string name="installq_status_stopped">Stopped</string>
+    <string name="installq_status_killed">Killed (signal 9), most likely by Android\'s background process limit; see Setup</string>
+    <string name="installq_status_signal_filter">Stopped by Android\'s system call filter (signal 31); please report it with Copy diagnostics</string>
+    <string name="installq_status_ended_signal">Ended by signal %1$d</string>
+    <string name="installq_error_apt_failed">apt failed (%1$d)</string>
+    <string name="installq_error_couldnt_start">Couldn\'t start</string>
+    <string name="installq_fallback_adding">Not in this system\'s sources:%1$s. Adding Debian 13\'s for them</string>
+    <string name="installq_fallback_update_failed">Couldn\'t read Debian\'s sources; going on without them</string>
+    <string name="installq_fallback_no_keyring">Debian\'s keyring isn\'t here, so its sources can\'t be added</string>
+    <string name="installq_skip_optional">Skipping %1$s: this system has no such package</string>
+    <string name="installq_retry_setup">Finishing interrupted package setup and trying again</string>
+    <string name="installq_apt_refreshing">Refreshing package lists</string>
+    <string name="installq_apt_preparing">Preparing</string>
+    <string name="installq_apt_downloading">Downloading</string>
+    <string name="installq_apt_installing">Installing</string>
+    <string name="installq_flatpak_installing">Installing</string>
+    <string name="installq_flatpak_updating">Updating</string>
+    <string name="installq_flatpak_uninstalling">Uninstalling</string>
+    <string name="installq_flatpak_runtime">%1$s runtime %2$s</string>
+    <string name="installq_flatpak_step_of">%1$d of %2$d</string>
+
+    <!-- MissingPackages.kt -->
+    <string name="missingpkg_command">the program %1$s</string>
+    <string name="missingpkg_python_module">the Python module %1$s</string>
+    <string name="missingpkg_typelib">%1$s (GObject introspection)</string>
+    <string name="missingpkg_none_found">E: No Debian package has %1$s</string>
+    <string name="missingpkg_package_mark">Found it in</string>
+    <string name="missingpkg_script_installing_apt_file">Installing apt-file, which finds packages by their files</string>
+    <string name="missingpkg_script_downloading_lists">Downloading Debian\'s lists of every package\'s files (tens of MB, once a week at most)</string>
+    <string name="missingpkg_script_looking">Looking for the package with %1$s</string>
+    <string name="missingpkg_script_installing_pkg">Installing %1$s</string>
+
+    <!-- StoreCatalog.kt -->
+    <string name="storecat_loading_catalog">Reading the %1$s catalog</string>
+    <string name="storecat_loading_icons">Getting %1$s icons</string>
+    <string name="storecat_http_error">GET %1$s: HTTP %2$d</string>
+
+    <!-- FlathubCatalog.kt -->
+    <string name="flathubcat_loading_catalog">Reading Flathub\'s catalog</string>
+    <string name="flathubcat_http_error">GET %1$s: HTTP %2$d</string>
+
+    <!-- Tar.kt -->
+    <string name="tar_truncated_header">truncated tar header</string>
+    <string name="tar_truncated_entry">truncated tar entry</string>
+</resources>

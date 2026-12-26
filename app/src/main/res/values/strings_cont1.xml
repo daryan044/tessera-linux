@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ConfigFiles.kt -->
+    <string name="configfiles_group_shell">Shell</string>
+    <string name="configfiles_group_packages">Packages</string>
+    <string name="configfiles_group_network">Network</string>
+    <string name="configfiles_title_root_bashrc">Root\'s .bashrc</string>
+    <string name="configfiles_hint_root_bashrc">Runs for every root shell (Root shell, installs)</string>
+    <string name="configfiles_title_user_bashrc">User\'s .bashrc</string>
+    <string name="configfiles_hint_user_bashrc">Runs for every shell of the normal user</string>
+    <string name="configfiles_title_system_bashrc">System bashrc</string>
+    <string name="configfiles_hint_system_bashrc">Runs for every interactive bash, before ~/.bashrc</string>
+    <string name="configfiles_title_profile">Login profile</string>
+    <string name="configfiles_hint_profile">Runs for login shells; sets PATH and the prompt</string>
+    <string name="configfiles_title_environment">Environment</string>
+    <string name="configfiles_hint_environment">KEY=value variables for every session</string>
+    <string name="configfiles_title_sources">Package sources</string>
+    <string name="configfiles_hint_sources">Repositories apt installs from</string>
+    <string name="configfiles_title_apt">apt settings</string>
+    <string name="configfiles_hint_apt">apt options set by the launcher</string>
+    <string name="configfiles_title_dns">DNS servers</string>
+    <string name="configfiles_hint_dns">Name servers used inside the container</string>
+    <string name="configfiles_title_hosts">Hosts</string>
+    <string name="configfiles_hint_hosts">Static host names</string>
+    <string name="configfiles_permission_denied">permission denied</string>
+    <string name="configfiles_write_failed">write failed</string>
+    <string name="configfiles_bad_path">bad path %1$s</string>
+
+    <!-- LinuxThemes.kt -->
+    <string name="linuxthemes_no_gtk_theme">No GTK theme in that file (a folder with gtk-3.0/gtk.css)</string>
+    <string name="linuxthemes_no_colors">Couldn\'t read the theme\'s colors</string>
+</resources>

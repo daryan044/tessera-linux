@@ -105,10 +105,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.LauncherTab
+import com.daryan.tessera.R
 import com.daryan.tessera.SHORTCUTS_TAB
 import com.daryan.tessera.Shortcut
 import com.daryan.tessera.container.PermissionManifest
@@ -169,7 +172,7 @@ fun TabPills(
             color = colors.surfaceContainerHighest,
             contentColor = colors.onSurfaceVariant,
         ) {
-            Icon(Icons.Rounded.Add, "New tab", Modifier.padding(8.dp).size(20.dp))
+            Icon(Icons.Rounded.Add, stringResource(R.string.apps_new_tab), Modifier.padding(8.dp).size(20.dp))
         }
     }
 }
@@ -246,9 +249,9 @@ fun AppsPager(
                     .padding(bottom = padding.calculateBottomPadding() + 12.dp, start = 16.dp, end = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
-                    Text("Hold an icon and drag it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                    Text(stringResource(R.string.apps_edit_drag_hint), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.size(12.dp))
-                    TextButton(onClick = { onEditing(false) }) { Text("Done") }
+                    TextButton(onClick = { onEditing(false) }) { Text(stringResource(R.string.action_done)) }
                 }
             }
         }
@@ -309,11 +312,11 @@ fun AppsSearchBar(
             textFieldState = query,
             searchBarState = state,
             onSearch = { results.firstOrNull()?.let(open) },
-            placeholder = { Text(if (count == 1) "Search 1 app" else "Search $count apps") },
+            placeholder = { Text(pluralStringResource(R.plurals.apps_search_placeholder, count, count)) },
             leadingIcon = {
                 if (expanded) {
                     IconButton(onClick = { scope.launch { state.animateToCollapsed() } }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close search")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.apps_close_search))
                     }
                 } else {
                     Icon(LauncherIcons.Search, null)
@@ -321,7 +324,7 @@ fun AppsSearchBar(
             },
             trailingIcon = {
                 if (expanded && query.text.isNotEmpty()) {
-                    IconButton(onClick = { query.clearText() }) { Icon(Icons.Rounded.Close, "Clear") }
+                    IconButton(onClick = { query.clearText() }) { Icon(Icons.Rounded.Close, stringResource(R.string.apps_clear_search)) }
                 }
             },
         )
@@ -335,7 +338,11 @@ fun AppsSearchBar(
     )
     ExpandedFullScreenContainedSearchBar(state = state, inputField = input) {
         if (results.isEmpty()) {
-            EmptyState(title = "No apps match", body = "Apps not installed yet are in the Store.", padding = PaddingValues(0.dp))
+            EmptyState(
+                title = stringResource(R.string.apps_no_match_title),
+                body = stringResource(R.string.apps_no_match_body),
+                padding = PaddingValues(0.dp),
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
@@ -394,8 +401,9 @@ private fun TabsPager(
         if (tab.apps.isEmpty() && !shortcuts && layout.widgets.none { it.tab == tab.title }) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onLongPress = onHeld) }) {
                 EmptyState(
-                    title = "Nothing here yet",
-                    body = if (tab.custom) "Open an app and add it to “${tab.title}”." else "No apps in this category.",
+                    title = stringResource(R.string.apps_empty_title),
+                    body = if (tab.custom) stringResource(R.string.apps_empty_custom_body, tab.title)
+                        else stringResource(R.string.apps_empty_category_body),
                     padding = padding,
                 )
             }
@@ -431,17 +439,17 @@ private fun TabsPager(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 DropdownMenuItem(
-                    text = { Text("Edit layout") },
+                    text = { Text(stringResource(R.string.apps_menu_edit_layout)) },
                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                     onClick = { heldAt = null; onEditing(true) },
                 )
                 DropdownMenuItem(
-                    text = { Text("Home settings") },
+                    text = { Text(stringResource(R.string.apps_home_settings)) },
                     leadingIcon = { Icon(Icons.Rounded.Settings, null) },
                     onClick = { heldAt = null; onHomeSettings() },
                 )
                 DropdownMenuItem(
-                    text = { Text("Widgets") },
+                    text = { Text(stringResource(R.string.apps_widgets)) },
                     leadingIcon = { Icon(LauncherIcons.Apps, null) },
                     onClick = { heldAt = null; onWidgets() },
                 )
@@ -684,8 +692,8 @@ private fun AppTile(
         if (pinned || favorite) {
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 val tint = MaterialTheme.colorScheme.primary
-                if (pinned) Icon(LauncherIcons.Pin, "Pinned", Modifier.size(14.dp), tint = tint)
-                if (favorite) Icon(Icons.Rounded.Star, "Favorite", Modifier.size(14.dp), tint = tint)
+                if (pinned) Icon(LauncherIcons.Pin, stringResource(R.string.apps_pinned_desc), Modifier.size(14.dp), tint = tint)
+                if (favorite) Icon(Icons.Rounded.Star, stringResource(R.string.apps_favorite_desc), Modifier.size(14.dp), tint = tint)
             }
             Spacer(Modifier.height(2.dp))
         } else {
@@ -700,7 +708,7 @@ private fun AppTile(
                 textAlign = TextAlign.Center,
             )
             Text(
-                if (app.gui) "Window" else "Terminal",
+                if (app.gui) stringResource(R.string.apps_label_window) else stringResource(R.string.apps_label_terminal),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -713,12 +721,12 @@ private fun AppTile(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         DropdownMenuItem(
-            text = { Text(if (pinned) "Unpin" else "Pin to top") },
+            text = { Text(if (pinned) stringResource(R.string.apps_unpin) else stringResource(R.string.apps_pin_to_top)) },
             leadingIcon = { Icon(LauncherIcons.Pin, null) },
             onClick = { menu = false; onTogglePin() },
         )
         DropdownMenuItem(
-            text = { Text(if (favorite) "Remove from favorites" else "Add to favorites") },
+            text = { Text(if (favorite) stringResource(R.string.apps_remove_favorite) else stringResource(R.string.apps_add_favorite)) },
             leadingIcon = { Icon(Icons.Rounded.Star, null) },
             onClick = { menu = false; onToggleFavorite() },
         )
@@ -726,36 +734,36 @@ private fun AppTile(
             val context = LocalContext.current
             val homeIcon = rememberHomeIcon(app)
             DropdownMenuItem(
-                text = { Text("Add to home screen") },
+                text = { Text(stringResource(R.string.apps_add_to_home_screen)) },
                 leadingIcon = { Icon(Icons.Rounded.Home, null) },
                 onClick = { menu = false; HomeShortcuts.pin(context, app, homeIcon()) },
             )
         }
         DropdownMenuItem(
-            text = { Text("Icon color and shape") },
+            text = { Text(stringResource(R.string.apps_icon_color_shape)) },
             leadingIcon = { Icon(Icons.Rounded.Create, null) },
             onClick = { menu = false; onIconColor() },
         )
         DropdownMenuItem(
-            text = { Text("Hide") },
+            text = { Text(stringResource(R.string.apps_hide)) },
             leadingIcon = { Icon(Icons.Rounded.Close, null) },
             onClick = { menu = false; onHide() },
         )
         DropdownMenuItem(
-            text = { Text("Customize home") },
+            text = { Text(stringResource(R.string.apps_customize_home)) },
             leadingIcon = { Icon(Icons.Rounded.Settings, null) },
             onClick = { menu = false; onCustomize() },
         )
         if (onGraphics != null) {
             DropdownMenuItem(
-                text = { Text("Look and graphics") },
+                text = { Text(stringResource(R.string.apps_look_and_graphics)) },
                 leadingIcon = { Icon(LauncherIcons.Monitor, null) },
                 onClick = { menu = false; onGraphics() },
             )
         }
         if (onEditExec != null) {
             DropdownMenuItem(
-                text = { Text("Edit command") },
+                text = { Text(stringResource(R.string.apps_edit_command)) },
                 leadingIcon = { Icon(LauncherIcons.Code, null) },
                 onClick = { menu = false; onEditExec() },
             )
@@ -763,13 +771,13 @@ private fun AppTile(
         HorizontalDivider()
         if (onEdit != null) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(stringResource(R.string.action_edit)) },
                 leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                 onClick = { menu = false; onEdit() },
             )
         }
         DropdownMenuItem(
-            text = { Text(if (onEdit != null) "Delete" else "Uninstall") },
+            text = { Text(stringResource(if (onEdit != null) R.string.action_delete else R.string.launcher_uninstall)) },
             leadingIcon = { Icon(Icons.Rounded.Delete, null) },
             onClick = { menu = false; onUninstall() },
         )
@@ -791,8 +799,8 @@ private fun NewShortcutTile(onClick: () -> Unit, modifier: Modifier = Modifier) 
             Icon(Icons.Rounded.Add, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
         }
         Spacer(Modifier.height(10.dp))
-        Text("New shortcut", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        Text("A command", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.apps_new_shortcut), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.apps_new_shortcut_subtitle), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -810,8 +818,8 @@ private fun TrackpadTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Icon(LauncherIcons.Mouse, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Trackpad", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        Text("For a PC", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.apps_trackpad), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.apps_trackpad_subtitle), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

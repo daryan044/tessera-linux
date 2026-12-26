@@ -38,10 +38,10 @@ class ContainerService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Running Linux", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, AppStrings.get(R.string.svc_channel_running), NotificationManager.IMPORTANCE_LOW),
             )
         }
-        startForeground(NOTIFICATION_ID, notification("Starting"))
+        startForeground(NOTIFICATION_ID, notification(AppStrings.get(R.string.svc_starting)))
         // apt and builds keep running with the screen off.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tessera:container")
@@ -80,16 +80,18 @@ class ContainerService : Service() {
     private fun describe(install: InstallState, running: Int, jobs: List<QueueJob>): String = buildList {
         jobs.firstOrNull { it.state is JobState.Running }?.let { job ->
             val p = (job.state as JobState.Running).progress
-            val verb = if (job.action == QueueAction.INSTALL) "Installing" else "Removing"
+            val verb = AppStrings.get(if (job.action == QueueAction.INSTALL) R.string.svc_installing else R.string.svc_removing)
             add("$verb ${job.title}" + (p?.let { " ${(it * 100).toInt()}%" } ?: ""))
         }
-        jobs.count { it.state == JobState.Queued }.takeIf { it > 0 }?.let { add("$it waiting") }
+        jobs.count { it.state == JobState.Queued }.takeIf { it > 0 }?.let { add(AppStrings.plural(R.plurals.svc_jobs_waiting, it, it)) }
         when (install) {
-            is InstallState.Downloading -> add("Downloading Linux ${install.done * 100 / install.total.coerceAtLeast(1)}%")
-            InstallState.Resolving, InstallState.Extracting, InstallState.Configuring -> add("Installing Linux")
+            is InstallState.Downloading -> add(
+                AppStrings.get(R.string.svc_downloading_linux, install.done * 100 / install.total.coerceAtLeast(1)),
+            )
+            InstallState.Resolving, InstallState.Extracting, InstallState.Configuring -> add(AppStrings.get(R.string.svc_installing_linux))
             else -> {}
         }
-        if (running > 0) add(if (running == 1) "1 session running" else "$running sessions running")
+        if (running > 0) add(AppStrings.plural(R.plurals.svc_sessions_running, running, running))
     }.joinToString(" · ")
 
     private fun notification(text: String) = NotificationCompat.Builder(this, CHANNEL)
@@ -104,7 +106,7 @@ class ContainerService : Service() {
             ),
         )
         .addAction(
-            0, "Stop all",
+            0, AppStrings.get(R.string.svc_stop_all),
             PendingIntent.getService(
                 this, 1, Intent(this, ContainerService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE,

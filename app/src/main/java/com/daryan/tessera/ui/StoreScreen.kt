@@ -70,9 +70,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.store.CatalogState
 import com.daryan.tessera.store.JobState
 import com.daryan.tessera.store.QueueJob
@@ -82,6 +85,22 @@ import com.daryan.tessera.store.StoreSource
 import java.io.File
 
 private val CATEGORIES = listOf("All") + StoreRegistry.CATEGORY_LABELS.values.distinct()
+
+@Composable
+private fun categoryLabel(category: String): String = when (category) {
+    "All" -> stringResource(R.string.store_category_all)
+    "Internet" -> stringResource(R.string.store_category_internet)
+    "Office" -> stringResource(R.string.store_category_office)
+    "Graphics" -> stringResource(R.string.store_category_graphics)
+    "Media" -> stringResource(R.string.store_category_media)
+    "Development" -> stringResource(R.string.store_category_development)
+    "Games" -> stringResource(R.string.store_category_games)
+    "Education" -> stringResource(R.string.store_category_education)
+    "Science" -> stringResource(R.string.store_category_science)
+    "Utilities" -> stringResource(R.string.store_category_utilities)
+    "System" -> stringResource(R.string.store_category_system)
+    else -> category
+}
 
 @Composable
 fun StoreScreen(
@@ -151,12 +170,12 @@ fun StoreScreen(
                         modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
                     ) {
                         CATEGORIES.forEach { c ->
-                            FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) })
+                            FilterChip(selected = category == c, onClick = { category = c }, label = { Text(categoryLabel(c)) })
                         }
                     }
                     CommandLineHint()
                     Text(
-                        "${shown.size} apps from ${source.label}",
+                        pluralStringResource(R.plurals.store_apps_from, shown.size, shown.size, source.label),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
@@ -187,8 +206,8 @@ fun StoreScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             when (source) {
-                                StoreSource.DEBIAN -> "First time only: about 20 MB of app listings and icons from Debian."
-                                StoreSource.FLATHUB -> "First time only: about 10 MB of app listings from Flathub. Icons come as you scroll."
+                                StoreSource.DEBIAN -> stringResource(R.string.store_debian_first_load)
+                                StoreSource.FLATHUB -> stringResource(R.string.store_flathub_first_load)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -196,14 +215,14 @@ fun StoreScreen(
                         )
                     }
                     is CatalogState.Failed -> {
-                        Text("Couldn't load the store", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.store_load_failed_title), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(catalog.message, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(onClick = onRetry) {
                             Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Try again")
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                     else -> ContainedLoadingIndicator(Modifier.size(72.dp))
@@ -228,8 +247,7 @@ private fun CommandLineHint() {
             Icon(LauncherIcons.Terminal, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Text(
-                "Prefer the command line? Open Root shell or Terminal from your apps and install the usual Linux way: " +
-                    "apt install, wget or curl a .deb or an AppImage, pip, and so on. Apps that add a menu entry show up in your apps.",
+                stringResource(R.string.store_command_line_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -243,7 +261,7 @@ private fun InstallFromFile(onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Icon(LauncherIcons.Folder, null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Install from a file (.deb, .flatpak, AppImage)", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(stringResource(R.string.store_install_from_file), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -274,18 +292,17 @@ private fun FlathubSetup(job: QueueJob?, onSetUp: () -> Unit) {
                 modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.primaryContainer),
             ) { Icon(LauncherIcons.Store, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Spacer(Modifier.height(16.dp))
-            Text("Apps from Flathub", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.store_flathub_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Optional. Flathub has apps Debian doesn't, often in newer versions, built by their makers. " +
-                    "Setting it up installs flatpak in this Linux system and adds Flathub; it's done once per system.",
+                stringResource(R.string.store_flathub_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(12.dp))
             listOf(
-                "Only apps built for this phone's processor (arm64) are listed.",
-                "Apps share runtimes; the first app on a runtime downloads it too, often 0.5 to 2 GB.",
-                "Tessera starts the apps itself, with the permissions you give them here, instead of Flatpak's sandbox, which Android can't run.",
+                stringResource(R.string.store_flathub_bullet_arm64),
+                stringResource(R.string.store_flathub_bullet_runtimes),
+                stringResource(R.string.store_flathub_bullet_sandbox),
             ).forEach { line ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
@@ -303,11 +320,11 @@ private fun FlathubSetup(job: QueueJob?, onSetUp: () -> Unit) {
                 }
                 else -> {
                     if (state is JobState.Failed) {
-                        Text("Setup failed: ${state.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.store_flathub_setup_failed, state.message), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(8.dp))
                     }
                     Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text(if (state is JobState.Failed) "Try again" else "Set up Flathub")
+                        Text(stringResource(if (state is JobState.Failed) R.string.action_retry else R.string.store_setup_flathub))
                     }
                 }
             }
@@ -322,10 +339,10 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         singleLine = true,
         shape = CircleShape,
-        placeholder = { Text("Search apps") },
+        placeholder = { Text(stringResource(R.string.store_search_apps)) },
         leadingIcon = { Icon(Icons.Rounded.Search, null) },
         trailingIcon = {
-            if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Clear, "Clear") }
+            if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Clear, stringResource(R.string.store_clear_search)) }
         },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -347,7 +364,7 @@ private fun StoreRow(app: StoreApp, icon: suspend () -> File?, installed: Boolea
             }
             if (installed) {
                 Spacer(Modifier.width(8.dp))
-                Icon(Icons.Rounded.Check, "Installed", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Rounded.Check, stringResource(R.string.store_installed), tint = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -415,11 +432,11 @@ fun StoreAppSheet(
                         Button(onClick = onOpen, modifier = Modifier.weight(1f).height(52.dp)) {
                             Icon(Icons.Rounded.PlayArrow, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Open")
+                            Text(stringResource(R.string.action_open))
                         }
                     }
                     OutlinedButton(onClick = onUninstall, enabled = blocker == null, modifier = Modifier.weight(1f).height(52.dp)) {
-                        Text("Uninstall")
+                        Text(stringResource(R.string.store_uninstall))
                     }
                 }
             } else {
@@ -428,18 +445,17 @@ fun StoreAppSheet(
                         Icon(Icons.Rounded.Add, null)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(blocker ?: "Install")
+                    Text(blocker ?: stringResource(R.string.action_install))
                 }
                 if (blocker == null) {
+                    val installNote = if (app.source == StoreSource.FLATHUB) {
+                        val base = stringResource(R.string.store_flathub_install_note, app.name)
+                        if (firstFlathub) base + " " + stringResource(R.string.store_flathub_first_install_note) else base
+                    } else {
+                        stringResource(R.string.store_debian_install_note, app.pkg, app.component)
+                    }
                     Text(
-                        if (app.source == StoreSource.FLATHUB) {
-                            "Installs ${app.name} from Flathub with flatpak, with the runtime it needs, then adds it to your apps." +
-                                if (firstFlathub) " As the first Flathub app here, it also downloads the runtimes Flathub apps share, " +
-                                    "often several hundred MB, so it takes longer. Apps after it that use the same runtimes install faster." else ""
-                        } else {
-                            "Installs ${app.pkg} from Debian ${app.component} with apt, in a terminal you can watch, " +
-                                "then adds it to your apps."
-                        },
+                        installNote,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -457,7 +473,7 @@ fun StoreAppSheet(
                         if (bitmap != null) {
                             Image(
                                 bitmap,
-                                contentDescription = "Screenshot",
+                                contentDescription = stringResource(R.string.store_screenshot),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.height(200.dp)
                                     .aspectRatio(bitmap.width.toFloat() / bitmap.height)
@@ -478,13 +494,18 @@ fun StoreAppSheet(
             }
             if (app.description.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
-                Text("About", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.store_about), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(app.description, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(16.dp))
+            val meta = if (app.source == StoreSource.FLATHUB) {
+                stringResource(R.string.store_flathub_meta, app.id)
+            } else {
+                stringResource(R.string.store_debian_meta, app.pkg, app.component)
+            }
             Text(
-                if (app.source == StoreSource.FLATHUB) "Flathub · ${app.id}" else "Package ${app.pkg} · Debian ${app.component}",
+                meta,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

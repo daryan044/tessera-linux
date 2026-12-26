@@ -3,11 +3,14 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class ChrootRemovalTest {
+    @Before fun setUp() = TestStrings.install()
     private val script = ChrootSetup.removeScript("/data/local/linux/debian")
 
     @Test fun `nothing is deleted before the folder and the mounts are checked`() {

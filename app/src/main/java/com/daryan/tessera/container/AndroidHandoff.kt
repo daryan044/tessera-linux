@@ -10,6 +10,8 @@ import android.util.Log
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 
 /**
@@ -64,8 +66,8 @@ object AndroidHandoff {
             // A line for each argument; a name with a line break in it can't be passed on.
             "open" to "#!/bin/sh\nfor a in \"\$@\"; do\n  case \$a in *'\n'*) continue ;; esac\n" +
                 "  printf '%s\\n' \"\$a\" >> /tmp/.X11-unix/$REPORT_NAME\ndone\n",
-            "share/applications/$DESKTOP_ID" to "[Desktop Entry]\nType=Application\nName=Open in Android\n" +
-                "Comment=Hand it to an app on the phone\nExec=$OPENER %U\nIcon=phone\nTerminal=false\nNoDisplay=true\n" +
+            "share/applications/$DESKTOP_ID" to "[Desktop Entry]\nType=Application\nName=${AppStrings.get(R.string.handoff_desktop_name)}\n" +
+                "Comment=${AppStrings.get(R.string.handoff_desktop_comment)}\nExec=$OPENER %U\nIcon=phone\nTerminal=false\nNoDisplay=true\n" +
                 "MimeType=${types.joinToString(";")};\n",
             "share/applications/mimeapps.list" to "[Default Applications]\n" +
                 schemes.joinToString("") { "x-scheme-handler/$it=$DESKTOP_ID\n" },
@@ -181,12 +183,12 @@ class AndroidOpener(private val context: Context, private val paths: ContainerPa
             is AndroidHandoff.Request.Address -> Intent(Intent.ACTION_VIEW, Uri.parse(request.uri))
             is AndroidHandoff.Request.Path -> fileIntent(running, request.path, su)
         }
-        if (view == null) return tell("Couldn't hand that file to Android; open it from Tessera's Files tab")
-        val chooser = Intent.createChooser(view, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (view == null) return tell(AppStrings.get(R.string.handoff_cant_hand_file))
+        val chooser = Intent.createChooser(view, AppStrings.get(R.string.handoff_open_with)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             runCatching { context.startActivity(chooser) }.onFailure {
                 Log.w(TAG, "nothing opened $request", it)
-                tell("No app on this phone opens that")
+                tell(AppStrings.get(R.string.handoff_no_app))
             }
         }
     }

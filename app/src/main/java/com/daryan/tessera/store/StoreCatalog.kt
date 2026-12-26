@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.daryan.tessera.container.GuestRelease
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,19 +117,25 @@ class StoreCatalog(private val dir: File, private val scope: CoroutineScope) {
         components.forEachIndexed { i, component ->
             val base = "${source.mirror}/dists/${source.suite}/$component/dep11"
             val share = 1f / components.size
-            _state.value = CatalogState.Loading("Reading the $component catalog", i * share)
+            _state.value = CatalogState.Loading(AppStrings.get(R.string.storecat_loading_catalog, component), i * share)
             fetch("$base/Components-$arch.yml.gz") { input, total ->
                 val counted = Progress(input, total) { f ->
-                    _state.value = CatalogState.Loading("Reading the $component catalog", (i + f * 0.5f) * share)
+                    _state.value = CatalogState.Loading(
+                        AppStrings.get(R.string.storecat_loading_catalog, component),
+                        (i + f * 0.5f) * share,
+                    )
                 }
                 apps += Dep11.parse(GZIPInputStream(counted).bufferedReader().lineSequence(), "${source.key}/$component")
             }
             currentCoroutineContext().ensureActive()
-            _state.value = CatalogState.Loading("Getting $component icons", (i + 0.5f) * share)
+            _state.value = CatalogState.Loading(AppStrings.get(R.string.storecat_loading_icons, component), (i + 0.5f) * share)
             val icons = File(dir, "icons/${source.key}/$component").apply { deleteRecursively() }
             fetch("$base/icons-128x128.tar.gz") { input, total ->
                 val counted = Progress(input, total) { f ->
-                    _state.value = CatalogState.Loading("Getting $component icons", (i + 0.5f + f * 0.5f) * share)
+                    _state.value = CatalogState.Loading(
+                        AppStrings.get(R.string.storecat_loading_icons, component),
+                        (i + 0.5f + f * 0.5f) * share,
+                    )
                 }
                 Tar.extractFlat(GZIPInputStream(counted), icons) { it.endsWith(".png") }
             }
@@ -148,7 +156,7 @@ class StoreCatalog(private val dir: File, private val scope: CoroutineScope) {
             when (conn.responseCode) {
                 200 -> conn.inputStream.buffered(64 * 1024).use { read(it, conn.contentLengthLong) }
                 404 -> return
-                else -> throw IOException("GET $url: HTTP ${conn.responseCode}")
+                else -> throw IOException(AppStrings.get(R.string.storecat_http_error, url, conn.responseCode))
             }
         } finally {
             conn.disconnect()

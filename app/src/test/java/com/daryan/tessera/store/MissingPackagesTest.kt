@@ -3,12 +3,15 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class MissingPackagesTest {
+    @Before fun setUp() = TestStrings.install()
     @Test fun `a missing shared library`() {
         val out = "mbpixbuf: unable to use XShm. DISPLAY remote?\n" +
             "/usr/bin/gimp: error while loading shared libraries: libbabl-0.1.so.0: cannot open shared object file: No such file or directory\n"
