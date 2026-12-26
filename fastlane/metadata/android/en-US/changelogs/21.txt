@@ -1,0 +1,8 @@
+0.10.0 (alpha)
+- Flathub links and .flatpakref files open the app in the Store.
+- Programs that come as a .tar.gz or .tar.xz install from Files.
+- Flathub apps in your language.
+- Back can be a mouse's Back button.
+- ARM Mali GPU acceleration on the Mali-G52 and G57.
+- Russian translation.
+- Fixes: setup on Android 17, a second Android user's storage, the desktop's Start menu in right-to-left languages.
