@@ -50,6 +50,8 @@
     <string name="x11win_back_escape_detail">Закрывает меню, диалоги и всплывающие окна в большинстве приложений</string>
     <string name="x11win_back_browser">Клавиша «Назад»</string>
     <string name="x11win_back_browser_detail">Клавиша «Назад» на клавиатуре: возвращает назад в браузерах, файловых менеджерах и Steam</string>
+    <string name="x11win_back_mouse">Кнопка «Назад» мыши</string>
+    <string name="x11win_back_mouse_detail">Боковая кнопка мыши, для приложений, которые не реагируют на клавишу «Назад» клавиатуры, например Steam</string>
 
     <string name="x11win_title_bars_small">Маленькие</string>
     <string name="x11win_title_bars_medium">Средние</string>

@@ -942,6 +942,8 @@ class X11Window : MainActivity.MainActivityTagged() {
             BackAction.ESCAPE -> lorieView.sendKeyEvent(0, KeyEvent.KEYCODE_ESCAPE, down)
             // Linux's KEY_BACK (158), which X knows as XF86Back.
             BackAction.BROWSER_BACK -> lorieView.sendKeyEvent(158, 0, down)
+            // A mouse's Back button, X's button 8 (#80): what Steam and some others go back on.
+            BackAction.MOUSE_BACK -> lorieView.sendMouseEvent(0f, 0f, MOUSE_BACK_BUTTON, down, true)
             BackAction.KEYBOARD -> Unit
         }
     }
@@ -1175,6 +1177,8 @@ class X11Window : MainActivity.MainActivityTagged() {
 }
 
 private const val TAP_WINDOW_MS = 1500L
+/** X's button for a mouse's Back (BTN_SIDE). */
+private const val MOUSE_BACK_BUTTON = 8
 private const val DESKTOP_PREFS = "desktop"
 private const val KEY_PINS = "dock_pins"
 private const val KEY_AUTO_HIDE = "dock_auto_hide"
@@ -1300,7 +1304,8 @@ object X11Input {
 enum class BackAction(private val labelRes: Int, private val detailRes: Int) {
     KEYBOARD(R.string.x11win_back_keyboard, R.string.x11win_back_keyboard_detail),
     ESCAPE(R.string.x11win_back_escape, R.string.x11win_back_escape_detail),
-    BROWSER_BACK(R.string.x11win_back_browser, R.string.x11win_back_browser_detail);
+    BROWSER_BACK(R.string.x11win_back_browser, R.string.x11win_back_browser_detail),
+    MOUSE_BACK(R.string.x11win_back_mouse, R.string.x11win_back_mouse_detail);
 
     val label: String get() = AppStrings.get(labelRes)
     val detail: String get() = AppStrings.get(detailRes)

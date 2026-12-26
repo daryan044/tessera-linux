@@ -790,6 +790,7 @@ private fun backActionLabel(action: BackAction): String = stringResource(
         BackAction.KEYBOARD -> R.string.x11overlay_back_keyboard
         BackAction.ESCAPE -> R.string.x11overlay_back_escape
         BackAction.BROWSER_BACK -> R.string.x11overlay_back_browser_back
+        BackAction.MOUSE_BACK -> R.string.x11win_back_mouse
     }
 )
 
@@ -799,6 +800,7 @@ private fun backActionDetail(action: BackAction): String = stringResource(
         BackAction.KEYBOARD -> R.string.x11overlay_back_keyboard_detail
         BackAction.ESCAPE -> R.string.x11overlay_back_escape_detail
         BackAction.BROWSER_BACK -> R.string.x11overlay_back_browser_back_detail
+        BackAction.MOUSE_BACK -> R.string.x11win_back_mouse_detail
     }
 )
 

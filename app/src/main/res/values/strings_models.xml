@@ -50,6 +50,8 @@
     <string name="x11win_back_escape_detail">Closes menus, dialogs and popups in most apps</string>
     <string name="x11win_back_browser">Back key</string>
     <string name="x11win_back_browser_detail">A keyboard\'s Back key: goes back in browsers, file managers and Steam</string>
+    <string name="x11win_back_mouse">Mouse Back button</string>
+    <string name="x11win_back_mouse_detail">A mouse\'s side button, for apps that ignore the keyboard\'s Back key, like Steam</string>
 
     <string name="x11win_title_bars_small">Small</string>
     <string name="x11win_title_bars_medium">Medium</string>
