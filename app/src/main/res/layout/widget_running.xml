@@ -22,7 +22,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="Open a Linux app and it shows up here"
+        android:text="@string/widget_running_empty"
         android:textColor="@color/widget_on_surface_variant"
         android:textSize="12sp"
         android:visibility="gone" />

@@ -4,6 +4,8 @@
 package com.daryan.tessera.container
 
 import android.util.Base64
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 
 /**
  * Root backend for a container of Droidspaces (https://github.com/ravindu644/Droidspaces-OSS):
@@ -76,7 +78,7 @@ class DroidspacesBackend(
         session: Session,
         env: Map<String, String>,
     ): LaunchSpec {
-        val ref = requireNotNull(app.flatpak) { "${app.id} isn't a Flathub app" }
+        val ref = requireNotNull(app.flatpak) { AppStrings.get(R.string.droidbackend_not_flatpak, app.id) }
         val p = app.permissions
         val vars = linkedMapOf(
             "FLATPAK_MODE" to "1",

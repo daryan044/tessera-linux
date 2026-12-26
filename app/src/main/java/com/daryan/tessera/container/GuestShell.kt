@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,7 +46,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
 
         /** Throws with the command's own error message when it failed. */
         fun check(what: String): Result {
-            if (!ok) throw IOException(err.trim().lineSequence().lastOrNull { it.isNotBlank() }?.let(::tidy) ?: "$what failed")
+            if (!ok) throw IOException(err.trim().lineSequence().lastOrNull { it.isNotBlank() }?.let(::tidy) ?: AppStrings.get(R.string.guestshell_check_failed, what))
             return this
         }
 
@@ -79,7 +81,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
         var prev = -1
         while (true) {
             val b = input.read()
-            if (b < 0) throw IOException("end of stream")
+            if (b < 0) throw IOException(AppStrings.get(R.string.guestshell_end_of_stream))
             if (prev == 0 && b == 0x1e) break
             if (prev >= 0) out.write(prev)
             prev = b
@@ -87,7 +89,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
         val status = StringBuilder()
         while (true) {
             val b = input.read()
-            if (b < 0) throw IOException("end of stream")
+            if (b < 0) throw IOException(AppStrings.get(R.string.guestshell_end_of_stream))
             if (b == 0x1e) break
             status.append(b.toChar())
         }
@@ -95,7 +97,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
         val tail = IntArray(3) { -1 }
         while (true) {
             val b = input.read()
-            if (b < 0) throw IOException("end of stream")
+            if (b < 0) throw IOException(AppStrings.get(R.string.guestshell_end_of_stream))
             err.write(b)
             tail[0] = tail[1]; tail[1] = tail[2]; tail[2] = b
             if (tail[0] == 0 && tail[1] == 0x1e && tail[2] == 0x1e) break
@@ -106,7 +108,8 @@ class GuestShell private constructor(private val process: Process) : Closeable {
 
     private fun died(): String {
         val why = log.toString().trim().lineSequence().lastOrNull { it.isNotBlank() }
-        return if (why != null) "The Linux shell stopped: $why" else "The Linux shell stopped"
+        return if (why != null) AppStrings.get(R.string.guestshell_stopped_with_reason, why)
+        else AppStrings.get(R.string.guestshell_stopped)
     }
 
     override fun close() {
@@ -138,7 +141,7 @@ class GuestShell private constructor(private val process: Process) : Closeable {
                 val watchdog = Thread {
                     try {
                         Thread.sleep(60_000)
-                        shell.log.append("no answer after a minute\n")
+                        shell.log.append(AppStrings.get(R.string.guestshell_no_answer)).append('\n')
                         process.destroy()
                     } catch (_: InterruptedException) {
                     }

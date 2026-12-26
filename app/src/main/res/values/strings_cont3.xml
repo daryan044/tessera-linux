@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LinuxMedia.kt -->
+    <string name="linuxmedia_channel_name">Linux media players</string>
+    <string name="linuxmedia_action_previous">Previous</string>
+    <string name="linuxmedia_action_pause">Pause</string>
+    <string name="linuxmedia_action_play">Play</string>
+    <string name="linuxmedia_action_next">Next</string>
+
+    <!-- LinuxNotifications.kt -->
+    <string name="linuxnotif_channel_apps">Linux apps</string>
+    <string name="linuxnotif_channel_urgent">Linux apps, urgent</string>
+
+    <!-- AndroidHandoff.kt -->
+    <string name="handoff_desktop_name">Open in Android</string>
+    <string name="handoff_desktop_comment">Hand it to an app on the phone</string>
+    <string name="handoff_cant_hand_file">Couldn\'t hand that file to Android; open it from Tessera\'s Files tab</string>
+    <string name="handoff_open_with">Open with</string>
+    <string name="handoff_no_app">No app on this phone opens that</string>
+
+    <!-- SessionManager.kt -->
+    <string name="sessionmgr_status_stopping">Stopping</string>
+    <string name="sessionmgr_status_running">Running</string>
+    <string name="sessionmgr_status_exited">Exited (%1$d)</string>
+    <string name="sessionmgr_end_stopped">Stopped</string>
+    <string name="sessionmgr_end_killed">Killed by user</string>
+    <string name="sessionmgr_couldnt_start">Couldn\'t start: %1$s</string>
+    <string name="sessionmgr_couldnt_start_app">Couldn\'t start %1$s: %2$s</string>
+    <string name="sessionmgr_session_didnt_start">the session didn\'t start</string>
+    <string name="sessionmgr_clip_terminal">Terminal</string>
+</resources>

@@ -3,13 +3,16 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 
 class InstallQueueTest {
+    @Before fun setUp() = TestStrings.install()
     @Test fun `apt status lines map onto one rising progress figure`() {
         val p = AptProgress()
         assertEquals(0f to "Refreshing package lists", p.feed("##phase update"))

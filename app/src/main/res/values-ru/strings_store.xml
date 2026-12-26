@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_category_all">Все</string>
+    <string name="store_category_internet">Интернет</string>
+    <string name="store_category_office">Офис</string>
+    <string name="store_category_graphics">Графика</string>
+    <string name="store_category_media">Медиа</string>
+    <string name="store_category_development">Разработка</string>
+    <string name="store_category_games">Игры</string>
+    <string name="store_category_education">Образование</string>
+    <string name="store_category_science">Наука</string>
+    <string name="store_category_utilities">Утилиты</string>
+    <string name="store_category_system">Система</string>
+
+    <plurals name="store_apps_from">
+        <item quantity="one">%1$d приложение из %2$s</item>
+        <item quantity="few">%1$d приложения из %2$s</item>
+        <item quantity="many">%1$d приложений из %2$s</item>
+        <item quantity="other">%1$d приложения из %2$s</item>
+    </plurals>
+
+    <string name="store_debian_first_load">Только при первом запуске: около 20 МБ списков приложений и значков из Debian.</string>
+    <string name="store_flathub_first_load">Только при первом запуске: около 10 МБ списков приложений из Flathub. Значки загружаются по мере прокрутки.</string>
+    <string name="store_load_failed_title">Не удалось загрузить магазин</string>
+    <string name="store_command_line_hint">Предпочитаете командную строку? Откройте «Root-оболочку» или «Терминал» среди своих приложений и установите привычным для Linux способом: apt install, wget или curl для .deb или AppImage, pip и так далее. Приложения, которые добавляют пункт меню, появятся среди ваших приложений.</string>
+    <string name="store_install_from_file">Установить из файла (.deb, .flatpak, AppImage)</string>
+    <string name="store_clear_search">Очистить</string>
+    <string name="store_installed">Установлено</string>
+    <string name="store_search_apps">Поиск приложений</string>
+
+    <string name="store_flathub_title">Приложения из Flathub</string>
+    <string name="store_flathub_body">Необязательно. Во Flathub есть приложения, которых нет в Debian, часто более новых версий, созданные самими разработчиками. Настройка установит flatpak в эту систему Linux и добавит Flathub — это делается один раз для каждой системы.</string>
+    <string name="store_flathub_bullet_arm64">Показаны только приложения, собранные под процессор этого телефона (arm64).</string>
+    <string name="store_flathub_bullet_runtimes">Приложения используют общие среды выполнения; первое приложение на такой среде скачивает её вместе с собой — обычно от 0,5 до 2 ГБ.</string>
+    <string name="store_flathub_bullet_sandbox">Tessera запускает приложения сама, с разрешениями, которые вы дадите им здесь, вместо песочницы Flatpak, которую Android не может запустить.</string>
+    <string name="store_flathub_setup_failed">Ошибка настройки: %1$s</string>
+    <string name="store_setup_flathub">Настроить Flathub</string>
+
+    <string name="store_flathub_install_note">Установит %1$s из Flathub через flatpak вместе с нужной средой выполнения, а затем добавит его в ваши приложения.</string>
+    <string name="store_flathub_first_install_note">Это первое приложение из Flathub в этой системе, поэтому оно также скачает общие среды выполнения приложений Flathub — обычно несколько сотен МБ, так что установка займёт больше времени. Следующие приложения, использующие те же среды, установятся быстрее.</string>
+    <string name="store_debian_install_note">Установит %1$s из Debian %2$s с помощью apt в терминале, за ходом которого можно наблюдать, а затем добавит его в ваши приложения.</string>
+    <string name="store_uninstall">Удалить</string>
+    <string name="store_screenshot">Снимок экрана</string>
+    <string name="store_about">О приложении</string>
+    <string name="store_flathub_meta">Flathub · %1$s</string>
+    <string name="store_debian_meta">Пакет %1$s · Debian %2$s</string>
+
+    <string name="installs_title">Установки</string>
+    <string name="installs_clear_finished">Очистить завершённые</string>
+    <string name="installs_install_file">Установить из файла</string>
+    <string name="installs_empty_title">Установок нет</string>
+    <string name="installs_empty_body">Приложения, которые вы устанавливаете или удаляете, ждут здесь по очереди и остаются в списке, пока вы их не очистите. «Установить из файла» (справа вверху) откроет ваши загрузки — для .deb, .flatpak или AppImage.</string>
+    <string name="installs_section_now">Сейчас</string>
+    <string name="installs_section_waiting">В очереди</string>
+    <string name="installs_section_finished">Завершённые</string>
+
+    <string name="installs_updates_title">Обновления</string>
+    <string name="installs_updates_linux_only">Собственные программы Linux обновляются с помощью apt, который по завершении покажет, что изменилось.</string>
+    <string name="installs_updates_checking">Запрашиваем Flathub…</string>
+    <string name="installs_updates_newer">Новые версии во Flathub: %1$s</string>
+    <plurals name="installs_updates_more">
+        <item quantity="one">и ещё %1$d приложение</item>
+        <item quantity="few">и ещё %1$d приложения</item>
+        <item quantity="many">и ещё %1$d приложений</item>
+        <item quantity="other">и ещё %1$d приложения</item>
+    </plurals>
+    <string name="installs_updates_failed">Не удалось связаться с Flathub. Проверьте снова, когда будете в сети.</string>
+    <string name="installs_updates_not_checked">Приложения Flathub проверяются на новые версии при открытии этого раздела.</string>
+    <string name="installs_updates_current">Приложения Flathub актуальны по состоянию на %1$s.</string>
+    <string name="installs_update_all">Обновить все</string>
+    <string name="installs_check_now">Проверить сейчас</string>
+    <string name="installs_update_linux">Обновить Linux</string>
+
+    <string name="installs_remove_job">Удалить %1$s</string>
+    <string name="installs_log_not_started">Ещё не запущено.</string>
+    <string name="installs_log_no_output">Вывода пока нет.</string>
+    <string name="installs_clip_label">Журнал %1$s</string>
+    <string name="installs_log_failed_hint">Обычно причина видна в последних строках.</string>
+
+    <string name="installqueue_status_waiting">Ожидает</string>
+    <string name="installqueue_status_installed">Установлено</string>
+    <string name="installqueue_status_removed">Удалено</string>
+    <string name="installqueue_status_failed">Ошибка: %1$s</string>
+    <string name="installqueue_verb_installing">Установка: %1$s</string>
+    <string name="installqueue_verb_removing">Удаление: %1$s</string>
+    <string name="installqueue_content_desc">Очередь установки</string>
+    <string name="installqueue_more_count">+%1$d</string>
+</resources>

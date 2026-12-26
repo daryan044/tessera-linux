@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -12,10 +14,12 @@ import java.io.File
 
 /** Light or dark for Linux apps. */
 @Serializable
-enum class ColorMode(val label: String) {
-    SYSTEM("System"),
-    LIGHT("Light"),
-    DARK("Dark"),
+enum class ColorMode(private val labelRes: Int) {
+    SYSTEM(R.string.colormode_system),
+    LIGHT(R.string.colormode_light),
+    DARK(R.string.colormode_dark);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /**

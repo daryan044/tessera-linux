@@ -3,6 +3,9 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
+
 /**
  * Something a Debian app said it couldn't find as it stopped, which a package would bring: a
  * shared library, a program, a Python module or a GObject typelib. [pattern] is what apt-file
@@ -20,19 +23,22 @@ sealed interface Missing {
 
     /** "foo: command not found", in bash's words or dash's. */
     data class Command(val name: String) : Missing {
-        override val label get() = "the program $name"
+        override val label get() = AppStrings.get(R.string.missingpkg_command, name)
         override val pattern get() = "(^|/)(usr/)?s?bin/${quote(name)}$"
     }
 
     /** "ModuleNotFoundError: No module named 'yaml'". */
     data class PythonModule(val name: String) : Missing {
-        override val label get() = "the Python module $name"
+        override val label get() = AppStrings.get(R.string.missingpkg_python_module, name)
         override val pattern get() = "usr/lib/python3/dist-packages/${quote(name)}(/__init__\\.py|\\.py|\\.[^/]*\\.so)$"
     }
 
     /** "Namespace Gtk not available for version 3.0": a typelib, from a gir1.2 package. */
     data class Typelib(val namespace: String, val version: String?) : Missing {
-        override val label get() = listOfNotNull(namespace, version).joinToString(" ") + " (GObject introspection)"
+        override val label get() = AppStrings.get(
+            R.string.missingpkg_typelib,
+            listOfNotNull(namespace, version).joinToString(" "),
+        )
         override val pattern get() = "/girepository-1\\.0/${quote(namespace)}-${version?.let(::quote) ?: "[0-9.]+"}\\.typelib$"
     }
 
@@ -63,9 +69,6 @@ object MissingPackages {
         TYPELIB.find(output)?.let { it.range.first to Missing.Typelib(it.groupValues[1], it.groupValues[2].ifEmpty { null }) },
     ).minByOrNull { it.first }?.second
 
-    /** apt's word for "can't", which the install queue takes as the reason a job failed. */
-    private const val NONE_FOUND = "E: No Debian package has"
-
     /**
      * Finds and installs the package that has [missing], as root: apt-file first (once), and
      * Debian's lists of every package's files (once a week at most), then the package itself. Its
@@ -73,18 +76,23 @@ object MissingPackages {
      */
     fun script(missing: Missing): String {
         val label = missing.label.replace("'", "")
+        val installingAptFile = AppStrings.get(R.string.missingpkg_script_installing_apt_file)
+        val downloadingLists = AppStrings.get(R.string.missingpkg_script_downloading_lists)
+        val looking = AppStrings.get(R.string.missingpkg_script_looking, label)
+        val noneFound = AppStrings.get(R.string.missingpkg_none_found, label)
+        val installingPkg = AppStrings.get(R.string.missingpkg_script_installing_pkg, "\$pkg")
         return "set -e; export DEBIAN_FRONTEND=noninteractive; " +
-            "if ! command -v apt-file >/dev/null 2>&1; then echo 'Installing apt-file, which finds packages by their files'; " +
+            "if ! command -v apt-file >/dev/null 2>&1; then echo '$installingAptFile'; " +
             "apt-get update; apt-get install -y --no-install-recommends apt-file; fi; " +
             "if [ -z \"\$(find /var/lib/apt/lists -maxdepth 1 -name '*Contents-*' -mtime -7 2>/dev/null | head -n 1)\" ]; then " +
-            "echo \"Downloading Debian's lists of every package's files (tens of MB, once a week at most)\"; apt-file update; fi; " +
-            "echo 'Looking for the package with $label'; " +
+            "echo \"$downloadingLists\"; apt-file update; fi; " +
+            "echo '$looking'; " +
             "pkg=\$(apt-file search -x '${missing.pattern}' 2>/dev/null | cut -d: -f1 | grep -v -e '-dbg\$' -e '-dbgsym\$' | head -n 1); " +
-            "[ -n \"\$pkg\" ] || { echo '$NONE_FOUND $label'; exit 1; }; " +
-            "echo \"$PACKAGE_MARK \$pkg\"; echo \"Installing \$pkg\"; " +
+            "[ -n \"\$pkg\" ] || { echo '$noneFound'; exit 1; }; " +
+            "echo \"$PACKAGE_MARK \$pkg\"; echo \"$installingPkg\"; " +
             "apt-get install -y --no-install-recommends \"\$pkg\""
     }
 
     /** Starts the line that names the package found. */
-    const val PACKAGE_MARK = "Found it in"
+    val PACKAGE_MARK get() = AppStrings.get(R.string.missingpkg_package_mark)
 }

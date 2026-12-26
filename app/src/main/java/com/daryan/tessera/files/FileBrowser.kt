@@ -22,6 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
 import com.daryan.tessera.store.DesktopEntry
@@ -41,7 +43,14 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 
-enum class FileSort(val label: String) { NAME("Name"), MODIFIED("Date modified"), SIZE("Size"), TYPE("Type") }
+enum class FileSort(private val labelRes: Int) {
+    NAME(R.string.filebrowser_sort_name),
+    MODIFIED(R.string.filebrowser_sort_modified),
+    SIZE(R.string.filebrowser_sort_size),
+    TYPE(R.string.filebrowser_sort_type);
+
+    val label: String get() = AppStrings.get(labelRes)
+}
 enum class FileView { LIST, GRID }
 
 enum class PlaceKind { PHONE, DOWNLOADS, PICTURES, CAMERA, DOCUMENTS, MUSIC, SD_CARD, USB, HOME, ROOT_HOME, SYSTEM, BOOKMARK }
@@ -179,7 +188,7 @@ class FileBrowser(
             val label = v.getDescription(context).orEmpty()
             Volume(
                 path = dir,
-                title = if (v.isPrimary) "Phone storage" else label.ifBlank { dir.substringAfterLast('/') },
+                title = if (v.isPrimary) AppStrings.get(R.string.filebrowser_phone_storage) else label.ifBlank { dir.substringAfterLast('/') },
                 usb = !v.isPrimary && isUsb(v, label),
                 primary = v.isPrimary,
                 readOnly = v.state == Environment.MEDIA_MOUNTED_READ_ONLY,
@@ -187,7 +196,7 @@ class FileBrowser(
         }
         // Internal storage under the path every app and the container use for it.
         val others = found.filterNot { it.primary }.distinctBy { it.path }
-        return listOf(Volume(PHONE, "Phone storage", usb = false, primary = true, readOnly = false)) + others
+        return listOf(Volume(PHONE, AppStrings.get(R.string.filebrowser_phone_storage), usb = false, primary = true, readOnly = false)) + others
     }
 
     private fun volumePath(v: android.os.storage.StorageVolume): String? = runCatching {
@@ -245,18 +254,18 @@ class FileBrowser(
     }
 
     fun places(): List<Place> = buildList {
-        add(Place("Phone storage", PHONE, PlaceKind.PHONE, true))
-        add(Place("Downloads", DOWNLOADS, PlaceKind.DOWNLOADS, true))
-        add(Place("Camera", "$PHONE/DCIM", PlaceKind.CAMERA, true))
-        add(Place("Pictures", "$PHONE/Pictures", PlaceKind.PICTURES, true))
-        add(Place("Documents", "$PHONE/Documents", PlaceKind.DOCUMENTS, true))
-        add(Place("Music", "$PHONE/Music", PlaceKind.MUSIC, true))
+        add(Place(AppStrings.get(R.string.filebrowser_phone_storage), PHONE, PlaceKind.PHONE, true))
+        add(Place(AppStrings.get(R.string.filebrowser_downloads), DOWNLOADS, PlaceKind.DOWNLOADS, true))
+        add(Place(AppStrings.get(R.string.filebrowser_camera), "$PHONE/DCIM", PlaceKind.CAMERA, true))
+        add(Place(AppStrings.get(R.string.filebrowser_pictures), "$PHONE/Pictures", PlaceKind.PICTURES, true))
+        add(Place(AppStrings.get(R.string.filebrowser_documents), "$PHONE/Documents", PlaceKind.DOCUMENTS, true))
+        add(Place(AppStrings.get(R.string.filebrowser_music), "$PHONE/Music", PlaceKind.MUSIC, true))
         storage.filterNot { it.primary }.forEach { v ->
             add(Place(v.title, v.path, if (v.usb) PlaceKind.USB else PlaceKind.SD_CARD, true))
         }
-        add(Place("Home", HOME, PlaceKind.HOME, false))
-        add(Place("Root's home", "/root", PlaceKind.ROOT_HOME, false))
-        add(Place("Whole system", "/", PlaceKind.SYSTEM, false))
+        add(Place(AppStrings.get(R.string.filebrowser_home), HOME, PlaceKind.HOME, false))
+        add(Place(AppStrings.get(R.string.filebrowser_root_home), "/root", PlaceKind.ROOT_HOME, false))
+        add(Place(AppStrings.get(R.string.filebrowser_whole_system), "/", PlaceKind.SYSTEM, false))
         bookmarks.forEach { add(Place(it.substringAfterLast('/').ifEmpty { "/" }, it, PlaceKind.BOOKMARK, GuestFiles.onAndroid(it))) }
     }
 
@@ -332,7 +341,7 @@ class FileBrowser(
             } catch (e: Exception) {
                 if (dir == target) {
                     entries = emptyList()
-                    error = e.message ?: "Couldn't open this folder"
+                    error = e.message ?: AppStrings.get(R.string.filebrowser_couldnt_open_folder)
                 }
             } finally {
                 if (dir == target) loading = false
@@ -466,7 +475,7 @@ class FileBrowser(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        e.message ?: "That didn't work"
+        e.message ?: AppStrings.get(R.string.filebrowser_failed)
     } finally {
         reload()
     }
@@ -487,24 +496,28 @@ class FileBrowser(
     fun delete(targets: List<FileEntry>, onDone: (String?) -> Unit) {
         val list = targets.map { it.path }
         if (list.any { it.trimEnd('/').count { c -> c == '/' } < 1 || it == "/" || it in PROTECTED }) {
-            return onDone("That's part of the system and can't be deleted from here")
+            return onDone(AppStrings.get(R.string.filebrowser_protected_delete))
         }
         selection = emptySet()
-        operation("Deleting ${describe(targets.size)}", onDone) { it.delete(list) }
+        operation(AppStrings.plural(R.plurals.filebrowser_deleting_items, targets.size, targets.size), onDone) { it.delete(list) }
     }
 
     fun paste(onDone: (String?) -> Unit) {
         val c = clip ?: return
         val into = dir
-        if (into == PLACES) return onDone("Open a folder to paste into")
+        if (into == PLACES) return onDone(AppStrings.get(R.string.filebrowser_open_folder_to_paste))
         c.paths.firstOrNull { into == it || into.startsWith("$it/") }?.let {
-            return onDone("Can't put ${it.substringAfterLast('/')} inside itself")
+            return onDone(AppStrings.get(R.string.filebrowser_paste_into_itself, it.substringAfterLast('/')))
         }
         // Cutting and pasting into the same folder leaves things where they are.
         val sources = if (c.cut) c.paths.filter { it.substringBeforeLast('/').ifEmpty { "/" } != into } else c.paths
         if (sources.isEmpty()) { clip = null; return onDone(null) }
-        val verb = if (c.cut) "Moving" else "Copying"
-        operation("$verb ${describe(sources.size)}", onDone) { files ->
+        val title = AppStrings.plural(
+            if (c.cut) R.plurals.filebrowser_moving_items else R.plurals.filebrowser_copying_items,
+            sources.size,
+            sources.size,
+        )
+        operation(title, onDone) { files ->
             val taken = files.names(into).toMutableSet()
             val pairs = sources.map { src ->
                 val name = freeName(src.substringAfterLast('/'), taken)
@@ -524,7 +537,7 @@ class FileBrowser(
     fun compress(targets: List<FileEntry>, name: String, format: ArchiveFormat, onDone: (String?) -> Unit) {
         val into = dir
         selection = emptySet()
-        operation("Compressing ${describe(targets.size)}", onDone) { files ->
+        operation(AppStrings.plural(R.plurals.filebrowser_compressing_items, targets.size, targets.size), onDone) { files ->
             val archive = freeName(name + format.extension, files.names(into))
             files.compress(targets.map { it.path }, child(archive, into), format)
         }
@@ -533,7 +546,7 @@ class FileBrowser(
     fun extract(archive: FileEntry, onDone: (String?) -> Unit) {
         val into = archive.path.substringBeforeLast('/').ifEmpty { "/" }
         val base = archive.name.replace(Regex("""(\.tar)?\.[A-Za-z0-9]+$"""), "").ifEmpty { "extracted" }
-        operation("Extracting ${archive.name}", onDone) { files ->
+        operation(AppStrings.get(R.string.filebrowser_extracting_named, archive.name), onDone) { files ->
             files.extract(archive.path, child(freeName(base, files.names(into)), into))
         }
     }
@@ -542,7 +555,7 @@ class FileBrowser(
     fun import(uris: List<Uri>, onDone: (String?) -> Unit) {
         val into = dir
         if (into == PLACES || uris.isEmpty()) return
-        operation("Bringing in ${describe(uris.size)}", onDone) { files ->
+        operation(AppStrings.plural(R.plurals.filebrowser_bringing_in_items, uris.size, uris.size), onDone) { files ->
             val taken = files.names(into).toMutableSet()
             uris.forEachIndexed { i, uri ->
                 val name = freeName(displayName(uri) ?: "file", taken)
@@ -550,7 +563,7 @@ class FileBrowser(
                 val tmp = File(files.transferDir, "${System.nanoTime()}-import")
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                        ?: throw IOException("Couldn't read $name")
+                        ?: throw IOException(AppStrings.get(R.string.filebrowser_couldnt_read_file, name))
                 }
                 files.import(tmp, child(name, into))
                 operation?.progress = (i + 1f) / uris.size
@@ -581,7 +594,7 @@ class FileBrowser(
                     // Whatever the sender's provider throws, the user gets a sentence.
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                    }.getOrNull() ?: throw IOException("Couldn't read what the other app sent")
+                    }.getOrNull() ?: throw IOException(AppStrings.get(R.string.filebrowser_couldnt_read_shared))
                 }
                 files.import(tmp, path)
                 files.ownLike(path, HOME)
@@ -735,8 +748,6 @@ class FileBrowser(
 
     private fun child(name: String, parent: String = dir) = if (parent == "/") "/$name" else "$parent/$name"
 
-    private fun describe(n: Int) = if (n == 1) "1 item" else "$n items"
-
     private fun displayName(uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
@@ -756,8 +767,8 @@ class FileBrowser(
     private fun key() = "${engine?.key}:$root"
 
     private suspend fun newShell(id: String): GuestFiles {
-        val e = engine ?: throw IOException("Checking the system")
-        val backend = e.backend ?: throw IOException(e.blocker ?: "Linux isn't ready")
+        val e = engine ?: throw IOException(AppStrings.get(R.string.filebrowser_checking_system))
+        val backend = e.backend ?: throw IOException(e.blocker ?: AppStrings.get(R.string.filebrowser_linux_not_ready))
         // Leftovers from shares and edits long done.
         withContext(Dispatchers.IO) {
             File(paths.cacheDir, "files-transfer").listFiles()?.forEach {
@@ -781,7 +792,7 @@ class FileBrowser(
         onDone: (String?) -> Unit,
         block: suspend (GuestFiles) -> Unit,
     ) {
-        if (operation != null) return onDone("Wait for ${operation!!.title.lowercase()} to finish")
+        if (operation != null) return onDone(AppStrings.get(R.string.filebrowser_wait_for_finish, operation!!.title.lowercase()))
         val op = FileOperation(title)
         operation = op
         scope.launch {
@@ -800,7 +811,7 @@ class FileBrowser(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (opShell?.alive == false && op.cancelled) "Stopped" else e.message ?: "That didn't work"
+                if (opShell?.alive == false && op.cancelled) AppStrings.get(R.string.filebrowser_stopped) else e.message ?: AppStrings.get(R.string.filebrowser_failed)
             } finally {
                 opShell?.close()
                 operation = null

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SettingsScreen.kt -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_group_look">How Linux apps look</string>
+    <string name="settings_match_theme">Match the phone\'s theme</string>
+    <string name="settings_match_theme_on">Apps take the phone\'s colors and dark mode. Hold an app\'s icon to leave it out</string>
+    <string name="settings_match_theme_off">Off: apps look the way they do on a Linux desktop</string>
+    <string name="settings_wallpaper_colors">Wallpaper colors</string>
+    <string name="settings_wallpaper_colors_on">Colors come from your wallpaper, like Android\'s own apps</string>
+    <string name="settings_wallpaper_colors_off">A fixed blue palette</string>
+    <string name="settings_group_display">Display</string>
+    <string name="settings_gpu_acceleration">GPU acceleration</string>
+    <string name="settings_gpu_unavailable">Not available on this phone: apps draw without the GPU</string>
+    <string name="settings_gpu_on">Apps draw with the phone\'s GPU. Hold an app\'s icon to turn it off for that app</string>
+    <string name="settings_gpu_off">Off: apps draw without the GPU, slower but always right</string>
+    <string name="settings_size_resolution">Size and resolution</string>
+    <string name="settings_size_resolution_detail">How big Linux windows draw, and more display options</string>
+    <string name="settings_group_touch">Touch in Linux windows</string>
+    <string name="settings_touch_note">What a finger does in apps that haven\'t been given their own mode. An app\'s own is set from its window\'s panel.</string>
+    <string name="settings_group_linux_android">Linux and Android</string>
+    <string name="settings_open_links">Open links on the phone</string>
+    <string name="settings_open_links_on">A web link tapped in a Linux app opens Android\'s Open with: the phone\'s browsers, or Open in Linux for a Linux one. Applies to apps opened from now on</string>
+    <string name="settings_open_links_off">Off: links open in a Linux browser, if one is installed</string>
+    <string name="settings_linux_android_note">Either way, Linux apps list Open in Android among the apps a file or link can be opened with, and phone numbers, mail addresses and map links go to the phone.</string>
+    <string name="settings_group_screens">Tessera\'s screens</string>
+    <string name="settings_low_power">Low power mode</string>
+    <string name="settings_low_power_on">On: no blur behind Tessera\'s bars, simpler transitions</string>
+    <string name="settings_low_power_off">For slow phones and tablets: turns off blur and other costly effects in Tessera. Linux apps aren\'t changed</string>
+    <string name="settings_tab_title">Tab: %1$s</string>
+    <string name="settings_remove_tab">Remove tab</string>
+    <string name="settings_new_tab">New tab</string>
+    <string name="settings_new_tab_detail">Your own group of apps, next to the category tabs</string>
+    <string name="settings_group_store">Store and installs</string>
+    <string name="settings_installs">Installs</string>
+    <string name="settings_installs_none">Nothing installing. Tap for what was installed and removed</string>
+    <string name="settings_debian_app_list">Debian\'s app list</string>
+    <string name="settings_catalog_failed">Couldn\'t load: %1$s</string>
+    <string name="settings_catalog_empty">Not downloaded yet (about 20 MB)</string>
+    <string name="settings_refresh_list">Refresh the list</string>
+    <string name="settings_flathub_fsync_title">Faster Flathub installs</string>
+    <string name="settings_flathub_fsync_off">Off: safe and slow, most of all without root</string>
+    <string name="settings_flathub_fsync_on">On. If the phone loses power during an install, install that app again</string>
+    <string name="settings_group_linux_system">Linux system</string>
+    <string name="settings_running_apps">Running apps</string>
+    <string name="settings_running_none">Nothing running</string>
+    <string name="settings_stop_all">Stop all</string>
+    <string name="settings_system_files">System files</string>
+    <string name="settings_system_files_open">Tap one to edit it. The first save keeps a backup</string>
+    <string name="settings_system_files_closed">.bashrc, apt sources, DNS, hosts and more, for editing</string>
+    <string name="settings_group_tessera">Tessera</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_release_detail">You have %1$s. Tap to see what\'s new and get it</string>
+    <string name="settings_update_error">Couldn\'t check: %1$s. Tap to try again</string>
+    <string name="settings_update_latest">%1$s is the latest · checked %2$s. Tap to check now</string>
+    <string name="settings_update_idle">You have %1$s. Tap to check now</string>
+    <string name="settings_update_notify_title">Tell me about new versions</string>
+    <string name="settings_update_notify_on">Tessera looks once a day and tells you. Nothing is downloaded or installed by itself</string>
+    <string name="settings_update_notify_off">Off: Tessera only looks when you tap Updates</string>
+    <string name="settings_intro">Introduction</string>
+    <string name="settings_intro_detail">The tour from the first run</string>
+    <string name="settings_about_detail">Version, creator and licenses</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_phone">Phone colors</string>
+    <string name="settings_theme_phone_detail">Material You, from your wallpaper</string>
+    <string name="settings_theme_light_dark">Light and dark</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_corners_square">square corners</string>
+    <string name="settings_theme_corners_px">%1$dpx corners</string>
+    <string name="settings_import_theme">Import a Linux theme</string>
+    <string name="settings_import_theme_detail">A GTK theme as shared online (.tar.xz, .tar.gz or .zip). Linux apps use it as it is; Tessera takes its colors and corners</string>
+    <string name="settings_remove_theme">Remove theme</string>
+
+    <plurals name="settings_tab_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="settings_installs_active">
+        <item quantity="one">%1$d installing or waiting</item>
+        <item quantity="other">%1$d installing or waiting</item>
+    </plurals>
+    <plurals name="settings_catalog_ready">
+        <item quantity="one">%1$d app · updated %2$s</item>
+        <item quantity="other">%1$d apps · updated %2$s</item>
+    </plurals>
+    <plurals name="settings_running_count">
+        <item quantity="one">%1$d running</item>
+        <item quantity="other">%1$d running</item>
+    </plurals>
+
+    <!-- GraphicsFixesDialog.kt -->
+    <string name="gfx_title">Look and graphics for %1$s</string>
+    <string name="gfx_phone_theme">Phone\'s theme</string>
+    <string name="gfx_phone_theme_detail">Colors and dark mode from Android. Off for apps that look wrong themed</string>
+    <string name="gfx_gpu_acceleration">GPU acceleration</string>
+    <string name="gfx_gpu_off_detail">Off draws in software: slower, but always right</string>
+    <string name="gfx_fix_black_blocks_title">Fix black blocks</string>
+    <string name="gfx_fix_missing_parts_title">Fix missing or wrong parts</string>
+    <string name="gfx_fix_flicker_title">Fix flicker</string>
+    <string name="gfx_fix_black_blocks_detail">Turns off the GPU\'s image compression. For windows that show a grid of black squares (VS Code and other Chromium apps)</string>
+    <string name="gfx_fix_missing_parts_detail">Draws the whole window at once instead of in tiles, for parts that are drawn wrong or not at all</string>
+    <string name="gfx_fix_flicker_detail">Waits for every draw to finish, for flicker and half-drawn frames. Much slower</string>
+    <string name="gfx_compositing">Compositing</string>
+    <string name="gfx_compositing_detail">For black boxes where something should be see-through: selection handles, rounded corners, shadows around menus. Uses a little more power</string>
+    <string name="gfx_changes_next_launch">Changes apply the next time the app opens.</string>
+
+    <!-- ExecDialog.kt -->
+    <string name="exec_title">Command for %1$s</string>
+    <string name="exec_command_label">Command</string>
+    <string name="exec_hint">Run as it is written, without a shell: no pipes, no variables. Quote an argument that contains spaces.</string>
+    <string name="exec_default">The app asks for: %1$s</string>
+    <string name="exec_reset">Reset to default</string>
+    <string name="exec_changes_next_launch">Changes apply the next time the app opens.</string>
+</resources>

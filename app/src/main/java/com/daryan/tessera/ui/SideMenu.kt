@@ -32,8 +32,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.BackendMode
+import com.daryan.tessera.R
 
 /** What the side menu's header and badges show. */
 data class MenuStatus(
@@ -72,29 +75,35 @@ fun SideMenu(status: MenuStatus, actions: MenuActions) {
             Header(status)
 
             status.update?.let { version ->
-                Item("Tessera $version is out", "See what's new and get it", LauncherIcons.History, onClick = actions.update)
+                Item(
+                    stringResource(R.string.sidemenu_update_title, version),
+                    stringResource(R.string.sidemenu_update_detail),
+                    LauncherIcons.History,
+                    onClick = actions.update,
+                )
             }
 
-            Heading("Open")
-            Item("Terminal", "A Linux command line", LauncherIcons.Terminal, enabled = status.blocker == null, onClick = actions.terminal)
-            Item("Root shell", "For apt and changes to the system", LauncherIcons.Shield, enabled = status.blocker == null, onClick = actions.rootShell)
-            Item("PC trackpad", "Use this phone as a computer's mouse and keyboard", LauncherIcons.Mouse, onClick = actions.trackpad)
+            Heading(stringResource(R.string.sidemenu_open))
+            Item(stringResource(R.string.sidemenu_terminal), stringResource(R.string.sidemenu_terminal_detail), LauncherIcons.Terminal, enabled = status.blocker == null, onClick = actions.terminal)
+            Item(stringResource(R.string.sidemenu_root_shell), stringResource(R.string.sidemenu_root_shell_detail), LauncherIcons.Shield, enabled = status.blocker == null, onClick = actions.rootShell)
+            Item(stringResource(R.string.sidemenu_trackpad), stringResource(R.string.sidemenu_trackpad_detail), LauncherIcons.Mouse, onClick = actions.trackpad)
 
             Divider()
-            Heading("Install")
-            Item("Install from a file", "A .deb, a .flatpak or an AppImage you downloaded", Icons.Rounded.Add, enabled = status.blocker == null, onClick = actions.installFile)
+            Heading(stringResource(R.string.sidemenu_install))
+            Item(stringResource(R.string.sidemenu_install_file), stringResource(R.string.sidemenu_install_file_detail), Icons.Rounded.Add, enabled = status.blocker == null, onClick = actions.installFile)
             Item(
-                "Installs",
-                if (status.activeInstalls > 0) "${status.activeInstalls} going now" else "What was installed and removed, with its output",
+                stringResource(R.string.sidemenu_installs),
+                if (status.activeInstalls > 0) pluralStringResource(R.plurals.sidemenu_installs_active, status.activeInstalls, status.activeInstalls)
+                else stringResource(R.string.sidemenu_installs_detail),
                 LauncherIcons.History,
                 badge = status.activeInstalls.takeIf { it > 0 },
                 onClick = actions.installs,
             )
 
             Divider()
-            Item("Settings", "Look, display, touch, store, system files", Icons.Rounded.Settings, onClick = actions.settings)
-            Item("Copy diagnostics", "For reporting a problem: paste it where you ask for help", LauncherIcons.TextFile, onClick = actions.copyDiagnostics)
-            Item("About", "Version, creator and licenses", Icons.Rounded.Info, onClick = actions.about)
+            Item(stringResource(R.string.sidemenu_settings), stringResource(R.string.sidemenu_settings_detail), Icons.Rounded.Settings, onClick = actions.settings)
+            Item(stringResource(R.string.sidemenu_copy_diagnostics), stringResource(R.string.sidemenu_copy_diagnostics_detail), LauncherIcons.TextFile, onClick = actions.copyDiagnostics)
+            Item(stringResource(R.string.sidemenu_about), stringResource(R.string.sidemenu_about_detail), Icons.Rounded.Info, onClick = actions.about)
         }
     }
 }
@@ -113,12 +122,15 @@ private fun Header(status: MenuStatus) {
         Column(Modifier.padding(20.dp)) {
             Text("Tessera", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(4.dp))
-            Text(status.blocker ?: "Linux is ready", style = MaterialTheme.typography.bodyMedium)
+            Text(status.blocker ?: stringResource(R.string.sidemenu_linux_ready), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Fact(status.mode.label)
                 Spacer(Modifier.width(16.dp))
-                Fact(if (status.running == 0) "Nothing running" else "${status.running} running")
+                Fact(
+                    if (status.running == 0) stringResource(R.string.sidemenu_nothing_running)
+                    else pluralStringResource(R.plurals.sidemenu_running_count, status.running, status.running),
+                )
             }
         }
     }

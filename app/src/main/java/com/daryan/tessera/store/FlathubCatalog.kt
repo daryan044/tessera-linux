@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.store
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +71,7 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
     }
 
     private fun download(cache: File): CatalogState.Ready {
-        _state.value = CatalogState.Loading("Reading Flathub's catalog", null)
+        _state.value = CatalogState.Loading(AppStrings.get(R.string.flathubcat_loading_catalog), null)
         var apps: List<StoreApp> = emptyList()
         get(APPSTREAM) { input -> apps = parse(GZIPInputStream(input)) }
         val sorted = apps.distinctBy { it.id }.sortedBy { it.name.lowercase() }
@@ -83,7 +85,7 @@ class FlathubCatalog(private val dir: File, private val scope: CoroutineScope) {
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
         try {
-            if (conn.responseCode != 200) throw IOException("GET $url: HTTP ${conn.responseCode}")
+            if (conn.responseCode != 200) throw IOException(AppStrings.get(R.string.flathubcat_http_error, url, conn.responseCode))
             conn.inputStream.buffered(64 * 1024).use(read)
         } finally {
             conn.disconnect()

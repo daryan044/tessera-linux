@@ -3,15 +3,18 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 
 class DroidspacesTest {
+    @Before fun setUp() = TestStrings.install()
     private val paths = ContainerPaths(
         nativeLibDir = File("/app/lib"),
         filesDir = File("/app/files"),

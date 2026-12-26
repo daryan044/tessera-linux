@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TaskManager.kt -->
+    <string name="taskmanager_title">Диспетчер задач</string>
+    <string name="taskmanager_measuring">Измеряем…</string>
+    <string name="taskmanager_nothing_running">В Linux ничего не запущено</string>
+    <plurals name="taskmanager_process_count">
+        <item quantity="one">%1$d процесс</item>
+        <item quantity="few">%1$d процесса</item>
+        <item quantity="many">%1$d процессов</item>
+        <item quantity="other">%1$d процесса</item>
+    </plurals>
+    <string name="taskmanager_close_all">Закрыть все</string>
+    <string name="taskmanager_cpu">CPU</string>
+    <plurals name="taskmanager_cpu_usage">
+        <item quantity="one">%1$s%% от одного ядра · %2$d ядро</item>
+        <item quantity="few">%1$s%% от одного ядра · %2$d ядра</item>
+        <item quantity="many">%1$s%% от одного ядра · %2$d ядер</item>
+        <item quantity="other">%1$s%% от одного ядра · %2$d ядра</item>
+    </plurals>
+    <string name="taskmanager_memory">Память</string>
+    <string name="taskmanager_memory_value">%1$s из %2$s</string>
+    <string name="taskmanager_gpu">GPU</string>
+    <string name="taskmanager_gpu_value">%1$s%% загрузки · весь телефон</string>
+    <string name="taskmanager_ram">ОЗУ</string>
+    <string name="taskmanager_draws_with_gpu">Рисует на GPU</string>
+    <string name="taskmanager_processes">Процессы</string>
+    <string name="taskmanager_hide_processes">Скрыть процессы</string>
+    <string name="taskmanager_show_processes">Показать процессы</string>
+    <string name="taskmanager_end_process_title">Завершить %1$s?</string>
+    <string name="taskmanager_process_pid">Процесс %1$d</string>
+    <string name="taskmanager_process_pid_root">Процесс %1$d, запущен от root</string>
+    <string name="taskmanager_end_process_message">%1$s. Сначала процессу предлагают завершиться, а если не завершится — его останавливают. Завершение вспомогательного процесса (оконного менеджера, D-Bus) может закрыть вместе с ним и приложение.</string>
+    <string name="taskmanager_end_task">Завершить задачу</string>
+    <string name="taskmanager_root_badge">root</string>
+    <plurals name="taskmanager_threads">
+        <item quantity="one">%1$d поток</item>
+        <item quantity="few">%1$d потока</item>
+        <item quantity="many">%1$d потоков</item>
+        <item quantity="other">%1$d потока</item>
+    </plurals>
+    <string name="taskmanager_state_running">выполняется</string>
+    <string name="taskmanager_state_sleeping">спит</string>
+    <string name="taskmanager_state_waiting_disk">ждёт диск</string>
+    <string name="taskmanager_state_zombie">зомби</string>
+    <string name="taskmanager_state_stopped">остановлен</string>
+    <string name="taskmanager_state_idle">простаивает</string>
+    <string name="taskmanager_background_tessera">Сама Tessera: X-серверы и вспомогательные процессы</string>
+    <string name="taskmanager_background_files_tab">Вкладка «Файлы»</string>
+    <string name="taskmanager_background_files_op">«Файлы»: копирование или распаковка</string>
+    <string name="taskmanager_background_installs">Установки (apt)</string>
+    <string name="taskmanager_background_session">Сессия %1$s</string>
+
+    <!-- SessionsScreen.kt -->
+    <string name="sessions_empty_title">Нет запущенных сессий</string>
+    <string name="sessions_empty_body">Откройте приложение на вкладке «Приложения». Запущенные приложения остаются здесь, даже когда вы уходите.</string>
+    <string name="sessions_background_title">В фоне</string>
+    <string name="sessions_display">дисплей :%1$d</string>
+    <string name="sessions_dismiss">Убрать</string>
+    <string name="sessions_missing">Не хватает: %1$s</string>
+    <string name="sessions_find_and_install">Найти и установить</string>
+    <string name="sessions_log_empty">Пока ничего не запускалось. Вывод приложений появляется здесь, пока они работают и после остановки.</string>
+    <string name="sessions_printed_nothing">У %1$s нет вывода.</string>
+    <string name="sessions_clip_label">Журнал %1$s</string>
+    <string name="sessions_show_less">Показать меньше</string>
+    <plurals name="sessions_show_all_lines">
+        <item quantity="one">Показать все строки (%1$d)</item>
+        <item quantity="few">Показать все строки (%1$d)</item>
+        <item quantity="many">Показать все строки (%1$d)</item>
+        <item quantity="other">Показать все строки (%1$d)</item>
+    </plurals>
+
+    <!-- PcTrackpadScreen.kt -->
+    <string name="pctrackpad_bluetooth_permission_denied">Для Bluetooth нужно разрешение «Устройства поблизости», но в нём отказано.</string>
+    <string name="pctrackpad_usb">USB</string>
+    <string name="pctrackpad_bluetooth">Bluetooth</string>
+    <string name="pctrackpad_settings">Настройки</string>
+    <string name="pctrackpad_note_usb">Компьютер видит USB-мышь и клавиатуру.</string>
+    <string name="pctrackpad_note_bluetooth">Ждём подключения компьютера.</string>
+    <string name="pctrackpad_note_off">Выберите USB или Bluetooth. На компьютер ничего не нужно устанавливать.</string>
+    <string name="pctrackpad_not_connected">Нет подключения</string>
+    <string name="pctrackpad_new_pc">Новый компьютер</string>
+    <string name="pctrackpad_new_pc_body">Сделайте телефон видимым, затем добавьте Bluetooth-устройство на компьютере и выберите этот телефон. Если компьютер был сопряжён с этим телефоном до настройки Tessera, сначала удалите его там и сопрягите заново.</string>
+    <string name="pctrackpad_make_visible">Сделать видимым</string>
+    <string name="pctrackpad_paired_computers">Сопряжённые компьютеры</string>
+    <string name="pctrackpad_connect">Подключить</string>
+    <string name="pctrackpad_title">Тачпад</string>
+    <string name="pctrackpad_pointer_speed">Скорость указателя</string>
+    <string name="pctrackpad_scroll_speed">Скорость прокрутки</string>
+    <string name="pctrackpad_zoom_speed">Скорость масштабирования</string>
+    <string name="pctrackpad_natural_scroll">Естественная прокрутка</string>
+    <string name="pctrackpad_natural_scroll_detail">Содержимое движется за пальцами</string>
+    <string name="pctrackpad_pinch_zoom">Масштабирование щипком</string>
+    <string name="pctrackpad_pinch_zoom_detail">Выкл.: двумя пальцами можно только прокручивать</string>
+    <string name="pctrackpad_open_keyboard">Открывать клавиатуру</string>
+    <string name="pctrackpad_open_keyboard_detail">Как только подключится компьютер</string>
+    <string name="pctrackpad_speed_value">%1$s×</string>
+    <string name="pctrackpad_key_enter">Enter</string>
+    <string name="pctrackpad_key_space">Пробел</string>
+    <string name="pctrackpad_type_to_pc">Введите текст для компьютера</string>
+
+    <!-- ShortcutDialog.kt -->
+    <string name="shortcut_icon_terminal">Терминал</string>
+    <string name="shortcut_icon_code">Код</string>
+    <string name="shortcut_icon_web">Веб</string>
+    <string name="shortcut_icon_desktop">Рабочий стол</string>
+    <string name="shortcut_icon_files">Файлы</string>
+    <string name="shortcut_icon_ai">ИИ</string>
+    <string name="shortcut_new_title">Новый ярлык</string>
+    <string name="shortcut_edit_title">Изменить ярлык</string>
+    <string name="shortcut_name">Название</string>
+    <string name="shortcut_command">Команда</string>
+    <string name="shortcut_command_placeholder">htop</string>
+    <string name="shortcut_command_hint">Запускается в bash как оболочка входа. Можно несколько строк.</string>
+    <string name="shortcut_type">Тип</string>
+    <string name="shortcut_type_terminal">Терминал</string>
+    <string name="shortcut_type_window">Окно</string>
+    <string name="shortcut_window_hint">Открывается в окне с дисплеем и звуком — для графических программ.</string>
+    <string name="shortcut_terminal_hint">Открывается в терминале — для консольных программ.</string>
+    <string name="shortcut_icon">Значок</string>
+    <string name="shortcut_run_as_root">Запускать от root</string>
+    <string name="shortcut_run_as_root_detail">Root внутри контейнера</string>
+</resources>

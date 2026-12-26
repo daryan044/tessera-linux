@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.files
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ContainerBackend
 import com.daryan.tessera.container.ContainerPaths
 import com.daryan.tessera.container.FsGrant
@@ -72,7 +74,7 @@ class GuestFiles private constructor(
         val r = shell.run("find -H ${q(dir)} -mindepth 1 -maxdepth 1 -printf $FORMAT")
         val entries = parse(r.out)
         // find still lists what it could when part of a folder is unreadable.
-        if (!r.ok && entries.isEmpty()) r.check("Listing $dir")
+        if (!r.ok && entries.isEmpty()) r.check(AppStrings.get(R.string.guestfiles_listing, dir))
         return entries
     }
 
@@ -93,28 +95,28 @@ class GuestFiles private constructor(
 
     suspend fun mkdir(path: String) {
         refuseExisting(path)
-        shell.run("mkdir -- ${q(path)}").check("Making the folder")
+        shell.run("mkdir -- ${q(path)}").check(AppStrings.get(R.string.guestfiles_making_folder))
     }
 
     suspend fun newFile(path: String) {
         refuseExisting(path)
-        shell.run(": > ${q(path)}").check("Making the file")
+        shell.run(": > ${q(path)}").check(AppStrings.get(R.string.guestfiles_making_file))
     }
 
     suspend fun rename(path: String, newName: String) {
-        require('/' !in newName && newName.isNotBlank() && newName != "." && newName != "..") { "That name can't be used" }
+        require('/' !in newName && newName.isNotBlank() && newName != "." && newName != "..") { AppStrings.get(R.string.guestfiles_bad_name) }
         val target = path.substringBeforeLast('/').ifEmpty { "" } + "/" + newName
         refuseExisting(target)
-        shell.run("mv -T -- ${q(path)} ${q(target)}").check("Renaming")
+        shell.run("mv -T -- ${q(path)} ${q(target)}").check(AppStrings.get(R.string.guestfiles_renaming))
     }
 
     suspend fun delete(paths: List<String>) {
-        shell.run("rm -rf -- ${paths.joinToString(" ") { q(it) }}").check("Deleting")
+        shell.run("rm -rf -- ${paths.joinToString(" ") { q(it) }}").check(AppStrings.get(R.string.guestfiles_deleting))
     }
 
     suspend fun chmod(path: String, mode: Int, recursive: Boolean) {
         val r = if (recursive) "-R " else ""
-        shell.run("chmod $r${Integer.toOctalString(mode)} -- ${q(path)}").check("Changing permissions")
+        shell.run("chmod $r${Integer.toOctalString(mode)} -- ${q(path)}").check(AppStrings.get(R.string.guestfiles_changing_permissions))
     }
 
     /** Names already in [dir], to pick free names for pasted and extracted things. */
@@ -142,7 +144,7 @@ class GuestFiles private constructor(
             val keep = if (onAndroid(dst) || onAndroid(src)) "-R --preserve=timestamps" else "-a"
             "cp $keep -- ${q(src)} ${q(dst)} || exit"
         }
-        shell.run(script).check("Copying")
+        shell.run(script).check(AppStrings.get(R.string.guestfiles_copying))
     }
 
     suspend fun move(pairs: List<Pair<String, String>>) {
@@ -154,7 +156,7 @@ class GuestFiles private constructor(
                 "mv -T -- ${q(src)} ${q(dst)} || exit"
             }
         }
-        shell.run(script).check("Moving")
+        shell.run(script).check(AppStrings.get(R.string.guestfiles_moving))
     }
 
     suspend fun has(command: String) = shell.run("command -v ${q(command)} >/dev/null").ok
@@ -168,7 +170,7 @@ class GuestFiles private constructor(
             ArchiveFormat.TAR_XZ -> "tar -cJf ${q(archive)} -- $names"
             ArchiveFormat.ZIP -> "command -v zip >/dev/null || { echo 'x: Install the zip package to make zip files' >&2; exit 1; }; zip -qry ${q(archive)} $names"
         }
-        shell.run("cd ${q(dir)} && $cmd").check("Compressing")
+        shell.run("cd ${q(dir)} && $cmd").check(AppStrings.get(R.string.guestfiles_compressing))
     }
 
     /** Unpacks [archive] into [dir], which it makes. */
@@ -182,7 +184,7 @@ class GuestFiles private constructor(
         } else {
             "tar -xf $a -C $d"
         }
-        shell.run("mkdir -p -- $d && { $cmd; } || { s=\$?; rmdir -- $d 2>/dev/null; exit \$s; }").check("Extracting")
+        shell.run("mkdir -p -- $d && { $cmd; } || { s=\$?; rmdir -- $d 2>/dev/null; exit \$s; }").check(AppStrings.get(R.string.guestfiles_extracting))
     }
 
     /**
@@ -198,7 +200,7 @@ class GuestFiles private constructor(
         shell.run(
             "mkdir -p $d && cp -L -- ${q(path)} $t && chmod 755 $d && chmod 644 $t && " +
                 "{ [ \"\$(id -u)\" != 0 ] || chown -R --reference=$TRANSFER $d 2>/dev/null || true; }",
-        ).check("Copying out")
+        ).check(AppStrings.get(R.string.guestfiles_copying_out))
         return File(File(transferDir, sub), name)
     }
 
@@ -220,7 +222,7 @@ class GuestFiles private constructor(
         // Overwriting writes into the existing file, so it keeps its owner and mode.
         val put = if (overwrite) "cat $t > ${q(path)}" else "cp -- $t ${q(path)}"
         try {
-            shell.run(put).check("Saving")
+            shell.run(put).check(AppStrings.get(R.string.guestfiles_saving))
         } finally {
             file.delete()
         }
@@ -229,7 +231,7 @@ class GuestFiles private constructor(
     suspend fun readText(path: String, limit: Long = MAX_TEXT): String? {
         if (!exists(path)) return null
         val size = stat(path)?.size ?: 0
-        if (size > limit) throw IOException("Too big to edit here (${size / 1024} KB)")
+        if (size > limit) throw IOException(AppStrings.get(R.string.guestfiles_too_big_to_edit, size / 1024))
         val f = export(path)
         try {
             return f.readText()
@@ -300,7 +302,7 @@ class GuestFiles private constructor(
         val name = "${info.pkg}_${info.version}".replace(Regex("[^A-Za-z0-9._+-]"), "_") + ".deb"
         val target = "$DEB_STAGING/$name"
         shell.run("mkdir -p $DEB_STAGING && chmod 1777 $DEB_STAGING 2>/dev/null; cp -- ${q(path)} $target && chmod 644 $target")
-            .check("Getting the package ready")
+            .check(AppStrings.get(R.string.guestfiles_getting_package_ready))
         return target
     }
 
@@ -328,7 +330,7 @@ class GuestFiles private constructor(
     suspend fun stage(path: String, name: String): String {
         val target = "$DEB_STAGING/${name.replace(Regex("[^A-Za-z0-9._+-]"), "_")}"
         shell.run("mkdir -p $DEB_STAGING && chmod 1777 $DEB_STAGING 2>/dev/null; cp -- ${q(path)} $target && chmod 644 $target")
-            .check("Getting the file ready")
+            .check(AppStrings.get(R.string.guestfiles_getting_file_ready))
         return target
     }
 
@@ -371,7 +373,7 @@ class GuestFiles private constructor(
     override fun close() = shell.close()
 
     private suspend fun refuseExisting(path: String) {
-        if (exists(path)) throw IOException("${path.substringAfterLast('/')} already exists")
+        if (exists(path)) throw IOException(AppStrings.get(R.string.guestfiles_already_exists, path.substringAfterLast('/')))
     }
 
     companion object {
@@ -434,7 +436,7 @@ class GuestFiles private constructor(
             val transfer = File(paths.cacheDir, "files-transfer").apply { mkdirs() }
             val app = PermissionManifest(
                 id = "files",
-                name = "Files",
+                name = AppStrings.get(R.string.guestfiles_app_name),
                 exec = listOf("/bin/bash"),
                 permissions = Permissions(
                     filesystem = volumes.map { FsGrant(it) } + FsGrant(transfer.invariantSeparatorsPath, TRANSFER),

@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.io.File
 
 /**
@@ -74,15 +76,14 @@ class ProotBackend(
     }
 
     override fun buildFlatpakLaunch(app: PermissionManifest, session: Session, env: Map<String, String>): LaunchSpec {
-        val ref = requireNotNull(app.flatpak) { "${app.id} isn't a Flathub app" }
+        val ref = requireNotNull(app.flatpak) { AppStrings.get(R.string.prootbackend_not_flatpak, app.id) }
         val p = app.permissions
         val rootfs = paths.prootRootfs.invariantSeparatorsPath
         HostDns.refresh(File(paths.prootRootfs, "etc/resolv.conf"), dns())
         // Launcher entries are shared by both engines, but each has its own system: an app
         // installed in chroot mode isn't here, and PRoot would only say /usr/bin/env is missing.
         check(exists("$rootfs${ref.appDir}") && exists("$rootfs${ref.runtimeDir}")) {
-            "it isn't installed in PRoot's Linux system (each engine has its own). " +
-                "Install it from Flathub again here, or switch to the Chroot engine."
+            AppStrings.get(R.string.prootbackend_not_installed)
         }
         // A runtime's files are PRoot's stand-ins for hard links, symlinks into Flatpak's store. One
         // whose target is gone is still listed, but nothing can run it, and PRoot's own word for

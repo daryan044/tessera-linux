@@ -302,7 +302,7 @@ class X11Window : MainActivity.MainActivityTagged() {
         if (cast != null) return
         val display = displays.getDisplay(displayId) ?: return
         val connection = takeDisplayConnection() ?: run {
-            Toast.makeText(this, "The app's display isn't ready yet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, AppStrings.get(R.string.x11win_display_not_ready), Toast.LENGTH_SHORT).show()
             return
         }
         val presentation = CastPresentation(this, display, connection)
@@ -313,7 +313,7 @@ class X11Window : MainActivity.MainActivityTagged() {
             Log.w("X11Window", "couldn't cast to ${display.name}", e)
             runCatching { connection.close() }
             reclaimDisplayConnection()
-            Toast.makeText(this, "Couldn't show the app on ${display.name}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, AppStrings.get(R.string.x11win_cast_failed, display.name), Toast.LENGTH_SHORT).show()
             return
         }
         cast = presentation
@@ -685,7 +685,7 @@ class X11Window : MainActivity.MainActivityTagged() {
                 listOf("sh", "-c", "command -v thunar >/dev/null && exec thunar \"\$HOME\"; exec xdg-open \"\$HOME\""),
             ) ?: false
 
-            override fun makeFolder(): Boolean = desktop?.makeFolder("New folder") ?: false
+            override fun makeFolder(): Boolean = desktop?.makeFolder(AppStrings.get(R.string.x11win_new_folder)) ?: false
 
             private fun items(): List<DesktopItem> = session.value?.desktopItems.orEmpty()
 
@@ -706,7 +706,7 @@ class X11Window : MainActivity.MainActivityTagged() {
                     runCatching {
                         val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                             if (c.moveToFirst()) c.getString(0) else null
-                        } ?: uri.lastPathSegment ?: "Dropped file"
+                        } ?: uri.lastPathSegment ?: AppStrings.get(R.string.x11win_dropped_file)
                         contentResolver.openInputStream(uri)!!.use { desktop.import(name, it) }
                     }.getOrDefault(false)
                 }
@@ -878,7 +878,7 @@ class X11Window : MainActivity.MainActivityTagged() {
                 }.getOrDefault(false)
             }
             if (ok) wallpaperChanged()
-            else Toast.makeText(this@X11Window, "Couldn't use that picture", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this@X11Window, AppStrings.get(R.string.x11win_picture_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1213,20 +1213,29 @@ enum class MouseButton(val stub: Int) {
 /** A cast in progress, to the display named [display]. */
 data class CastState(val display: String)
 
-enum class UsbState(val label: String) {
-    IN_USE("Shared with this app"),
-    NEXT_LAUNCH("Shared from the app's next start"),
-    NOT_SHARED("Not shared with this app"),
+enum class UsbState(private val labelRes: Int) {
+    IN_USE(R.string.x11win_usb_in_use),
+    NEXT_LAUNCH(R.string.x11win_usb_next_launch),
+    NOT_SHARED(R.string.x11win_usb_not_shared);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /** A plugged-in USB device, as the window's side menu lists it. */
 data class UsbEntry(val path: String, val label: String, val detail: String, val state: UsbState)
 
 /** Termux:X11's touchMode preference values. */
-enum class TouchMode(val pref: String, val label: String, val detail: String) {
-    DIRECT("3", "Direct touch", "Like a phone app: tap, swipe to scroll, pinch to zoom."),
-    TOUCHPAD("1", "Touchpad", "The screen is a touchpad: move a pointer, tap to click, two fingers to scroll."),
-    SIMULATED("2", "Touchscreen mouse", "Taps click where you touch, drag to drag. For apps without touch support."),
+enum class TouchMode(
+    val pref: String,
+    private val labelRes: Int,
+    private val detailRes: Int,
+) {
+    DIRECT("3", R.string.x11win_touch_direct, R.string.x11win_touch_direct_detail),
+    TOUCHPAD("1", R.string.x11win_touch_touchpad, R.string.x11win_touch_touchpad_detail),
+    SIMULATED("2", R.string.x11win_touch_simulated, R.string.x11win_touch_simulated_detail);
+
+    val label: String get() = AppStrings.get(labelRes)
+    val detail: String get() = AppStrings.get(detailRes)
 }
 
 /**
@@ -1288,10 +1297,13 @@ object X11Input {
 }
 
 /** What the phone's Back button does in an app's window (#40). */
-enum class BackAction(val label: String, val detail: String) {
-    KEYBOARD("Show the keyboard", "Opens the phone's keyboard; Back closes it again"),
-    ESCAPE("Esc", "Closes menus, dialogs and popups in most apps"),
-    BROWSER_BACK("Back key", "A keyboard's Back key: goes back in browsers, file managers and Steam"),
+enum class BackAction(private val labelRes: Int, private val detailRes: Int) {
+    KEYBOARD(R.string.x11win_back_keyboard, R.string.x11win_back_keyboard_detail),
+    ESCAPE(R.string.x11win_back_escape, R.string.x11win_back_escape_detail),
+    BROWSER_BACK(R.string.x11win_back_browser, R.string.x11win_back_browser_detail);
+
+    val label: String get() = AppStrings.get(labelRes)
+    val detail: String get() = AppStrings.get(detailRes)
 }
 
 /** Each app's [BackAction]; the keyboard unless it has its own. */
@@ -1312,11 +1324,13 @@ object X11Back {
  * How tall a desktop's window title bars are on the phone, whatever its scale (#57); or none of
  * Tessera's, leaving xfwm4 on whatever theme the user sets in its own settings.
  */
-enum class TitleBars(val label: String, val dp: Int?) {
-    SMALL("Small", 28),
-    MEDIUM("Medium", 34),
-    LARGE("Large", 40),
-    OWN("Your xfwm4 theme", null),
+enum class TitleBars(private val labelRes: Int, val dp: Int?) {
+    SMALL(R.string.x11win_title_bars_small, 28),
+    MEDIUM(R.string.x11win_title_bars_medium, 34),
+    LARGE(R.string.x11win_title_bars_large, 40),
+    OWN(R.string.x11win_title_bars_own, null);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /** Each desktop's [TitleBars]; large unless it has its own. */

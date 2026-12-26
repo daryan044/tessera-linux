@@ -40,12 +40,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.HomeIconSize
 import com.daryan.tessera.HomeLayout
 import com.daryan.tessera.HomeLayoutStore
 import com.daryan.tessera.HomeSort
+import com.daryan.tessera.R
 import com.daryan.tessera.container.PermissionManifest
 
 /** The home screen's settings: its grid, how it's sorted, and the apps left off it. */
@@ -60,54 +62,59 @@ fun HomeSettingsSheet(
 ) {
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text("Home settings", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.homecust_home_settings), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
             FilledTonalButton(onClick = { onDismiss(); onEditLayout() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Drag icons into place")
+                Text(stringResource(R.string.homecust_drag_icons))
             }
             Spacer(Modifier.height(8.dp))
             FilledTonalButton(onClick = { onDismiss(); onWidgets() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Add a widget")
+                Text(stringResource(R.string.homecust_add_widget))
             }
 
-            Section("Grid")
-            Choices(HomeLayout.COLUMNS, layout.columns, { if (it == 0) "Fit screen" else "$it across" }, store::setColumns)
+            Section(stringResource(R.string.homecust_grid))
+            Choices(
+                HomeLayout.COLUMNS,
+                layout.columns,
+                { if (it == 0) stringResource(R.string.homecust_grid_fit) else stringResource(R.string.homecust_grid_across, it) },
+                store::setColumns,
+            )
 
-            Section("Icon size")
+            Section(stringResource(R.string.homecust_icon_size))
             Choices(HomeIconSize.entries, layout.iconSize, { it.label }, store::setIconSize)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Show names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.homecust_show_names), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Switch(checked = layout.showLabels, onCheckedChange = store::setShowLabels)
             }
             Spacer(peek)
 
-            Section("Icon shape")
-            ShapeChoices(layout.iconShape, "Mixed", store::setIconShape)
+            Section(stringResource(R.string.homecust_icon_shape))
+            ShapeChoices(layout.iconShape, stringResource(R.string.homecust_shape_mixed), store::setIconShape)
             Text(
-                "Apps given a shape of their own keep it. Hold an app and choose Icon color and shape.",
+                stringResource(R.string.homecust_shape_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
 
-            Section("Sort by")
+            Section(stringResource(R.string.homecust_sort_by))
             Choices(HomeSort.entries, layout.sort, { it.label }, store::setSort)
             Text(
-                "Pinned apps stay first. “Your order” is what you drag, kept for each tab.",
+                stringResource(R.string.homecust_sort_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
             if (layout.order.isNotEmpty()) {
-                TextButton(onClick = store::resetOrder) { Text("Forget my order") }
+                TextButton(onClick = store::resetOrder) { Text(stringResource(R.string.homecust_forget_order)) }
             }
 
-            Section("Hidden apps")
+            Section(stringResource(R.string.homecust_hidden_apps))
             val hidden = apps.filter { it.id in layout.hidden }.sortedBy { it.name.lowercase() }
             if (hidden.isEmpty()) {
                 Text(
-                    "None. Hold an app and choose Hide; search still finds it.",
+                    stringResource(R.string.homecust_hidden_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -115,7 +122,7 @@ fun HomeSettingsSheet(
             hidden.forEach { app ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Text(app.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { store.setHidden(app.id, false) }) { Text("Show") }
+                    TextButton(onClick = { store.setHidden(app.id, false) }) { Text(stringResource(R.string.homecust_show)) }
                 }
             }
         }
@@ -133,7 +140,7 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun <T> Choices(options: List<T>, selected: T, label: (T) -> String, onPick: (T) -> Unit) {
+private fun <T> Choices(options: List<T>, selected: T, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
             FilterChip(selected = option == selected, onClick = { onPick(option) }, label = { Text(label(option)) })
@@ -153,8 +160,10 @@ private fun ShapeChoices(selected: String?, none: String, onPick: (String?) -> U
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         FilterChip(selected = selected == null, onClick = { onPick(null) }, label = { Text(none) })
+        val chosenLabel = stringResource(R.string.homecust_chosen)
         IconShapes.forEach { (key, polygon) ->
             val chosen = key == selected
+            val shapeLabel = stringResource(R.string.homecust_shape_description, key)
             val c = MaterialTheme.colorScheme
             Box(
                 contentAlignment = Alignment.Center,
@@ -163,9 +172,9 @@ private fun ShapeChoices(selected: String?, none: String, onPick: (String?) -> U
                     .clip(polygon.toShape())
                     .background(if (chosen) c.primary else c.secondaryContainer)
                     .clickable { onPick(key) }
-                    .semantics { contentDescription = "Shape $key" },
+                    .semantics { contentDescription = shapeLabel },
             ) {
-                if (chosen) Icon(Icons.Rounded.Check, "Chosen", tint = c.onPrimary, modifier = Modifier.size(20.dp))
+                if (chosen) Icon(Icons.Rounded.Check, chosenLabel, tint = c.onPrimary, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -201,19 +210,21 @@ fun IconColorSheet(
                 ) { AppGlyph(app, 24.dp, onContainer) }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Icon", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.homecust_icon), style = MaterialTheme.typography.titleLarge)
                     Text(app.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Section("Color")
+            Section(stringResource(R.string.homecust_color))
             FlowRow(
                 maxItemsInEachRow = 6,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                val chosenLabel = stringResource(R.string.homecust_chosen)
                 ICON_COLORS.forEachIndexed { i, color ->
                     val argb = color.toArgb()
+                    val colorLabel = stringResource(R.string.homecust_color_description, i + 1)
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
@@ -222,17 +233,17 @@ fun IconColorSheet(
                             .background(color)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             .clickable { onPick(argb) }
-                            .semantics { contentDescription = "Color ${i + 1}" },
+                            .semantics { contentDescription = colorLabel },
                     ) {
-                        if (current == argb) Icon(Icons.Rounded.Check, "Chosen", tint = contentColorOn(color))
+                        if (current == argb) Icon(Icons.Rounded.Check, chosenLabel, tint = contentColorOn(color))
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
-            TextButton(onClick = { onPick(null) }, enabled = current != null) { Text("Use the theme's color") }
+            TextButton(onClick = { onPick(null) }, enabled = current != null) { Text(stringResource(R.string.homecust_use_theme_color)) }
             Spacer(peek)
-            Section("Shape")
-            ShapeChoices(currentShape, "Same as home", onPickShape)
+            Section(stringResource(R.string.homecust_shape))
+            ShapeChoices(currentShape, stringResource(R.string.homecust_same_as_home), onPickShape)
         }
     }
 }

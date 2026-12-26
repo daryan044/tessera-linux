@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BtHidSink.kt -->
+    <string name="bthid_this_phone">этот телефон</string>
+    <string name="bthid_bt_off">Bluetooth выключен</string>
+    <string name="bthid_no_hid_profile">на этом телефоне нет профиля HID-устройства</string>
+    <string name="bthid_no_hid_profile_error">нет профиля HID-устройства</string>
+    <string name="bthid_sdp_description">Телефон как мышь и клавиатура</string>
+    <string name="bthid_register_refused">Android не позволил зарегистрировать телефон как HID-устройство</string>
+    <string name="bthid_nearby_permission">Дайте разрешение «Устройства поблизости», чтобы телефон работал как Bluetooth-клавиатура.</string>
+    <string name="bthid_refused">Bluetooth отклонил запрос: %1$s</string>
+
+    <!-- PcInput.kt -->
+    <string name="pcinput_cable_out">Кабель отсоединён, поэтому телефон больше не работает как USB-мышь и клавиатура.</string>
+    <string name="pcinput_usb_needs_root">Для USB нужны root-права: USB-гаджет с HID настраивает Android, а не приложение.</string>
+    <string name="pcinput_usb_setting_up">Настраиваем USB-мышь и клавиатуру…</string>
+    <string name="pcinput_usb_ready">Компьютер видит USB-мышь и клавиатуру.</string>
+    <string name="pcinput_usb_gadget_failed">USB-гаджет не принял HID-функцию.</string>
+    <string name="pcinput_bt_needs_android9">Для Bluetooth-клавиатур нужен Android 9 или новее.</string>
+    <string name="pcinput_registering">Регистрируемся как Bluetooth-клавиатура…</string>
+    <string name="pcinput_pair_prompt">На компьютере добавьте устройство Bluetooth и выберите «%1$s», или подключитесь к компьютеру ниже.</string>
+    <string name="pcinput_waiting_for_pc">Ждём подключения компьютера.</string>
+    <string name="pcinput_connected_to">Подключено к %1$s.</string>
+    <string name="pcinput_connected_to_pc">Подключено к компьютеру.</string>
+    <string name="pcinput_no_answer">Android не ответил: возможно, этот телефон не может работать как Bluetooth-клавиатура.</string>
+    <string name="pcinput_connecting_to">Подключение к %1$s…</string>
+    <string name="pcinput_connecting_to_pc">Подключение к компьютеру…</string>
+    <string name="pcinput_stays_hidden">Телефон остаётся скрытым, поэтому новые компьютеры его не найдут. Подключитесь к сопряжённому компьютеру из списка ниже или сделайте телефон видимым.</string>
+
+    <!-- UsbHidSink.kt -->
+    <string name="usbhid_gadget_not_up">USB-гаджет не поднялся</string>
+    <string name="usbhid_couldnt_open">не удалось открыть %1$s с правами root</string>
+
+    <!-- PhoneAdb.kt -->
+    <string name="phoneadb_write_wrapper">не удалось записать %1$s: %2$s</string>
+    <string name="phoneadb_root_refused">в root-доступе отказано</string>
+    <string name="phoneadb_adbd_no_address">adbd не сообщил, где он слушает</string>
+    <string name="phoneadb_usb_debugging_off">Отладка по USB выключена; включите её в разделе «Для разработчиков»</string>
+    <string name="phoneadb_port_not_kept">не удалось ограничить порт adb только этим телефоном (iptables), поэтому он остался выключен</string>
+    <string name="phoneadb_adbd_not_listening">adbd не начал слушать порт</string>
+    <string name="phoneadb_setup_failed">не удалось выполнить настройку (%1$d)</string>
+
+    <!-- GuestShell.kt -->
+    <string name="guestshell_check_failed">Операция «%1$s» не удалась</string>
+    <string name="guestshell_end_of_stream">конец потока</string>
+    <string name="guestshell_no_answer">нет ответа уже минуту</string>
+    <string name="guestshell_stopped_with_reason">Оболочка Linux остановилась: %1$s</string>
+    <string name="guestshell_stopped">Оболочка Linux остановилась</string>
+
+    <!-- ChrootBackend.kt -->
+    <string name="chroot_not_flatpak">%1$s — не приложение Flathub</string>
+
+    <!-- DroidspacesBackend.kt -->
+    <string name="droidbackend_not_flatpak">%1$s — не приложение Flathub</string>
+
+    <!-- ProotBackend.kt -->
+    <string name="prootbackend_not_flatpak">%1$s — не приложение Flathub</string>
+    <string name="prootbackend_not_installed">Приложение не установлено в системе Linux для PRoot (у каждого движка своя). Установите его из Flathub ещё раз здесь или переключитесь на режим chroot.</string>
+
+    <!-- ContainerBackend.kt -->
+    <string name="containerbackend_cap_files">Файлы</string>
+    <string name="containerbackend_cap_network">Сеть</string>
+    <string name="containerbackend_cap_display">Экран</string>
+    <string name="containerbackend_cap_audio">Звук</string>
+    <string name="containerbackend_cap_devices">Устройства</string>
+    <string name="containerbackend_no_flatpak">%1$s не может запускать приложения Flathub</string>
+</resources>

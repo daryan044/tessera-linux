@@ -16,30 +16,41 @@ import kotlinx.serialization.json.Json
 
 /** How a tab's apps are put in order. Pinned apps lead whichever it is. */
 @Serializable
-enum class HomeSort(val label: String) {
-    DEFAULT("Default"),
-    NAME("A to Z"),
-    NAME_REVERSED("Z to A"),
-    RECENT("Recently used"),
-    CATEGORY("Category"),
-    MANUAL("Your order"),
+enum class HomeSort(private val labelRes: Int) {
+    DEFAULT(R.string.homesort_default),
+    NAME(R.string.homesort_name),
+    NAME_REVERSED(R.string.homesort_name_reversed),
+    RECENT(R.string.homesort_recent),
+    CATEGORY(R.string.homesort_category),
+    MANUAL(R.string.homesort_manual);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /** How big icons are on the home screen. */
 @Serializable
-enum class HomeIconSize(val label: String, val iconDp: Int, val glyphDp: Int) {
-    SMALL("Small", 56, 24),
-    MEDIUM("Medium", 72, 30),
-    LARGE("Large", 88, 36),
+enum class HomeIconSize(private val labelRes: Int, val iconDp: Int, val glyphDp: Int) {
+    SMALL(R.string.homeiconsize_small, 56, 24),
+    MEDIUM(R.string.homeiconsize_medium, 72, 30),
+    LARGE(R.string.homeiconsize_large, 88, 36);
+
+    val label: String get() = AppStrings.get(labelRes)
 }
 
 /** The widgets Tessera has, on its own home screen and the phone's alike. */
 @Serializable
-enum class WidgetKind(val label: String, val description: String, val needsTarget: Boolean = false) {
-    APP("App", "Start one app", needsTarget = true),
-    RUNNING("Running apps", "What's open in Linux now"),
-    STATS("This phone", "Memory, storage and running apps"),
-    COMMAND("Quick command", "Run one of your shortcuts", needsTarget = true),
+enum class WidgetKind(
+    private val labelRes: Int,
+    private val descriptionRes: Int,
+    val needsTarget: Boolean = false,
+) {
+    APP(R.string.widgetkind_app, R.string.widgetkind_app_description, needsTarget = true),
+    RUNNING(R.string.widgetkind_running, R.string.widgetkind_running_description),
+    STATS(R.string.widgetkind_stats, R.string.widgetkind_stats_description),
+    COMMAND(R.string.widgetkind_command, R.string.widgetkind_command_description, needsTarget = true);
+
+    val label: String get() = AppStrings.get(labelRes)
+    val description: String get() = AppStrings.get(descriptionRes)
 }
 
 /** What a widget starts: an app or shortcut, named so it can be drawn without looking it up. */

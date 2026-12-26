@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ConfigFiles.kt -->
+    <string name="configfiles_group_shell">Оболочка</string>
+    <string name="configfiles_group_packages">Пакеты</string>
+    <string name="configfiles_group_network">Сеть</string>
+    <string name="configfiles_title_root_bashrc">.bashrc пользователя root</string>
+    <string name="configfiles_hint_root_bashrc">Выполняется для каждой Root-оболочки (Root-оболочка, установки)</string>
+    <string name="configfiles_title_user_bashrc">.bashrc пользователя</string>
+    <string name="configfiles_hint_user_bashrc">Выполняется для каждой оболочки обычного пользователя</string>
+    <string name="configfiles_title_system_bashrc">Системный bashrc</string>
+    <string name="configfiles_hint_system_bashrc">Выполняется для каждого интерактивного bash, до ~/.bashrc</string>
+    <string name="configfiles_title_profile">Профиль входа</string>
+    <string name="configfiles_hint_profile">Выполняется для оболочек входа; задаёт PATH и приглашение командной строки</string>
+    <string name="configfiles_title_environment">Окружение</string>
+    <string name="configfiles_hint_environment">Переменные вида KEY=value для каждой сессии</string>
+    <string name="configfiles_title_sources">Источники пакетов</string>
+    <string name="configfiles_hint_sources">Репозитории, откуда apt устанавливает пакеты</string>
+    <string name="configfiles_title_apt">Настройки apt</string>
+    <string name="configfiles_hint_apt">Параметры apt, заданные лаунчером</string>
+    <string name="configfiles_title_dns">DNS-серверы</string>
+    <string name="configfiles_hint_dns">Серверы имён, используемые внутри контейнера</string>
+    <string name="configfiles_title_hosts">Хосты</string>
+    <string name="configfiles_hint_hosts">Статические имена хостов</string>
+    <string name="configfiles_permission_denied">доступ запрещён</string>
+    <string name="configfiles_write_failed">не удалось записать</string>
+    <string name="configfiles_bad_path">неверный путь %1$s</string>
+
+    <!-- LinuxThemes.kt -->
+    <string name="linuxthemes_no_gtk_theme">В этом файле нет темы GTK (нужна папка с gtk-3.0/gtk.css)</string>
+    <string name="linuxthemes_no_colors">Не удалось прочитать цвета темы</string>
+</resources>

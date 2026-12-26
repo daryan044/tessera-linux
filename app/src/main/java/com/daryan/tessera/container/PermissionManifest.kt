@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -37,14 +39,14 @@ data class PermissionManifest(
     val flatpak: FlatpakRef? = null,
 ) {
     fun validate(): List<String> = buildList {
-        if (!ID.matches(id)) add("id '$id' must match ${ID.pattern}")
-        if (exec.isEmpty()) add("exec is empty")
-        if (gui && !permissions.display) add("gui apps need the display permission")
-        if (desktop && !gui) add("a desktop needs gui")
+        if (!ID.matches(id)) add(AppStrings.get(R.string.permmanifest_bad_id, id, ID.pattern))
+        if (exec.isEmpty()) add(AppStrings.get(R.string.permmanifest_exec_empty))
+        if (gui && !permissions.display) add(AppStrings.get(R.string.permmanifest_gui_needs_display))
+        if (desktop && !gui) add(AppStrings.get(R.string.permmanifest_desktop_needs_gui))
         permissions.filesystem.forEach { addAll(it.validate()) }
-        packages.forEach { if (!PACKAGE.matches(it)) add("package '$it' is not a valid package name") }
+        packages.forEach { if (!PACKAGE.matches(it)) add(AppStrings.get(R.string.permmanifest_bad_package, it)) }
         permissions.devices.forEach {
-            if (!it.startsWith("/dev/") || ".." in it) add("device '$it' must be a path under /dev/")
+            if (!it.startsWith("/dev/") || ".." in it) add(AppStrings.get(R.string.permmanifest_bad_device, it))
         }
     }
 
@@ -104,12 +106,12 @@ data class FsGrant(
 ) {
     fun validate(): List<String> = buildList {
         for (p in listOf(path, mountAt)) {
-            if (!p.startsWith("/")) add("'$p' must be absolute")
-            if (p.split('/').any { it == ".." }) add("'$p' must not contain ..")
+            if (!p.startsWith("/")) add(AppStrings.get(R.string.permmanifest_path_absolute, p))
+            if (p.split('/').any { it == ".." }) add(AppStrings.get(R.string.permmanifest_path_dotdot, p))
         }
         val target = mountAt.trimEnd('/').ifEmpty { "/" }
         if (target == "/" || RESERVED.any { target == it || target.startsWith("$it/") }) {
-            add("cannot mount over $mountAt")
+            add(AppStrings.get(R.string.permmanifest_mount_reserved, mountAt))
         }
     }
 

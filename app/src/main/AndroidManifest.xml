@@ -30,6 +30,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tessera"
+        android:localeConfig="@xml/locales_config"
         tools:replace="android:name,android:allowBackup">
 
         <!-- Predictive back (the window shrinking as you swipe) for the launcher only, Android 14+.
@@ -90,7 +91,7 @@
         <activity-alias
             android:name=".OpenInLinux"
             android:exported="true"
-            android:label="Open in Linux"
+            android:label="@string/open_in_linux_label"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

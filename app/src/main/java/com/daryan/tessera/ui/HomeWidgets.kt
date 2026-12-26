@@ -42,10 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.HomeWidget
+import com.daryan.tessera.R
 import com.daryan.tessera.WidgetKind
 import com.daryan.tessera.WidgetTarget
 import com.daryan.tessera.container.PermissionManifest
@@ -103,11 +106,11 @@ fun HomeWidgetCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             DropdownMenuItem(
-                text = { Text(if (widget.wide) "Make it smaller" else "Make it wider") },
+                text = { Text(stringResource(if (widget.wide) R.string.homewidgets_make_smaller else R.string.homewidgets_make_wider)) },
                 onClick = { menu = false; onResize() },
             )
             DropdownMenuItem(
-                text = { Text("Remove widget") },
+                text = { Text(stringResource(R.string.homewidgets_remove)) },
                 leadingIcon = { Icon(Icons.Rounded.Delete, null) },
                 onClick = { menu = false; onRemove() },
             )
@@ -135,9 +138,9 @@ private fun TargetContent(widget: HomeWidget, target: PermissionManifest?) {
             )
             Text(
                 when {
-                    target == null -> "Isn't installed"
-                    widget.kind == WidgetKind.COMMAND -> "Tap to run"
-                    else -> "Tap to open"
+                    target == null -> stringResource(R.string.homewidgets_not_installed)
+                    widget.kind == WidgetKind.COMMAND -> stringResource(R.string.homewidgets_tap_to_run)
+                    else -> stringResource(R.string.homewidgets_tap_to_open)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -151,13 +154,14 @@ private fun TargetContent(widget: HomeWidget, target: PermissionManifest?) {
 private fun RunningContent(running: List<RunningSession>, editing: Boolean, onShow: (RunningSession) -> Unit) {
     val open = running.filter { it.running }
     Text(
-        if (open.isEmpty()) "Nothing's running" else "${open.size} running",
+        if (open.isEmpty()) stringResource(R.string.homewidgets_nothing_running)
+        else pluralStringResource(R.plurals.homewidgets_running_count, open.size, open.size),
         style = MaterialTheme.typography.titleSmall,
     )
     Spacer(Modifier.height(8.dp))
     if (open.isEmpty()) {
         Text(
-            "Open a Linux app and it shows up here",
+            stringResource(R.string.homewidgets_open_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -204,14 +208,14 @@ private fun StatsContent(runningCount: Int) {
     }
     val s = stats ?: return
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(WidgetKind.STATS.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.widget_stats_title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
-        Text(s.runningShort, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        Text(stringResource(R.string.widget_running_count, runningCount), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
     }
     Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
-        WidgetRing("Memory", s.memoryShort, s.memoryPercent, s.memoryFraction, Modifier.weight(1f))
-        WidgetRing("Storage", s.storageShort, s.storagePercent, s.storageFraction, Modifier.weight(1f))
+        WidgetRing(stringResource(R.string.homewidgets_memory), stringResource(R.string.widget_memory_used, WidgetStats.size(s.memoryUsed)), s.memoryPercent, s.memoryFraction, Modifier.weight(1f))
+        WidgetRing(stringResource(R.string.homewidgets_storage), stringResource(R.string.widget_storage_free, WidgetStats.size(s.storageFree)), s.storagePercent, s.storageFraction, Modifier.weight(1f))
     }
 }
 
@@ -228,7 +232,7 @@ private fun WidgetRing(label: String, detail: String, percent: Int, fraction: Fl
                 strokeWidth = 7.dp,
                 trackColor = MaterialTheme.colorScheme.secondaryContainer,
             )
-            Text("$percent%", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.homewidgets_percent, percent), style = MaterialTheme.typography.labelLarge)
         }
         Spacer(Modifier.height(4.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -241,8 +245,8 @@ private fun WidgetRing(label: String, detail: String, percent: Int, fraction: Fl
 fun WidgetTargetPicker(kind: WidgetKind, targets: List<PermissionManifest>, onPick: (PermissionManifest, Bitmap) -> Unit) {
     if (targets.isEmpty()) {
         Text(
-            if (kind == WidgetKind.COMMAND) "No shortcuts yet. Make one in the Shortcuts tab first."
-            else "No apps are installed yet. You'll find them in the Store.",
+            if (kind == WidgetKind.COMMAND) stringResource(R.string.homewidgets_no_shortcuts)
+            else stringResource(R.string.homewidgets_no_apps),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -274,7 +278,7 @@ fun WidgetsSheet(
     val canPin = remember { PhoneWidgets.canPin(context) }
     DraggableSheet(onDismissRequest = onDismiss) { peek ->
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text("Widgets", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.homewidgets_widgets), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
             val chosen = kind
             when {
@@ -294,7 +298,8 @@ fun WidgetsSheet(
                 }
                 chosen.needsTarget && target == null -> {
                     Text(
-                        if (chosen == WidgetKind.COMMAND) "Which shortcut?" else "Which app?",
+                        if (chosen == WidgetKind.COMMAND) stringResource(R.string.homewidgets_which_shortcut)
+                        else stringResource(R.string.homewidgets_which_app),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -302,7 +307,7 @@ fun WidgetsSheet(
                         PhoneWidgets.saveIcon(context, app.id, icon)
                         target = WidgetTarget(app.id, app.name)
                     }
-                    TextButton(onClick = { kind = null }) { Text("Back") }
+                    TextButton(onClick = { kind = null }) { Text(stringResource(R.string.action_back)) }
                 }
                 else -> {
                     Text(target?.name ?: chosen.label, style = MaterialTheme.typography.titleSmall)
@@ -311,23 +316,23 @@ fun WidgetsSheet(
                     FilledTonalButton(
                         onClick = { onAddHere(chosen, target); onDismiss() },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Add to “$tab”", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(stringResource(R.string.homewidgets_add_to_tab, tab), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = { if (PhoneWidgets.pin(context, chosen, target)) onDismiss() },
                         enabled = canPin,
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Add to the phone's home screen") }
+                    ) { Text(stringResource(R.string.homewidgets_add_to_home)) }
                     if (!canPin) {
                         Text(
-                            "This home screen doesn't take widgets from apps. Hold it and look for Widgets; Tessera's are listed there.",
+                            stringResource(R.string.homewidgets_pin_unavailable),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Start,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
-                    TextButton(onClick = { kind = null; target = null }) { Text("Back") }
+                    TextButton(onClick = { kind = null; target = null }) { Text(stringResource(R.string.action_back)) }
                 }
             }
             Spacer(peek)

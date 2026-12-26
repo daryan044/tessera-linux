@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LinuxMedia.kt -->
+    <string name="linuxmedia_channel_name">Медиаплееры Linux</string>
+    <string name="linuxmedia_action_previous">Предыдущий</string>
+    <string name="linuxmedia_action_pause">Пауза</string>
+    <string name="linuxmedia_action_play">Воспроизвести</string>
+    <string name="linuxmedia_action_next">Следующий</string>
+
+    <!-- LinuxNotifications.kt -->
+    <string name="linuxnotif_channel_apps">Приложения Linux</string>
+    <string name="linuxnotif_channel_urgent">Приложения Linux — срочные</string>
+
+    <!-- AndroidHandoff.kt -->
+    <string name="handoff_desktop_name">Открыть в Android</string>
+    <string name="handoff_desktop_comment">Передать приложению на телефоне</string>
+    <string name="handoff_cant_hand_file">Не удалось передать этот файл в Android; откройте его на вкладке «Файлы» в Tessera</string>
+    <string name="handoff_open_with">Открыть с помощью</string>
+    <string name="handoff_no_app">На этом телефоне нет приложения, которое это откроет</string>
+
+    <!-- SessionManager.kt -->
+    <string name="sessionmgr_status_stopping">Останавливается</string>
+    <string name="sessionmgr_status_running">Выполняется</string>
+    <string name="sessionmgr_status_exited">Завершено (код %1$d)</string>
+    <string name="sessionmgr_end_stopped">Остановлена</string>
+    <string name="sessionmgr_end_killed">Закрыта пользователем</string>
+    <string name="sessionmgr_couldnt_start">Не удалось запустить: %1$s</string>
+    <string name="sessionmgr_couldnt_start_app">Не удалось запустить %1$s: %2$s</string>
+    <string name="sessionmgr_session_didnt_start">сессия не запустилась</string>
+    <string name="sessionmgr_clip_terminal">Терминал</string>
+</resources>

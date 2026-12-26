@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Droidspaces.kt -->
+    <string name="droidspaces_unusable_name">Недопустимое имя контейнера</string>
+    <string name="droidspaces_no_apt_get">В этом контейнере нет apt-get</string>
+    <string name="droidspaces_config_unreadable">Не удалось прочитать конфигурацию контейнера (возможно, она находится вне %1$s)</string>
+    <string name="droidspaces_config_save_failed">Не удалось сохранить конфигурацию контейнера: %1$s</string>
+    <string name="droidspaces_no_answer">Droidspaces не ответил вовремя</string>
+
+    <!-- RootfsInstaller.kt -->
+    <string name="rootfs_chroot_install_failed">не удалось установить систему chroot</string>
+    <string name="rootfs_chroot_already_at">Система Linux уже установлена в %1$s</string>
+    <string name="rootfs_installed_at">Установлено в %1$s</string>
+    <string name="rootfs_couldnt_make_executable">не удалось сделать %1$s исполняемым</string>
+    <string name="rootfs_extract_failed">распаковка не удалась (%1$d): %2$s</string>
+    <string name="rootfs_ptrace_refused">Этот телефон не позволяет Tessera трассировать собственные процессы (ptrace), а режиму PRoot это нужно, чтобы вообще что-либо запускать. Некоторые системы блокируют это для каждого приложения отдельно: в GrapheneOS включите «Native code debugging» (отладку нативного кода) для Tessera в сведениях о приложении (Android мог также показать уведомление, ведущее туда), затем попробуйте ещё раз. В режиме chroot с root-правами это не нужно.</string>
+    <string name="rootfs_not_removing_foreign">Не удаляем %1$s: это не папка Tessera.</string>
+    <string name="rootfs_nothing_removed_mounted">Ничего не удалено: %1$s всё ещё смонтирован. Перезапустите телефон и попробуйте снова.</string>
+    <string name="rootfs_couldnt_remove_all">Не удалось удалить всё из %1$s.</string>
+    <string name="rootfs_removed">Удалено: %1$s</string>
+    <string name="rootfs_root_refused">В root-доступе отказано.</string>
+    <string name="rootfs_remove_start_failed">Не удалось запустить удаление.</string>
+
+    <!-- Flatpak.kt -->
+    <string name="flatpak_ready">Flathub готов</string>
+    <string name="flatpak_not_flathub_id">%1$s — не идентификатор Flathub</string>
+    <string name="flatpak_not_bundle_id">%1$s — не идентификатор приложения Flatpak</string>
+    <string name="flatpak_bwrap_heredoc">в заглушке не должно быть конца heredoc</string>
+    <string name="flatpak_not_updated_all">не удалось обновить: %1$s</string>
+    <string name="flatpak_not_updated_one">не удалось обновить %1$s</string>
+    <string name="flatpak_damaged_runtime">его среда выполнения %1$s %2$s повреждена: программы, которые ей нужны, отсутствуют. Удалите все приложения, которые используют эту среду выполнения, а затем установите их заново.</string>
+
+    <!-- LinuxBackup.kt -->
+    <string name="linuxbackup_refusal_not_backup">Этот файл — не резервная копия системы Linux режима PRoot. У каждого движка своя система и свои резервные копии.</string>
+    <string name="linuxbackup_refusal_wrong_engine">Эта резервная копия сделана не с системы Linux режима PRoot.</string>
+    <string name="linuxbackup_refusal_abi">Эта резервная копия сделана на телефоне с процессором другой архитектуры (%1$s); её программы не смогут работать на этом.</string>
+    <string name="linuxbackup_refusal_wrong_path">Эта резервная копия сделана там, где файлы Tessera лежали в %1$s; здесь они находятся в %2$s, а ссылки внутри неё указывают на старое место. Восстановить её можно только в том же профиле пользователя.</string>
+    <string name="linuxbackup_backing_up">Создание резервной копии</string>
+    <string name="linuxbackup_step_failed">%1$s не удалось: %2$s</string>
+    <string name="linuxbackup_unpack_failed">Не удалось распаковать резервную копию: %1$s</string>
+    <string name="linuxbackup_restore_failed">Восстановление не удалось</string>
+    <string name="linuxbackup_restore_still_there">Система Linux уже установлена. Сначала удалите её (вкладка «Настройка»), затем восстановите.</string>
+    <string name="linuxbackup_restore_unpack_failed">Не удалось распаковать резервную копию.</string>
+    <string name="linuxbackup_restore_wrong_engine">Этот файл — не резервная копия системы Linux режима chroot. У каждого движка своя.</string>
+    <string name="linuxbackup_restored">Восстановлено</string>
+    <string name="linuxbackup_root_refused">В root-доступе отказано.</string>
+    <string name="linuxbackup_restore_start_failed">Не удалось запустить восстановление.</string>
+    <string name="linuxbackup_tar_ended_with">tar завершился с кодом %1$d</string>
+    <plurals name="linuxbackup_and_more">
+        <item quantity="one">(и ещё %1$d ошибка)</item>
+        <item quantity="few">(и ещё %1$d ошибки)</item>
+        <item quantity="many">(и ещё %1$d ошибок)</item>
+        <item quantity="other">(и ещё %1$d ошибки)</item>
+    </plurals>
+    <string name="linuxbackup_couldnt_clear">Не удалось очистить %1$s</string>
+</resources>

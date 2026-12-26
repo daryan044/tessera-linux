@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppSheet.kt -->
+    <string name="appsheet_updating">Обновляется, см. «Установки»</string>
+    <string name="appsheet_checking_updates">Проверка обновлений…</string>
+    <string name="appsheet_update_available">Доступно обновление</string>
+    <string name="appsheet_install_app">Установить %1$s</string>
+    <string name="appsheet_open_app">Открыть %1$s</string>
+    <string name="appsheet_install_flatpak">Устанавливает %1$s из Flathub в системе Linux этого движка в фоне; следите в «Установках».</string>
+    <string name="appsheet_install_packages">Устанавливает %1$s с помощью apt в фоне; следите в «Установках».</string>
+    <string name="appsheet_gpu_title">Аппаратное ускорение (GPU)</string>
+    <string name="appsheet_gpu_on">Рисует на GPU телефона</string>
+    <string name="appsheet_gpu_off">Рисует программно</string>
+    <string name="appsheet_permissions">Разрешения</string>
+    <string name="appsheet_permissions_summary">Что режим %1$s может обеспечить для этого приложения. Потяните вверх, чтобы увидеть все</string>
+    <string name="appsheet_show_in_tabs">Показывать во вкладках</string>
+    <string name="appsheet_enforced">Обеспечивается</string>
+    <string name="appsheet_best_effort">По мере возможности</string>
+    <string name="appsheet_not_enforced">Не обеспечивается</string>
+    <string name="appsheet_desktop_running_title">Запущен</string>
+    <string name="appsheet_desktop_movable_title">Окна можно перетаскивать</string>
+    <string name="appsheet_desktop_running_body">Повторное открытие вернёт вас к нему с окнами в том виде, как вы их оставили.</string>
+    <string name="appsheet_desktop_movable_body">Перетаскивайте окна за верхнюю панель, а к краю — чтобы занять половину экрана. Приложения, открытые из меню приложений этого рабочего стола, запускаются внутри него с разрешениями ниже.</string>
+
+    <!-- HomeCustomize.kt -->
+    <string name="homecust_home_settings">Настройки главного экрана</string>
+    <string name="homecust_drag_icons">Перетащите значки на места</string>
+    <string name="homecust_add_widget">Добавить виджет</string>
+    <string name="homecust_grid">Сетка</string>
+    <string name="homecust_grid_fit">По ширине экрана</string>
+    <string name="homecust_grid_across">%1$d в ряд</string>
+    <string name="homecust_icon_size">Размер значков</string>
+    <string name="homecust_show_names">Показывать названия</string>
+    <string name="homecust_icon_shape">Форма значков</string>
+    <string name="homecust_shape_mixed">Смешанная</string>
+    <string name="homecust_shape_note">У приложений со своей формой она сохраняется. Удерживайте приложение и выберите «Цвет и форма значка».</string>
+    <string name="homecust_sort_by">Сортировка</string>
+    <string name="homecust_sort_note">Закреплённые приложения всегда первые. «Ваш порядок» — это то, что вы перетаскиваете; он свой для каждой вкладки.</string>
+    <string name="homecust_forget_order">Сбросить мой порядок</string>
+    <string name="homecust_hidden_apps">Скрытые приложения</string>
+    <string name="homecust_hidden_none">Нет. Удерживайте приложение и выберите «Скрыть»; поиск всё равно его найдёт.</string>
+    <string name="homecust_show">Показать</string>
+    <string name="homecust_shape_description">Форма %1$s</string>
+    <string name="homecust_chosen">Выбрано</string>
+    <string name="homecust_icon">Значок</string>
+    <string name="homecust_color">Цвет</string>
+    <string name="homecust_color_description">Цвет %1$d</string>
+    <string name="homecust_use_theme_color">Цвет темы</string>
+    <string name="homecust_shape">Форма</string>
+    <string name="homecust_same_as_home">Как на главном экране</string>
+
+    <!-- HomeWidgets.kt -->
+    <string name="homewidgets_make_smaller">Сделать меньше</string>
+    <string name="homewidgets_make_wider">Сделать шире</string>
+    <string name="homewidgets_remove">Удалить виджет</string>
+    <string name="homewidgets_not_installed">Не установлено</string>
+    <string name="homewidgets_tap_to_run">Нажмите, чтобы запустить</string>
+    <string name="homewidgets_tap_to_open">Нажмите, чтобы открыть</string>
+    <string name="homewidgets_nothing_running">Ничего не запущено</string>
+    <plurals name="homewidgets_running_count">
+        <item quantity="one">Запущено %1$d приложение</item>
+        <item quantity="few">Запущено %1$d приложения</item>
+        <item quantity="many">Запущено %1$d приложений</item>
+        <item quantity="other">Запущено %1$d приложения</item>
+    </plurals>
+    <string name="homewidgets_open_hint">Откройте Linux-приложение, и оно появится здесь</string>
+    <string name="homewidgets_memory">Память</string>
+    <string name="homewidgets_storage">Хранилище</string>
+    <string name="homewidgets_percent">%1$d%%</string>
+    <string name="homewidgets_no_shortcuts">Ярлыков пока нет. Сначала создайте ярлык на вкладке «Ярлыки».</string>
+    <string name="homewidgets_no_apps">Приложений пока нет. Найти их можно в Магазине.</string>
+    <string name="homewidgets_widgets">Виджеты</string>
+    <string name="homewidgets_which_shortcut">Какой ярлык?</string>
+    <string name="homewidgets_which_app">Какое приложение?</string>
+    <string name="homewidgets_add_to_tab">Добавить в «%1$s»</string>
+    <string name="homewidgets_add_to_home">Добавить на главный экран телефона</string>
+    <string name="homewidgets_pin_unavailable">Этот главный экран не принимает виджеты приложений. Удерживайте его и поищите «Виджеты» — виджеты Tessera будут там.</string>
+
+    <!-- SideMenu.kt -->
+    <string name="sidemenu_update_title">Вышла Tessera %1$s</string>
+    <string name="sidemenu_update_detail">Что нового и как получить</string>
+    <string name="sidemenu_open">Открыть</string>
+    <string name="sidemenu_terminal">Терминал</string>
+    <string name="sidemenu_terminal_detail">Командная строка Linux</string>
+    <string name="sidemenu_root_shell">Root-оболочка</string>
+    <string name="sidemenu_root_shell_detail">Для apt и изменений в системе</string>
+    <string name="sidemenu_trackpad">Тачпад для ПК</string>
+    <string name="sidemenu_trackpad_detail">Используйте телефон как мышь и клавиатуру компьютера</string>
+    <string name="sidemenu_install">Установка приложений</string>
+    <string name="sidemenu_install_file">Установить из файла</string>
+    <string name="sidemenu_install_file_detail">Скачанный .deb, .flatpak или AppImage</string>
+    <string name="sidemenu_installs">Установки</string>
+    <plurals name="sidemenu_installs_active">
+        <item quantity="one">Сейчас идёт %1$d установка</item>
+        <item quantity="few">Сейчас идут %1$d установки</item>
+        <item quantity="many">Сейчас идут %1$d установок</item>
+        <item quantity="other">Сейчас идут %1$d установки</item>
+    </plurals>
+    <string name="sidemenu_installs_detail">Что устанавливалось и удалялось, с выводом команд</string>
+    <string name="sidemenu_settings">Настройки</string>
+    <string name="sidemenu_settings_detail">Внешний вид, экран, касания, магазин, системные файлы</string>
+    <string name="sidemenu_copy_diagnostics">Скопировать диагностику</string>
+    <string name="sidemenu_copy_diagnostics_detail">Для сообщения о проблеме: вставьте туда, где просите помощи</string>
+    <string name="sidemenu_about">О приложении</string>
+    <string name="sidemenu_about_detail">Версия, автор и лицензии</string>
+    <string name="sidemenu_linux_ready">Linux готов</string>
+    <string name="sidemenu_nothing_running">Ничего не запущено</string>
+    <plurals name="sidemenu_running_count">
+        <item quantity="one">Запущено %1$d приложение</item>
+        <item quantity="few">Запущено %1$d приложения</item>
+        <item quantity="many">Запущено %1$d приложений</item>
+        <item quantity="other">Запущено %1$d приложения</item>
+    </plurals>
+</resources>

@@ -87,7 +87,7 @@ class UpdateChecker(private val context: Context, private val scope: CoroutineSc
         if (!force && (!s.enabled || System.currentTimeMillis() - s.checkedAt < INTERVAL_MS)) return
         _state.value = s.copy(checking = true, error = null)
         scope.launch(Dispatchers.IO) {
-            val result = runCatching { Updates.parse(fetch()) ?: error("GitHub's answer named no release") }
+            val result = runCatching { Updates.parse(fetch()) ?: error(AppStrings.get(R.string.updates_no_release)) }
             result.onSuccess { release ->
                 prefs.edit()
                     .putString(KEY_LATEST, json.encodeToString(Release.serializer(), release))
@@ -109,7 +109,7 @@ class UpdateChecker(private val context: Context, private val scope: CoroutineSc
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             // GitHub's API turns away requests without one; nothing here names the phone or the user.
             conn.setRequestProperty("User-Agent", "Tessera")
-            if (conn.responseCode != 200) error("GitHub answered ${conn.responseCode}")
+            if (conn.responseCode != 200) error(AppStrings.get(R.string.updates_http_error, conn.responseCode))
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
             conn.disconnect()

@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -72,6 +73,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +85,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import com.daryan.tessera.BackendMode
 import com.daryan.tessera.LauncherViewModel
+import com.daryan.tessera.R
 import com.daryan.tessera.TerminalActivity
 import com.daryan.tessera.container.ConfigFile
 import com.daryan.tessera.store.CatalogState
@@ -95,13 +99,19 @@ import kotlinx.coroutines.launch
 /** What's waiting on the user: [app] should open [args], and session [sessionId] already runs it. */
 private class AlreadyOpen(val app: PermissionManifest, val args: List<String>, val sessionId: String)
 
-enum class Destination(val label: String, val title: String, val icon: ImageVector) {
-    Apps("Apps", "Linux", LauncherIcons.Apps),
-    Files("Files", "Files", LauncherIcons.Folder),
-    Store("Store", "Store", LauncherIcons.Store),
-    Sessions("Sessions", "Sessions", LauncherIcons.Terminal),
-    Setup("Setup", "Setup", Icons.Rounded.Settings),
+enum class Destination(@StringRes val labelRes: Int, @StringRes val titleRes: Int, val icon: ImageVector) {
+    Apps(R.string.launcher_dest_apps, R.string.launcher_dest_linux, LauncherIcons.Apps),
+    Files(R.string.launcher_dest_files, R.string.launcher_dest_files, LauncherIcons.Folder),
+    Store(R.string.launcher_dest_store, R.string.launcher_dest_store, LauncherIcons.Store),
+    Sessions(R.string.launcher_dest_sessions, R.string.launcher_dest_sessions, LauncherIcons.Terminal),
+    Setup(R.string.launcher_dest_setup, R.string.launcher_dest_setup, Icons.Rounded.Settings),
 }
+
+val Destination.label: String
+    @Composable get() = stringResource(labelRes)
+
+val Destination.title: String
+    @Composable get() = stringResource(titleRes)
 
 @Composable
 fun LauncherApp(vm: LauncherViewModel = viewModel()) {
@@ -254,7 +264,11 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     // Once what an app was missing is installed: open it again from here.
     LaunchedEffect(Unit) {
         vm.reopen.collect { app ->
-            val r = snackbar.showSnackbar("${app.name} has what it was missing now", actionLabel = "Open", duration = SnackbarDuration.Long)
+            val r = snackbar.showSnackbar(
+                context.getString(R.string.launcher_reopen_ready, app.name),
+                actionLabel = context.getString(R.string.action_open),
+                duration = SnackbarDuration.Long,
+            )
             if (r == SnackbarResult.ActionPerformed) startApp(app)
         }
     }
@@ -292,7 +306,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         if (status == null || apps.isEmpty()) return@LaunchedEffect
         vm.launchRequests.value = null
         val app = apps.firstOrNull { it.id == id }
-        if (app != null) startApp(app) else snackbar.showSnackbar("That app isn't installed anymore")
+        if (app != null) startApp(app) else snackbar.showSnackbar(context.getString(R.string.launcher_app_gone))
     }
 
     // A screen of its own, like the trackpad a cast gets: it drives a PC, not anything in here.
@@ -312,7 +326,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val blocker = vm.blocker(status, mode)
     val installMissing: (PermissionManifest, com.daryan.tessera.store.Missing) -> Unit = { app, missing ->
         val ok = vm.installMissing(app, missing)
-        scope.launch { snackbar.showSnackbar(if (ok) "Looking for ${missing.label}; follow it under Installs" else blocker ?: "Linux isn't ready yet") }
+        scope.launch { snackbar.showSnackbar(if (ok) context.getString(R.string.launcher_looking_missing, missing.label) else blocker ?: context.getString(R.string.launcher_linux_not_ready)) }
     }
     val running = sessions.count { it.exitCode == null }
     val config = LocalConfiguration.current
@@ -326,7 +340,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         showSettings = false
         destination = Destination.Files
         filesUi.goTo = com.daryan.tessera.files.FileBrowser.DOWNLOADS
-        scope.launch { snackbar.showSnackbar("Tap a .deb, .flatpak or AppImage file to install it", duration = SnackbarDuration.Long) }
+        scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_install_file_hint), duration = SnackbarDuration.Long) }
     }
     ModalNavigationDrawer(
         modifier = Modifier
@@ -357,7 +371,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             fun closing(action: () -> Unit): () -> Unit = { scope.launch { drawerState.close() }; action() }
             fun launchById(id: String) {
                 val app = apps.firstOrNull { it.id == id }
-                if (app != null) startApp(app) else scope.launch { snackbar.showSnackbar("That app isn't installed") }
+                if (app != null) startApp(app) else scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_app_not_installed)) }
             }
             Box(Modifier.onGloballyPositioned { menuBox = it }) {
                 SideMenu(
@@ -379,8 +393,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             scope.launch {
                                 val report = vm.diagnosticsReport()
                                 context.getSystemService(android.content.ClipboardManager::class.java)
-                                    .setPrimaryClip(android.content.ClipData.newPlainText("Tessera diagnostics", report))
-                                snackbar.showSnackbar("Diagnostics copied, ready to paste")
+                                    .setPrimaryClip(android.content.ClipData.newPlainText(context.getString(R.string.launcher_diagnostics_clip_label), report))
+                                snackbar.showSnackbar(context.getString(R.string.launcher_diagnostics_copied))
                             }
                         },
                         settings = closing { showSettings = true },
@@ -423,18 +437,22 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                 val subtitle = @Composable {
                     Text(
                         when (destination) {
-                            Destination.Apps -> "${mode.label} · ${apps.size} apps"
+                            Destination.Apps -> pluralStringResource(R.plurals.launcher_apps_subtitle, apps.size, mode.label, apps.size)
                             Destination.Files -> ""
-                            Destination.Store -> ((if (storeSource == StoreSource.FLATHUB) flathubCatalog else catalog) as? CatalogState.Ready)
-                                ?.let { "${it.apps.size} apps from ${storeSource.label}" } ?: "Apps from ${storeSource.label}"
-                            Destination.Sessions -> if (running == 0) "Nothing running" else "$running running"
-                            Destination.Setup -> blocker ?: "Ready to launch apps"
+                            Destination.Store -> {
+                                val ready = (if (storeSource == StoreSource.FLATHUB) flathubCatalog else catalog) as? CatalogState.Ready
+                                if (ready != null) pluralStringResource(R.plurals.launcher_store_apps_from, ready.apps.size, ready.apps.size, storeSource.label)
+                                else stringResource(R.string.launcher_store_apps_from_source, storeSource.label)
+                            }
+                            Destination.Sessions -> if (running == 0) stringResource(R.string.launcher_nothing_running)
+                                else pluralStringResource(R.plurals.launcher_running_count, running, running)
+                            Destination.Setup -> blocker ?: stringResource(R.string.launcher_ready_to_launch)
                         },
                     )
                 }
                 val menuButton = @Composable {
                     IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                        Icon(Icons.Rounded.Menu, "Configuration")
+                        Icon(Icons.Rounded.Menu, stringResource(R.string.launcher_menu))
                     }
                 }
                 val barColors = TopAppBarDefaults.topAppBarColors(
@@ -451,13 +469,13 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     }
                     // What sessions printed, moved off their cards.
                     if (destination == Destination.Sessions) {
-                        IconButton(onClick = { showLogs = true }) { Icon(LauncherIcons.Terminal, "Logs") }
+                        IconButton(onClick = { showLogs = true }) { Icon(LauncherIcons.Terminal, stringResource(R.string.launcher_logs)) }
                     }
                     if (destination == Destination.Store) {
                         val active = queue.count { it.active }
                         IconButton(onClick = { showQueue = true }) {
                             BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
-                                Icon(LauncherIcons.History, "Recent installs")
+                                Icon(LauncherIcons.History, stringResource(R.string.launcher_recent_installs))
                             }
                         }
                     }
@@ -549,14 +567,14 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             // Just the icon: the packages it needed may serve other things.
                             vm.deleteShortcut(app)
                             scope.launch {
-                                val undo = snackbar.showSnackbar("Deleted ${app.name}", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                                val undo = snackbar.showSnackbar(context.getString(R.string.launcher_shortcut_deleted, app.name), actionLabel = context.getString(R.string.launcher_undo), duration = SnackbarDuration.Short)
                                 if (undo == SnackbarResult.ActionPerformed) vm.saveShortcut(shortcut)
                             }
                         // Flathub apps have no Debian packages, and were turned away here as part of the system.
                         } else if (app.packages.isEmpty() && app.flatpak == null && !SystemApps.isSystemApp(app) &&
                             !com.daryan.tessera.container.AppImages.isAppImage(app)
                         ) {
-                            scope.launch { snackbar.showSnackbar("${app.name} is part of the Linux system and can't be uninstalled") }
+                            scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_system_app_cant_uninstall, app.name)) }
                         } else {
                             uninstallApp = app
                         }
@@ -574,7 +592,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     onHide = { app ->
                         vm.homeLayout.setHidden(app.id, true)
                         scope.launch {
-                            val undo = snackbar.showSnackbar("${app.name} is hidden", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                            val undo = snackbar.showSnackbar(context.getString(R.string.launcher_app_hidden, app.name), actionLabel = context.getString(R.string.launcher_undo), duration = SnackbarDuration.Short)
                             if (undo == SnackbarResult.ActionPerformed) vm.homeLayout.setHidden(app.id, false)
                         }
                     },
@@ -606,7 +624,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     flathubReady = flathubReady,
                     flathubSetup = vm.flathubSetupJob(queue),
                     onSetUpFlathub = {
-                        if (!vm.setupFlathub()) scope.launch { snackbar.showSnackbar(blocker ?: "Linux isn't ready yet") }
+                        if (!vm.setupFlathub()) scope.launch { snackbar.showSnackbar(blocker ?: context.getString(R.string.launcher_linux_not_ready)) }
                     },
                     padding = padding,
                     loadIcon = vm::loadStoreIcon,
@@ -653,8 +671,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         scope.launch {
                             val report = vm.diagnosticsReport()
                             context.getSystemService(android.content.ClipboardManager::class.java)
-                                .setPrimaryClip(android.content.ClipData.newPlainText("Tessera diagnostics", report))
-                            snackbar.showSnackbar("Diagnostics copied, ready to paste")
+                                .setPrimaryClip(android.content.ClipData.newPlainText(context.getString(R.string.launcher_diagnostics_clip_label), report))
+                            snackbar.showSnackbar(context.getString(R.string.launcher_diagnostics_copied))
                         }
                     },
                     onShowIntro = { vm.setIntroSeen(false) },
@@ -686,9 +704,9 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         SettingsScreen(
             filesUnavailable = when {
                 store != null -> null
-                mode == BackendMode.CHROOT -> "Root access is needed to edit the chroot container"
-                mode == BackendMode.DROIDSPACES -> "Pick a Droidspaces container in Setup to edit its files"
-                else -> "Install Linux in Setup to edit its files"
+                mode == BackendMode.CHROOT -> stringResource(R.string.launcher_files_unavailable_chroot)
+                mode == BackendMode.DROIDSPACES -> stringResource(R.string.launcher_files_unavailable_droidspaces)
+                else -> stringResource(R.string.launcher_files_unavailable_install)
             },
             onOpenFile = { openConfig = it },
             customTabs = customTabs,
@@ -744,8 +762,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     openStoreApp = null
                     scope.launch {
                         snackbar.showSnackbar(
-                            if (first) "${app.name} added to installs. The first Flathub app brings its runtimes too, so it takes longer"
-                            else "${app.name} added to installs",
+                            if (first) context.getString(R.string.launcher_added_to_installs_first_flathub, app.name)
+                            else context.getString(R.string.launcher_added_to_installs, app.name),
                         )
                     }
                 }
@@ -754,7 +772,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onUninstall = {
                 if (vm.storeUninstall(app)) {
                     openStoreApp = null
-                    scope.launch { snackbar.showSnackbar("Removing ${app.name}") }
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_removing_app, app.name)) }
                 }
             },
             onDismiss = { openStoreApp = null },
@@ -813,17 +831,13 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         AlertDialog(
             onDismissRequest = vm::dismissMissingPrompt,
             icon = { AppGlyph(prompt.app, 28.dp, MaterialTheme.colorScheme.onSurface) },
-            title = { Text("${prompt.app.name} needs ${prompt.missing.label}") },
+            title = { Text(stringResource(R.string.launcher_needs_missing, prompt.app.name, prompt.missing.label)) },
             text = {
-                Text(
-                    "It stopped because Linux doesn't have ${prompt.missing.label}. Tessera can look up which Debian package " +
-                        "has it and install it, in the background under Installs. The first time, that downloads Debian's " +
-                        "lists of every package's files, a few tens of MB.",
-                )
+                Text(stringResource(R.string.launcher_missing_prompt_body, prompt.missing.label))
             },
-            confirmButton = { TextButton(onClick = { installMissing(prompt.app, prompt.missing) }) { Text("Find and install") } },
+            confirmButton = { TextButton(onClick = { installMissing(prompt.app, prompt.missing) }) { Text(stringResource(R.string.launcher_find_and_install)) } },
             dismissButton = {
-                TextButton(onClick = { vm.dismissMissingPrompt(); logSession = prompt.sessionId }) { Text("Show log") }
+                TextButton(onClick = { vm.dismissMissingPrompt(); logSession = prompt.sessionId }) { Text(stringResource(R.string.launcher_show_log)) }
             },
         )
     }
@@ -832,16 +846,14 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         AlertDialog(
             onDismissRequest = { uninstallApp = null },
             icon = { AppGlyph(app, 28.dp, MaterialTheme.colorScheme.onSurface) },
-            title = { Text("Uninstall ${app.name}?") },
+            title = { Text(stringResource(R.string.launcher_uninstall_title, app.name)) },
             text = {
-                Text(
-                    "Removes ${
-                        app.flatpak?.let { "${it.app} and the runtimes only it used" }
-                            ?: com.daryan.tessera.container.AppImages.dirOf(app)?.let { "the unpacked AppImage ($it)" }
-                            ?: app.packages.joinToString()
-                    } from Linux. " +
-                        "Its settings in your home folder stay, in case you install it again.",
-                )
+                val flatpak = app.flatpak
+                val appImage = com.daryan.tessera.container.AppImages.dirOf(app)
+                val what = if (flatpak != null) stringResource(R.string.launcher_uninstall_flatpak_part, flatpak.app)
+                    else if (appImage != null) stringResource(R.string.launcher_uninstall_appimage_part, appImage)
+                    else app.packages.joinToString()
+                Text(stringResource(R.string.launcher_uninstall_body, what))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -849,16 +861,16 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         // Its package is looked up from dpkg first.
                         scope.launch {
                             val queued = vm.uninstallSystemApp(app)
-                            snackbar.showSnackbar(if (queued) "Removing ${app.name}" else "Couldn't tell which package ${app.name} came from")
+                            snackbar.showSnackbar(if (queued) context.getString(R.string.launcher_removing_app, app.name) else context.getString(R.string.launcher_uninstall_unknown_package, app.name))
                         }
                         uninstallApp = null
                         return@TextButton
                     } else vm.uninstall(app)
                     uninstallApp = null
-                    scope.launch { snackbar.showSnackbar(if (ok) "Removing ${app.name}" else "Install Linux first") }
-                }) { Text("Uninstall") }
+                    scope.launch { snackbar.showSnackbar(if (ok) context.getString(R.string.launcher_removing_app, app.name) else context.getString(R.string.launcher_install_linux_first)) }
+                }) { Text(stringResource(R.string.launcher_uninstall)) }
             },
-            dismissButton = { TextButton(onClick = { uninstallApp = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { uninstallApp = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 
@@ -963,20 +975,20 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     alreadyOpen?.let { open ->
         AlertDialog(
             onDismissRequest = { alreadyOpen = null },
-            title = { Text("${open.app.name} is already open") },
-            text = { Text("Close it and open this instead? Unsaved work in it will be lost. Some apps can run a second copy, but others, like Firefox, can't.") },
+            title = { Text(stringResource(R.string.launcher_already_open_title, open.app.name)) },
+            text = { Text(stringResource(R.string.launcher_already_open_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     alreadyOpen = null
                     vm.sessions.restart(open.sessionId, null) { startWith(open.app, open.args) }
-                }) { Text("Close it and open this") }
+                }) { Text(stringResource(R.string.launcher_close_and_open)) }
             },
             dismissButton = {
-                TextButton(onClick = { alreadyOpen = null }) { Text("Cancel") }
+                TextButton(onClick = { alreadyOpen = null }) { Text(stringResource(R.string.action_cancel)) }
                 TextButton(onClick = {
                     alreadyOpen = null
                     startWith(open.app, open.args)
-                }) { Text("Open another copy") }
+                }) { Text(stringResource(R.string.launcher_open_another_copy)) }
             },
         )
     }
@@ -1039,7 +1051,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             ConfigEditor(
                 editorFile(e), store, engine = mode.label,
                 onClose = { filesUi.editing = null; vm.files.reload() },
-                savedMessage = "Saved",
+                savedMessage = stringResource(R.string.launcher_saved),
             )
         }
     } }
@@ -1069,7 +1081,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onInstall = {
                 if (vm.install(app)) {
                     openApp = null
-                    scope.launch { snackbar.showSnackbar("${app.name} added to installs") }
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_added_to_installs, app.name)) }
                 }
             },
             // Only if it's still this app's sheet that's open.
@@ -1082,7 +1094,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             extras = if (app.desktop) ({ DesktopSheetNotes(running = sessions.any { it.app.id == app.id && it.running }) }) else null,
             updateAvailable = flatpakId?.let { id -> if (appUpdates.checking) null else id in appUpdates.flathub } ?: false,
             updating = flatpakId != null && queue.any { it.active && vm.flathubJobKey(flatpakId) in it.packages },
-            onUpdate = { if (vm.updateFlathubApp(app)) scope.launch { snackbar.showSnackbar("${app.name} update added to installs") } },
+            onUpdate = { if (vm.updateFlathubApp(app)) scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_update_added_to_installs, app.name)) } },
         )
     } }
 
@@ -1090,13 +1102,13 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { addingTab = false },
-            title = { Text("New tab") },
+            title = { Text(stringResource(R.string.launcher_new_tab)) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(24) },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.launcher_tab_name)) },
                 )
             },
             confirmButton = {
@@ -1104,24 +1116,24 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     vm.tabStore.add(name)
                     addingTab = false
                     scope.launch { pagerState.animateScrollToPage(tabs.size) }
-                }) { Text("Create") }
+                }) { Text(stringResource(R.string.launcher_create)) }
             },
-            dismissButton = { TextButton(onClick = { addingTab = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { addingTab = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 
     removingTab?.let { tab ->
         AlertDialog(
             onDismissRequest = { removingTab = null },
-            title = { Text("Remove “$tab”?") },
-            text = { Text("The apps stay installed; only the tab goes away.") },
+            title = { Text(stringResource(R.string.launcher_remove_tab_title, tab)) },
+            text = { Text(stringResource(R.string.launcher_remove_tab_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.tabStore.remove(tab)
                     removingTab = null
-                }) { Text("Remove") }
+                }) { Text(stringResource(R.string.action_remove)) }
             },
-            dismissButton = { TextButton(onClick = { removingTab = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { removingTab = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

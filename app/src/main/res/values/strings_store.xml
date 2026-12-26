@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_category_all">All</string>
+    <string name="store_category_internet">Internet</string>
+    <string name="store_category_office">Office</string>
+    <string name="store_category_graphics">Graphics</string>
+    <string name="store_category_media">Media</string>
+    <string name="store_category_development">Development</string>
+    <string name="store_category_games">Games</string>
+    <string name="store_category_education">Education</string>
+    <string name="store_category_science">Science</string>
+    <string name="store_category_utilities">Utilities</string>
+    <string name="store_category_system">System</string>
+
+    <plurals name="store_apps_from">
+        <item quantity="one">%1$d app from %2$s</item>
+        <item quantity="other">%1$d apps from %2$s</item>
+    </plurals>
+
+    <string name="store_debian_first_load">First time only: about 20 MB of app listings and icons from Debian.</string>
+    <string name="store_flathub_first_load">First time only: about 10 MB of app listings from Flathub. Icons come as you scroll.</string>
+    <string name="store_load_failed_title">Couldn\'t load the store</string>
+    <string name="store_command_line_hint">Prefer the command line? Open Root shell or Terminal from your apps and install the usual Linux way: apt install, wget or curl a .deb or an AppImage, pip, and so on. Apps that add a menu entry show up in your apps.</string>
+    <string name="store_install_from_file">Install from a file (.deb, .flatpak, AppImage)</string>
+    <string name="store_clear_search">Clear</string>
+    <string name="store_installed">Installed</string>
+    <string name="store_search_apps">Search apps</string>
+
+    <string name="store_flathub_title">Apps from Flathub</string>
+    <string name="store_flathub_body">Optional. Flathub has apps Debian doesn\'t, often in newer versions, built by their makers. Setting it up installs flatpak in this Linux system and adds Flathub; it\'s done once per system.</string>
+    <string name="store_flathub_bullet_arm64">Only apps built for this phone\'s processor (arm64) are listed.</string>
+    <string name="store_flathub_bullet_runtimes">Apps share runtimes; the first app on a runtime downloads it too, often 0.5 to 2 GB.</string>
+    <string name="store_flathub_bullet_sandbox">Tessera starts the apps itself, with the permissions you give them here, instead of Flatpak\'s sandbox, which Android can\'t run.</string>
+    <string name="store_flathub_setup_failed">Setup failed: %1$s</string>
+    <string name="store_setup_flathub">Set up Flathub</string>
+
+    <string name="store_flathub_install_note">Installs %1$s from Flathub with flatpak, with the runtime it needs, then adds it to your apps.</string>
+    <string name="store_flathub_first_install_note">As the first Flathub app here, it also downloads the runtimes Flathub apps share, often several hundred MB, so it takes longer. Apps after it that use the same runtimes install faster.</string>
+    <string name="store_debian_install_note">Installs %1$s from Debian %2$s with apt, in a terminal you can watch, then adds it to your apps.</string>
+    <string name="store_uninstall">Uninstall</string>
+    <string name="store_screenshot">Screenshot</string>
+    <string name="store_about">About</string>
+    <string name="store_flathub_meta">Flathub · %1$s</string>
+    <string name="store_debian_meta">Package %1$s · Debian %2$s</string>
+
+    <string name="installs_title">Installs</string>
+    <string name="installs_clear_finished">Clear finished</string>
+    <string name="installs_install_file">Install a file</string>
+    <string name="installs_empty_title">No installs</string>
+    <string name="installs_empty_body">Apps you install or remove wait here, one after another, and stay listed until you clear them. Install a file (top right) takes you to your downloads, for a .deb, a .flatpak or an AppImage.</string>
+    <string name="installs_section_now">Now</string>
+    <string name="installs_section_waiting">Waiting</string>
+    <string name="installs_section_finished">Finished</string>
+
+    <string name="installs_updates_title">Updates</string>
+    <string name="installs_updates_linux_only">Linux\'s own programs are updated with apt, which says what it changed when it\'s done.</string>
+    <string name="installs_updates_checking">Asking Flathub…</string>
+    <string name="installs_updates_newer">Newer versions on Flathub: %1$s</string>
+    <plurals name="installs_updates_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <string name="installs_updates_failed">Couldn\'t reach Flathub. Check again when you\'re online.</string>
+    <string name="installs_updates_not_checked">Flathub apps are checked for newer versions when you come here.</string>
+    <string name="installs_updates_current">Flathub apps are up to date, as of %1$s.</string>
+    <string name="installs_update_all">Update all</string>
+    <string name="installs_check_now">Check now</string>
+    <string name="installs_update_linux">Update Linux</string>
+
+    <string name="installs_remove_job">Remove %1$s</string>
+    <string name="installs_log_not_started">Not started yet.</string>
+    <string name="installs_log_no_output">No output yet.</string>
+    <string name="installs_clip_label">%1$s log</string>
+    <string name="installs_log_failed_hint">The last lines usually say why.</string>
+
+    <string name="installqueue_status_waiting">Waiting</string>
+    <string name="installqueue_status_installed">Installed</string>
+    <string name="installqueue_status_removed">Removed</string>
+    <string name="installqueue_status_failed">Failed: %1$s</string>
+    <string name="installqueue_verb_installing">Installing %1$s</string>
+    <string name="installqueue_verb_removing">Removing %1$s</string>
+    <string name="installqueue_content_desc">Install queue</string>
+    <string name="installqueue_more_count">+%1$d</string>
+</resources>

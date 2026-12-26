@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HomeLayout.kt -->
+    <string name="homesort_default">Default</string>
+    <string name="homesort_name">A to Z</string>
+    <string name="homesort_name_reversed">Z to A</string>
+    <string name="homesort_recent">Recently used</string>
+    <string name="homesort_category">Category</string>
+    <string name="homesort_manual">Your order</string>
+
+    <string name="homeiconsize_small">Small</string>
+    <string name="homeiconsize_medium">Medium</string>
+    <string name="homeiconsize_large">Large</string>
+
+    <string name="widgetkind_app">App</string>
+    <string name="widgetkind_app_description">Start one app</string>
+    <string name="widgetkind_running">Running apps</string>
+    <string name="widgetkind_running_description">What\'s open in Linux now</string>
+    <string name="widgetkind_stats">This phone</string>
+    <string name="widgetkind_stats_description">Memory, storage and running apps</string>
+    <string name="widgetkind_command">Quick command</string>
+    <string name="widgetkind_command_description">Run one of your shortcuts</string>
+
+    <!-- Appearance.kt -->
+    <string name="colormode_system">System</string>
+    <string name="colormode_light">Light</string>
+    <string name="colormode_dark">Dark</string>
+
+    <!-- X11Window.kt -->
+    <string name="x11win_display_not_ready">The app\'s display isn\'t ready yet</string>
+    <string name="x11win_cast_failed">Couldn\'t show the app on %1$s</string>
+    <string name="x11win_picture_failed">Couldn\'t use that picture</string>
+    <string name="x11win_new_folder">New folder</string>
+    <string name="x11win_dropped_file">Dropped file</string>
+
+    <string name="x11win_usb_in_use">Shared with this app</string>
+    <string name="x11win_usb_next_launch">Shared from the app\'s next start</string>
+    <string name="x11win_usb_not_shared">Not shared with this app</string>
+
+    <string name="x11win_touch_direct">Direct touch</string>
+    <string name="x11win_touch_direct_detail">Like a phone app: tap, swipe to scroll, pinch to zoom.</string>
+    <string name="x11win_touch_touchpad">Touchpad</string>
+    <string name="x11win_touch_touchpad_detail">The screen is a touchpad: move a pointer, tap to click, two fingers to scroll.</string>
+    <string name="x11win_touch_simulated">Touchscreen mouse</string>
+    <string name="x11win_touch_simulated_detail">Taps click where you touch, drag to drag. For apps without touch support.</string>
+
+    <string name="x11win_back_keyboard">Show the keyboard</string>
+    <string name="x11win_back_keyboard_detail">Opens the phone\'s keyboard; Back closes it again</string>
+    <string name="x11win_back_escape">Esc</string>
+    <string name="x11win_back_escape_detail">Closes menus, dialogs and popups in most apps</string>
+    <string name="x11win_back_browser">Back key</string>
+    <string name="x11win_back_browser_detail">A keyboard\'s Back key: goes back in browsers, file managers and Steam</string>
+
+    <string name="x11win_title_bars_small">Small</string>
+    <string name="x11win_title_bars_medium">Medium</string>
+    <string name="x11win_title_bars_large">Large</string>
+    <string name="x11win_title_bars_own">Your xfwm4 theme</string>
+</resources>

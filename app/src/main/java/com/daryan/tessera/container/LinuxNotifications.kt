@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.daryan.tessera.AppStrings
 import com.daryan.tessera.LauncherApplication
 import com.daryan.tessera.R
 import kotlinx.serialization.Serializable
@@ -75,8 +76,8 @@ class LinuxNotifier(private val context: Context) {
     init {
         if (Build.VERSION.SDK_INT >= 26) {
             val system = context.getSystemService(NotificationManager::class.java)
-            system.createNotificationChannel(NotificationChannel(CHANNEL, "Linux apps", NotificationManager.IMPORTANCE_DEFAULT))
-            system.createNotificationChannel(NotificationChannel(CHANNEL_URGENT, "Linux apps, urgent", NotificationManager.IMPORTANCE_HIGH))
+            system.createNotificationChannel(NotificationChannel(CHANNEL, AppStrings.get(R.string.linuxnotif_channel_apps), NotificationManager.IMPORTANCE_DEFAULT))
+            system.createNotificationChannel(NotificationChannel(CHANNEL_URGENT, AppStrings.get(R.string.linuxnotif_channel_urgent), NotificationManager.IMPORTANCE_HIGH))
         }
     }
 

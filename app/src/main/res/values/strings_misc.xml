@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- container/OciRegistry.kt -->
+    <string name="oci_unsupported_abi">unsupported ABI %1$s</string>
+    <string name="oci_too_many_redirects">too many redirects</string>
+    <string name="oci_redirect_no_location">redirect without Location</string>
+    <string name="oci_blob_failed_http">blob download failed: HTTP %1$d</string>
+    <string name="oci_download_corrupted">download corrupted: expected %1$s, got %2$s</string>
+    <string name="oci_move_failed">could not move %1$s into place</string>
+    <string name="oci_get_failed">GET %1$s: HTTP %2$d</string>
+    <string name="oci_no_platform_build">image has no linux/%1$s build</string>
+    <string name="oci_single_layer_expected">expected a single-layer image, got %1$d layers</string>
+    <string name="oci_unsupported_layer_type">unsupported layer type %1$s</string>
+
+    <!-- container/GpuDriver.kt -->
+    <string name="gpudriver_not_adreno">not an Adreno GPU (no %1$s)</string>
+    <string name="gpudriver_adreno_unknown">Adreno, model unknown</string>
+    <string name="gpudriver_unsupported_renderer">%1$s, which this build\'s GPU driver doesn\'t support yet</string>
+
+    <!-- container/AppImages.kt -->
+    <string name="appimages_invalid_slug">not a folder name for an AppImage: %1$s</string>
+    <string name="appimages_another_arch">another</string>
+
+    <!-- container/X11Server.kt -->
+    <string name="x11srv_no_display">session has no display</string>
+    <string name="x11srv_exited">X server exited (%1$d): %2$s</string>
+    <string name="x11srv_no_socket">X server didn\'t create %1$s within 5 s: %2$s</string>
+    <string name="x11srv_no_xkb">this build has no xkb data; run scripts/x11/build-native.sh</string>
+
+    <!-- container/HostDevices.kt -->
+    <string name="hostdev_usb_device">USB device</string>
+    <string name="hostdev_gpu">GPU</string>
+
+    <!-- container/PermissionManifest.kt -->
+    <string name="permmanifest_bad_id">id \'%1$s\' must match %2$s</string>
+    <string name="permmanifest_exec_empty">exec is empty</string>
+    <string name="permmanifest_gui_needs_display">gui apps need the display permission</string>
+    <string name="permmanifest_desktop_needs_gui">a desktop needs gui</string>
+    <string name="permmanifest_bad_package">package \'%1$s\' is not a valid package name</string>
+    <string name="permmanifest_bad_device">device \'%1$s\' must be a path under /dev/</string>
+    <string name="permmanifest_path_absolute">\'%1$s\' must be absolute</string>
+    <string name="permmanifest_path_dotdot">\'%1$s\' must not contain ..</string>
+    <string name="permmanifest_mount_reserved">cannot mount over %1$s</string>
+
+    <!-- widgets/WidgetStats.kt -->
+    <string name="widgetstats_memory_text">%1$s of %2$s used</string>
+    <string name="widgetstats_storage_text">%1$s free of %2$s</string>
+    <string name="widgetstats_memory_short">%1$s used</string>
+    <string name="widgetstats_storage_short">%1$s free</string>
+    <string name="widgetstats_running_short">%1$d running</string>
+    <string name="widgetstats_running_none">No Linux apps running</string>
+    <plurals name="widgetstats_running_apps">
+        <item quantity="one">%1$d Linux app running</item>
+        <item quantity="other">%1$d Linux apps running</item>
+    </plurals>
+    <string name="widgetstats_unit_gb">GB</string>
+    <string name="widgetstats_unit_mb">MB</string>
+</resources>

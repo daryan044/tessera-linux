@@ -5,6 +5,8 @@
 
 package com.daryan.tessera.ui
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -45,24 +47,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.daryan.tessera.R
 import com.daryan.tessera.store.JobState
 import com.daryan.tessera.store.QueueAction
 import com.daryan.tessera.store.QueueJob
 
 /** What the queue says about [job], in a few words. */
+@Composable
 fun QueueJob.statusText(): String = when (val s = state) {
-    JobState.Queued -> "Waiting"
+    JobState.Queued -> stringResource(R.string.installqueue_status_waiting)
     is JobState.Running -> buildString {
         append(s.message)
         s.progress?.let { append(" · ${(it * 100).toInt()}%") }
     }
-    JobState.Done -> if (action == QueueAction.INSTALL) "Installed" else "Removed"
-    is JobState.Failed -> "Failed: ${s.message}"
+    JobState.Done -> stringResource(if (action == QueueAction.INSTALL) R.string.installqueue_status_installed else R.string.installqueue_status_removed)
+    is JobState.Failed -> stringResource(R.string.installqueue_status_failed, s.message)
 }
 
-internal fun QueueJob.verb() = if (action == QueueAction.INSTALL) "Installing" else "Removing"
+/** The same text outside composition. */
+fun QueueJob.statusText(context: Context): String = when (val s = state) {
+    JobState.Queued -> context.getString(R.string.installqueue_status_waiting)
+    is JobState.Running -> buildString {
+        append(s.message)
+        s.progress?.let { append(" · ${(it * 100).toInt()}%") }
+    }
+    JobState.Done -> context.getString(if (action == QueueAction.INSTALL) R.string.installqueue_status_installed else R.string.installqueue_status_removed)
+    is JobState.Failed -> context.getString(R.string.installqueue_status_failed, s.message)
+}
+
+@StringRes
+internal fun QueueJob.verb(): Int = if (action == QueueAction.INSTALL) {
+    R.string.installqueue_verb_installing
+} else {
+    R.string.installqueue_verb_removing
+}
 
 /**
  * The bar under the app bar while installs are queued: the current one with its progress, and
@@ -82,7 +103,7 @@ fun QueueStrip(jobs: List<QueueJob>, onOpenQueue: () -> Unit) {
             JobIcon(current, 36)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("${current.verb()} ${current.title}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(current.verb(), current.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(current.statusText(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(6.dp))
                 JobProgress(current)
@@ -92,12 +113,12 @@ fun QueueStrip(jobs: List<QueueJob>, onOpenQueue: () -> Unit) {
             // the strip's rounded end cut it off.
             if (active > 1) {
                 FilledTonalButton(onClick = onOpenQueue, contentPadding = PaddingValues(start = 12.dp, end = 14.dp)) {
-                    Icon(LauncherIcons.Store, "Install queue", Modifier.size(20.dp))
+                    Icon(LauncherIcons.Store, stringResource(R.string.installqueue_content_desc), Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("+${active - 1}", maxLines = 1)
+                    Text(stringResource(R.string.installqueue_more_count, active - 1), maxLines = 1)
                 }
             } else {
-                FilledTonalIconButton(onClick = onOpenQueue) { Icon(LauncherIcons.Store, "Install queue") }
+                FilledTonalIconButton(onClick = onOpenQueue) { Icon(LauncherIcons.Store, stringResource(R.string.installqueue_content_desc)) }
             }
         }
     }

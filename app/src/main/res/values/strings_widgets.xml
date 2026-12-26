@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tap_to_choose">Tap to choose</string>
+    <string name="widget_running_none">Nothing\'s running</string>
+    <string name="widget_running_count">%1$d running</string>
+    <string name="widget_running_count_shown">%1$d running, %2$d shown</string>
+    <string name="widget_choose_shortcut">Choose a shortcut</string>
+    <string name="widget_choose_app">Choose an app</string>
+    <string name="widget_memory_used">%1$s used</string>
+    <string name="widget_storage_free">%1$s free</string>
+    <string name="widget_stats_title">This phone</string>
+</resources>

@@ -22,9 +22,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.daryan.tessera.LauncherViewModel
+import com.daryan.tessera.R
 import com.daryan.tessera.WidgetKind
 import com.daryan.tessera.WidgetTarget
 import com.daryan.tessera.ui.WidgetTargetPicker
@@ -50,7 +52,7 @@ class WidgetSetupActivity : ComponentActivity() {
                 val vm: LauncherViewModel = viewModel()
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                        Text(if (kind == WidgetKind.COMMAND) "Choose a shortcut" else "Choose an app", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(if (kind == WidgetKind.COMMAND) R.string.widget_choose_shortcut else R.string.widget_choose_app), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(16.dp))
                         WidgetTargetPicker(kind, vm.widgetTargets(kind)) { app, icon ->
                             PhoneWidgets.saveIcon(this@WidgetSetupActivity, app.id, icon)

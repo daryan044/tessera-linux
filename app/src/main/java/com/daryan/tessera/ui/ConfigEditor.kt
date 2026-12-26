@@ -44,10 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.daryan.tessera.R
 import com.daryan.tessera.container.ConfigFile
 import com.daryan.tessera.container.ConfigKind
 import com.daryan.tessera.container.HostDns
@@ -61,8 +64,10 @@ fun ConfigEditor(
     store: ConfigStore,
     engine: String,
     onClose: () -> Unit,
-    savedMessage: String = "Saved. The original is kept as ${file.path.substringAfterLast('/')}.bak-launcher",
+    savedMessage: String? = null,
 ) {
+    val context = LocalContext.current
+    val savedText = savedMessage ?: stringResource(R.string.configeditor_saved_backup, file.path.substringAfterLast('/'))
     var original by remember(file) { mutableStateOf<String?>(null) }
     var text by remember(file) { mutableStateOf("") }
     var loaded by remember(file) { mutableStateOf(false) }
@@ -95,20 +100,20 @@ fun ConfigEditor(
                 title = { Text(file.title) },
                 subtitle = { Text("${file.path} · $engine") },
                 navigationIcon = {
-                    IconButton(onClick = close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                    IconButton(onClick = close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
                 },
                 actions = {
                     if (file.kind != ConfigKind.TEXT) {
                         IconButton(onClick = { showText = !showText }) {
-                            if (showText) Icon(Icons.Rounded.Edit, "Show form")
-                            else Icon(LauncherIcons.Code, "Show file text")
+                            if (showText) Icon(Icons.Rounded.Edit, stringResource(R.string.configeditor_show_form))
+                            else Icon(LauncherIcons.Code, stringResource(R.string.configeditor_show_file_text))
                         }
                     }
                     Button(
                         enabled = dirty && !saving && error == null,
                         onClick = {
                             formProblem(file.kind, text)?.takeIf { !showText }?.let { problem ->
-                                scope.launch { snackbar.showSnackbar(problem) }
+                                scope.launch { snackbar.showSnackbar(context.getString(problem)) }
                                 return@Button
                             }
                             saving = true
@@ -119,14 +124,14 @@ fun ConfigEditor(
                                     .onSuccess {
                                         text = saved
                                         original = saved
-                                        snackbar.showSnackbar(savedMessage)
+                                        snackbar.showSnackbar(savedText)
                                     }
-                                    .onFailure { snackbar.showSnackbar("Couldn't save: ${it.message}") }
+                                    .onFailure { snackbar.showSnackbar(context.getString(R.string.configeditor_save_failed, it.message.orEmpty())) }
                                 saving = false
                             }
                         },
                         modifier = Modifier.padding(end = 8.dp),
-                    ) { Text("Save") }
+                    ) { Text(stringResource(R.string.action_save)) }
                 },
             )
         },
@@ -135,14 +140,14 @@ fun ConfigEditor(
             when {
                 !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
                 error != null -> Text(
-                    "Couldn't open ${file.path}: $error",
+                    stringResource(R.string.configeditor_open_failed, file.path, error.orEmpty()),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(24.dp),
                 )
                 !showText -> {
                     if (original == null) {
                         Text(
-                            "This file doesn't exist yet; saving creates it.",
+                            stringResource(R.string.configeditor_not_exists),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -151,9 +156,9 @@ fun ConfigEditor(
                     ConfigForm(file.kind, text, onText = { text = it }, modifier = Modifier.fillMaxSize())
                 }
                 else -> {
+                    val hintText = if (original == null) stringResource(R.string.configeditor_hint_not_exists, file.hint) else file.hint
                     Text(
-                        if (original == null) "${file.hint}. This file doesn't exist yet; saving creates it."
-                        else file.hint,
+                        hintText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -185,10 +190,10 @@ fun ConfigEditor(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Discard changes?") },
-            text = { Text("Your edits to ${file.title} haven't been saved.") },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; onClose() }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+            title = { Text(stringResource(R.string.configeditor_discard_title)) },
+            text = { Text(stringResource(R.string.configeditor_discard_text, file.title)) },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; onClose() }) { Text(stringResource(R.string.configeditor_discard)) } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.configeditor_keep_editing)) } },
         )
     }
 }

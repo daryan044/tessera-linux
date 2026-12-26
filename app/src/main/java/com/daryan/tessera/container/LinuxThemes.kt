@@ -3,6 +3,8 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import com.daryan.tessera.store.Tar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +75,7 @@ class LinuxThemes(private val dir: File) {
             val found = work.walkTopDown().maxDepth(6)
                 .filter { it.isDirectory && File(it, "gtk-3.0/gtk.css").isFile }
                 .toList()
-            if (found.isEmpty()) throw IOException("No GTK theme in that file (a folder with gtk-3.0/gtk.css)")
+            if (found.isEmpty()) throw IOException(AppStrings.get(R.string.linuxthemes_no_gtk_theme))
             val imported = found.mapNotNull { folder ->
                 val theme = GtkThemeReader.read(folder) ?: return@mapNotNull null
                 val target = File(dir, theme.id)
@@ -84,7 +86,7 @@ class LinuxThemes(private val dir: File) {
                 File(target, META).writeText(json.encodeToString(LinuxTheme.serializer(), theme))
                 theme
             }
-            if (imported.isEmpty()) throw IOException("Couldn't read the theme's colors")
+            if (imported.isEmpty()) throw IOException(AppStrings.get(R.string.linuxthemes_no_colors))
             _themes.value = load()
             return imported
         } finally {

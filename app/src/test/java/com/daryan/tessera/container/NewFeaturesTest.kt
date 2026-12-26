@@ -3,6 +3,7 @@
 
 package com.daryan.tessera.container
 
+import com.daryan.tessera.TestStrings
 import com.daryan.tessera.files.FlatpakBundleInfo
 import com.daryan.tessera.files.GuestFiles
 import org.junit.Assert.assertEquals
@@ -10,11 +11,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 
 /** What 0.8.0 added: AppImages, .flatpak files, backups, the hand-off to Android, media controls, compositing. */
 class NewFeaturesTest {
+    @Before fun setUp() = TestStrings.install()
     private val firefox = PermissionManifest(
         id = "firefox-esr", name = "Firefox", exec = listOf("/usr/bin/firefox-esr"), gui = true,
         permissions = Permissions(display = true, audio = true),

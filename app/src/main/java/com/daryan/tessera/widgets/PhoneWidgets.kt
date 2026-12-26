@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import com.daryan.tessera.AppStrings
 import com.daryan.tessera.LauncherApplication
 import com.daryan.tessera.MainActivity
 import com.daryan.tessera.R
@@ -125,7 +126,7 @@ object PhoneWidgets {
         val target = widget.target
         if (target == null) {
             // Added from the phone's own widget list and not set up, or its setup was cancelled.
-            views.setTextViewText(R.id.widget_name, "Tap to choose")
+            views.setTextViewText(R.id.widget_name, context.getString(R.string.widget_tap_to_choose))
             views.setImageViewResource(R.id.widget_icon, R.drawable.ic_launcher)
             views.setOnClickPendingIntent(R.id.widget_root, setup(context, id))
             return views
@@ -153,9 +154,16 @@ object PhoneWidgets {
 
     /** The Running widget's heading: how many, as its icons may not show them all. */
     internal fun runningTitle(count: Int, shown: Int = SLOTS.size): String = when {
-        count == 0 -> "Nothing's running"
-        count > shown -> "$count running, $shown shown"
-        else -> "$count running"
+        count == 0 -> AppStrings.get(R.string.widget_running_none)
+        count > shown -> AppStrings.get(R.string.widget_running_count_shown, count, shown)
+        else -> AppStrings.get(R.string.widget_running_count, count)
+    }
+
+    /** The Running widget's heading in the user's language. */
+    internal fun runningTitle(context: Context, count: Int, shown: Int = SLOTS.size): String = when {
+        count == 0 -> context.getString(R.string.widget_running_none)
+        count > shown -> context.getString(R.string.widget_running_count_shown, count, shown)
+        else -> context.getString(R.string.widget_running_count, count)
     }
 
     private fun opensTessera(context: Context, views: RemoteViews) {
@@ -166,7 +174,7 @@ object PhoneWidgets {
     private fun running(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_running)
         val sessions = runningSessions(context)
-        views.setTextViewText(R.id.widget_title, runningTitle(sessions.size))
+        views.setTextViewText(R.id.widget_title, runningTitle(context, sessions.size))
         views.setViewVisibility(R.id.widget_empty, if (sessions.isEmpty()) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.widget_slots, if (sessions.isEmpty()) View.GONE else View.VISIBLE)
         SLOTS.forEachIndexed { i, slot ->
@@ -193,11 +201,11 @@ object PhoneWidgets {
         val views = RemoteViews(context.packageName, R.layout.widget_stats)
         views.setProgressBar(R.id.widget_memory_ring, 100, stats.memoryPercent, false)
         views.setTextViewText(R.id.widget_memory_percent, "${stats.memoryPercent}%")
-        views.setTextViewText(R.id.widget_memory_detail, stats.memoryShort)
+        views.setTextViewText(R.id.widget_memory_detail, context.getString(R.string.widget_memory_used, WidgetStats.size(stats.memoryUsed)))
         views.setProgressBar(R.id.widget_storage_ring, 100, stats.storagePercent, false)
         views.setTextViewText(R.id.widget_storage_percent, "${stats.storagePercent}%")
-        views.setTextViewText(R.id.widget_storage_detail, stats.storageShort)
-        views.setTextViewText(R.id.widget_running_count, stats.runningShort)
+        views.setTextViewText(R.id.widget_storage_detail, context.getString(R.string.widget_storage_free, WidgetStats.size(stats.storageFree)))
+        views.setTextViewText(R.id.widget_running_count, context.getString(R.string.widget_running_count, stats.running))
         // Android only wakes widgets every half hour or so: a tap brings this up to date.
         val again = Intent(context, StatsHomeWidget::class.java)
             .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)

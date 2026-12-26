@@ -7,6 +7,8 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Environment
 import android.os.StatFs
+import com.daryan.tessera.AppStrings
+import com.daryan.tessera.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -31,19 +33,19 @@ data class WidgetStats(
     val memoryPercent get() = (memoryFraction * 100).roundToInt()
     val storagePercent get() = (storageFraction * 100).roundToInt()
 
-    val memoryText get() = "${size(memoryUsed)} of ${size(memoryTotal)} used"
-    val storageText get() = "${size(storageFree)} free of ${size(storageTotal)}"
+    val memoryText get() = AppStrings.get(R.string.widgetstats_memory_text, size(memoryUsed), size(memoryTotal))
+    val storageText get() = AppStrings.get(R.string.widgetstats_storage_text, size(storageFree), size(storageTotal))
 
     /** What fits under a ring. */
-    val memoryShort get() = "${size(memoryUsed)} used"
-    val storageShort get() = "${size(storageFree)} free"
+    val memoryShort get() = AppStrings.get(R.string.widgetstats_memory_short, size(memoryUsed))
+    val storageShort get() = AppStrings.get(R.string.widgetstats_storage_short, size(storageFree))
 
     /** What fits beside the widget's title. */
-    val runningShort get() = "$running running"
-    val runningText get() = when (running) {
-        0 -> "No Linux apps running"
-        1 -> "1 Linux app running"
-        else -> "$running Linux apps running"
+    val runningShort get() = AppStrings.get(R.string.widgetstats_running_short, running)
+    val runningText get() = if (running == 0) {
+        AppStrings.get(R.string.widgetstats_running_none)
+    } else {
+        AppStrings.plural(R.plurals.widgetstats_running_apps, running, running)
     }
 
     companion object {
@@ -53,9 +55,9 @@ data class WidgetStats(
         fun size(bytes: Long): String {
             val gb = bytes / 1_000_000_000.0
             return when {
-                gb >= 100 -> String.format(Locale.ROOT, "%.0f GB", gb)
-                gb >= 1 -> String.format(Locale.ROOT, "%.1f GB", gb)
-                else -> String.format(Locale.ROOT, "%.0f MB", bytes / 1_000_000.0)
+                gb >= 100 -> String.format(Locale.ROOT, "%.0f %s", gb, AppStrings.get(R.string.widgetstats_unit_gb))
+                gb >= 1 -> String.format(Locale.ROOT, "%.1f %s", gb, AppStrings.get(R.string.widgetstats_unit_gb))
+                else -> String.format(Locale.ROOT, "%.0f %s", bytes / 1_000_000.0, AppStrings.get(R.string.widgetstats_unit_mb))
             }
         }
 
