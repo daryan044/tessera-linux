@@ -119,6 +119,47 @@ class BackendTest {
         assertTrue(GpuDriver.supports("Mali-G715"))
     }
 
+    @Test fun `PanVK is offered only on the Mali models it was tested on`() {
+        assertTrue(GpuDriver.supportsMali("Mali-G57 MC2"))
+        assertTrue(GpuDriver.supportsMali("Mali-G52"))
+        assertTrue(GpuDriver.supportsMali("ARM Mali-G52 MC2"))
+        // CSF (G710 and later), Midgard, an unlisted Bifrost, a longer number, and nothing known.
+        assertFalse(GpuDriver.supportsMali("Mali-G710 MC10"))
+        assertFalse(GpuDriver.supportsMali("Mali-T880"))
+        assertFalse(GpuDriver.supportsMali("Mali-G76 MC4"))
+        assertFalse(GpuDriver.supportsMali("Mali-G520"))
+        assertFalse(GpuDriver.supportsMali("Immortalis-G715"))
+        assertFalse(GpuDriver.supportsMali("Adreno (TM) 740"))
+        assertFalse(GpuDriver.supportsMali(null))
+    }
+
+    @Test fun `Mali is offered only the fixes PanVK has`() {
+        assertEquals(listOf(GpuFix.SYNC_DRAWS), GpuFix.entries.filter { it.onMali })
+    }
+
+    @Test fun `GPU environment selects the right ICD and keeps sync debug opt-in on Mali`() {
+        val adreno = GpuDriver.env(setOf(GpuFix.NO_COMPRESSION), mali = false)
+        assertEquals(
+            "/opt/tessera-gpu/share/vulkan/icd.d/freedreno_icd.aarch64.json",
+            adreno["VK_ICD_FILENAMES"],
+        )
+        assertEquals("noconform,noubwc", adreno["TU_DEBUG"])
+        assertFalse("PAN_MESA_DEBUG" in adreno)
+        assertFalse("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER" in adreno)
+
+        val maliDefault = GpuDriver.env(setOf(GpuFix.NO_COMPRESSION), mali = true)
+        assertEquals(
+            "/opt/tessera-gpu/share/vulkan/icd.d/panfrost_icd.aarch64.json",
+            maliDefault["VK_ICD_FILENAMES"],
+        )
+        assertEquals("1", maliDefault["PAN_I_WANT_A_BROKEN_VULKAN_DRIVER"])
+        assertFalse("TU_DEBUG" in maliDefault)
+        assertFalse("PAN_MESA_DEBUG" in maliDefault)
+
+        val maliSync = GpuDriver.env(setOf(GpuFix.SYNC_DRAWS), mali = true)
+        assertEquals("sync", maliSync["PAN_MESA_DEBUG"])
+    }
+
     @Test fun `proot cannot withhold network and says so`() {
         val proot = ProotBackend(paths, exists = { true })
         assertEquals(Enforcement.UNAVAILABLE, proot.enforcement(Capability.NETWORK, offline))

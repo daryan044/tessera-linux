@@ -13,7 +13,10 @@
     <string name="oci_unsupported_layer_type">неподдерживаемый тип слоя: %1$s</string>
 
     <!-- container/GpuDriver.kt -->
-    <string name="gpudriver_not_adreno">это не GPU Adreno (нет %1$s)</string>
+    <string name="gpudriver_none">нет поддерживаемого GPU (нет %1$s или %2$s)</string>
+    <string name="gpudriver_mali_unknown">Mali, модель неизвестна</string>
+    <string name="gpudriver_mali_tested">%1$s (PanVK)</string>
+    <string name="gpudriver_mali_untested">%1$s — ещё не проверен с PanVK (проверены: %2$s)</string>
     <string name="gpudriver_adreno_unknown">Adreno, модель неизвестна</string>
     <string name="gpudriver_unsupported_renderer">%1$s — драйвер GPU в этой сборке пока не поддерживает эту модель</string>
 

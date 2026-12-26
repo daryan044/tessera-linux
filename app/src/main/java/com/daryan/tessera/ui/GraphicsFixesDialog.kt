@@ -16,11 +16,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.R
+import com.daryan.tessera.container.GpuDriver
 import com.daryan.tessera.container.GpuFix
 
 @StringRes
@@ -70,7 +72,8 @@ fun GraphicsFixesDialog(
                 if (gpu != null) {
                     FixLine(stringResource(R.string.gfx_gpu_acceleration), stringResource(R.string.gfx_gpu_off_detail), gpu, enabled = true, onGpu)
                     HorizontalDivider()
-                    GpuFix.entries.forEach { fix ->
+                    val mali = remember { GpuDriver.onMali() }
+                    GpuFix.entries.filter { !mali || it.onMali }.forEach { fix ->
                         FixLine(stringResource(fix.title()), stringResource(fix.detail()), fix in fixes, enabled = gpu) { onFix(fix, it) }
                     }
                 }

@@ -13,7 +13,10 @@
     <string name="oci_unsupported_layer_type">unsupported layer type %1$s</string>
 
     <!-- container/GpuDriver.kt -->
-    <string name="gpudriver_not_adreno">not an Adreno GPU (no %1$s)</string>
+    <string name="gpudriver_none">no GPU it drives (no %1$s or %2$s)</string>
+    <string name="gpudriver_mali_unknown">Mali, model unknown</string>
+    <string name="gpudriver_mali_tested">%1$s (PanVK)</string>
+    <string name="gpudriver_mali_untested">%1$s, not yet tested with PanVK (tested: %2$s)</string>
     <string name="gpudriver_adreno_unknown">Adreno, model unknown</string>
     <string name="gpudriver_unsupported_renderer">%1$s, which this build\'s GPU driver doesn\'t support yet</string>
 

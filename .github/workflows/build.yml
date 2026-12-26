@@ -81,6 +81,7 @@ jobs:
         if: steps.gpu.outputs.cache-hit != 'true'
         run: |
           sudo --preserve-env=PATH scripts/gpu/build-mesa.sh
+          sudo --preserve-env=PATH scripts/gpu/build-panvk.sh
           sudo chown -R "$(id -u):$(id -g)" build/gpu
 
       - name: Cache USB bridge
