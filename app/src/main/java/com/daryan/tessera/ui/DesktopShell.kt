@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -485,7 +486,8 @@ fun DesktopShell(actions: DesktopActions) {
             Modifier.fillMaxSize()
                 .drawWithContent { picture.record { this@drawWithContent.drawContent() } }
                 .windowInsetsPadding(WindowInsets.displayCutout)
-                .padding(start = if (vertical) reach + 8.dp else 8.dp, bottom = if (vertical) 0.dp else reach + 8.dp, top = 8.dp, end = 8.dp),
+                // Left, not start: the dock is on the left in every language (see the Dock below).
+                .absolutePadding(left = if (vertical) reach + 8.dp else 8.dp, bottom = if (vertical) 0.dp else reach + 8.dp, top = 8.dp, right = 8.dp),
         ) {
             DesktopIcons(items, allApps, onPlaced = { path, r -> places[path] = r })
         }
@@ -574,8 +576,12 @@ fun DesktopShell(actions: DesktopActions) {
             // In the dock's own (scaled) units, so it still fits the screen.
             maxLength = (with(density) { (if (vertical) viewHeight else viewWidth).toDp() } - 32.dp) / dockSize,
             modifier = Modifier
-                .align(if (vertical) Alignment.CenterStart else Alignment.BottomCenter)
-                .then(if (vertical) Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(start = 12.dp) else Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(bottom = 12.dp))
+                // On the left in a right-to-left language too (#75): the space the desktop keeps
+                // free for it (reserve), its hidden edge and its slide away are all on the left,
+                // and its reach is measured from there. At the start, it was on the right with a
+                // reach of nearly the whole screen, which pushed the Start menu off it.
+                .align(if (vertical) AbsoluteAlignment.CenterLeft else Alignment.BottomCenter)
+                .then(if (vertical) Modifier.windowInsetsPadding(WindowInsets.displayCutout).absolutePadding(left = 12.dp) else Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(bottom = 12.dp))
                 .onGloballyPositioned { c ->
                     val b = c.boundsInRoot()
                     dockBounds = b
@@ -623,9 +629,9 @@ fun DesktopShell(actions: DesktopActions) {
             enter = scaleIn(motion.defaultSpatialSpec(), initialScale = 0.9f, transformOrigin = startOrigin(vertical)) + fadeIn(motion.defaultEffectsSpec()),
             exit = scaleOut(motion.fastSpatialSpec(), targetScale = 0.9f, transformOrigin = startOrigin(vertical)) + fadeOut(motion.fastEffectsSpec()),
             modifier = Modifier
-                .align(if (vertical) Alignment.TopStart else Alignment.BottomCenter)
+                .align(if (vertical) AbsoluteAlignment.TopLeft else Alignment.BottomCenter)
                 .then(
-                    if (vertical) Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(start = reach + 12.dp, top = 12.dp)
+                    if (vertical) Modifier.windowInsetsPadding(WindowInsets.displayCutout).absolutePadding(left = reach + 12.dp, top = 12.dp)
                     // Above the dock, or above the keyboard while typing in its search.
                     else Modifier.padding(bottom = maxOf(reach + 12.dp, imeBottom + 8.dp), start = 16.dp, end = 16.dp),
                 )
