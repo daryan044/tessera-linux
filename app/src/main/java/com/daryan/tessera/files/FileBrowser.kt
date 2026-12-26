@@ -96,6 +96,8 @@ data class OpenOptions(
     val appImage: AppImageInfo? = null,
     /** Set for a .flatpakref of a Flathub app: the app's id. */
     val flathubRef: String? = null,
+    /** A tar archive, which may hold an app ready to run. */
+    val tarball: Boolean = false,
 )
 
 /**
@@ -636,7 +638,8 @@ class FileBrowser(
         val flathubRef = if (entry.extension == "flatpakref" && entry.size <= MAX_FLATPAKREF) {
             runCatching { withShell { it.readText(entry.path, MAX_FLATPAKREF) } }.getOrNull()?.let(FlathubLinks::fromRef)
         } else null
-        return OpenOptions(listOfNotNull(hint) + (mimes - setOfNotNull(hint)), linux, text, archive, deb, flatpak, appImage, flathubRef)
+        val tarball = com.daryan.tessera.container.Tarballs.isArchive(entry.name)
+        return OpenOptions(listOfNotNull(hint) + (mimes - setOfNotNull(hint)), linux, text, archive, deb, flatpak, appImage, flathubRef, tarball)
     }
 
     /** Puts [entry] where the install queue can reach it, as [name]; returns its path there. */

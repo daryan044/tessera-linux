@@ -58,6 +58,7 @@
     <string name="launcher_uninstall_title">Удалить «%1$s»?</string>
     <string name="launcher_uninstall_flatpak_part">%1$s и среды выполнения, которые использовало только оно</string>
     <string name="launcher_uninstall_appimage_part">распакованный образ AppImage (%1$s)</string>
+    <string name="launcher_uninstall_tarball_part">распакованное приложение (%1$s)</string>
     <string name="launcher_uninstall_body">Из Linux будет удалено: %1$s. Настройки в вашей домашней папке останутся — на случай, если установите приложение снова.</string>
     <string name="launcher_uninstall_unknown_package">Не удалось определить, из какого пакета взялось «%1$s»</string>
     <string name="launcher_install_linux_first">Сначала установите Linux</string>
@@ -130,6 +131,8 @@
     <string name="openwith_appimage_detail">Файл AppImage</string>
     <string name="openwith_add_to_my_apps">Добавить в мои приложения</string>
     <string name="openwith_appimage_note">Tessera один раз распакует его в Linux в фоне (следите за ходом в «Установках») и добавит в ваши приложения со своим значком. После этого файл больше не нужен.</string>
+    <string name="openwith_tarball_detail">Архив, в котором может быть готовая к запуску программа</string>
+    <string name="openwith_tarball_note">Если это приложение для Linux на arm64 (aarch64), Tessera распакует его в /opt/apps, найдёт программу, которая его запускает, и добавит в ваши приложения; следите за ходом в «Установках». Архив с исходным кодом нужно сначала собрать.</string>
     <string name="openwith_appimage_not_program">Этот файл не является программой, поэтому запустить его как AppImage нельзя.</string>
     <string name="openwith_appimage_arch_mismatch">Этот AppImage предназначен для процессоров %1$s. Найдите его версию для %2$s.</string>
     <string name="openwith_deb_unreadable">Не удалось прочитать этот файл .deb, поэтому его нельзя установить.</string>

@@ -140,6 +140,37 @@ class StoreRegistry(private val appsDir: File, private val catalog: StoreCatalog
         manifest
     }
 
+    /**
+     * Adds the app unpacked from a tar archive (#73) under [slug], once install.sh has: the program
+     * it found, its desktop file and icon when it has them. Null when it left no program to start.
+     */
+    suspend fun registerTarball(slug: String, title: String, store: ConfigStore): PermissionManifest? = withContext(Dispatchers.IO) {
+        val tarballs = com.daryan.tessera.container.Tarballs
+        val dir = tarballs.dir(slug)
+        val exec = tarballs.exec(slug, runCatching { store.read("$dir/${tarballs.EXEC}") }.getOrNull()) ?: return@withContext null
+        val images = com.daryan.tessera.container.AppImages
+        val entry = runCatching { store.read("$dir/${images.DESKTOP}") }.getOrNull()?.let { runCatching { DesktopEntry.parse(it) }.getOrNull() }
+        val id = tarballs.ID_PREFIX + slug
+        val icon = runCatching { store.read("$dir/${images.ICON}") }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let { b64 ->
+            runCatching {
+                @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+                val bytes = kotlin.io.encoding.Base64.decode(b64)
+                File(appsDir, "icons/$id.png").also { it.parentFile?.mkdirs(); it.writeBytes(bytes) }
+            }.getOrNull()
+        }
+        val app = StoreApp(
+            id = slug, pkg = slug, name = entry?.name?.takeIf { it.isNotBlank() } ?: title,
+            summary = entry?.comment.orEmpty(), description = "", categories = entry?.categories.orEmpty(), component = "tarball",
+        )
+        val base = manifestFor(app, entry, icon?.path)
+        // Without a desktop file there's nothing to say what it needs; a program downloaded on
+        // its own is as likely as not to want the network.
+        val permissions = if (entry == null) base.permissions.copy(network = true) else base.permissions
+        val manifest = base.copy(id = id, exec = listOf(exec), packages = emptyList(), permissions = permissions)
+        save(manifest)
+        manifest
+    }
+
     private fun save(manifest: PermissionManifest) {
         File(appsDir, "${manifest.id}.json").apply { parentFile?.mkdirs() }
             .writeText(json.encodeToString(PermissionManifest.serializer(), manifest))

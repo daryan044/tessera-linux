@@ -599,7 +599,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             }
                         // Flathub apps have no Debian packages, and were turned away here as part of the system.
                         } else if (app.packages.isEmpty() && app.flatpak == null && !SystemApps.isSystemApp(app) &&
-                            !com.daryan.tessera.container.AppImages.isAppImage(app)
+                            !com.daryan.tessera.container.AppImages.isAppImage(app) &&
+                            !com.daryan.tessera.container.Tarballs.isTarball(app)
                         ) {
                             scope.launch { snackbar.showSnackbar(context.getString(R.string.launcher_system_app_cant_uninstall, app.name)) }
                         } else {
@@ -877,8 +878,10 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             text = {
                 val flatpak = app.flatpak
                 val appImage = com.daryan.tessera.container.AppImages.dirOf(app)
+                val tarball = com.daryan.tessera.container.Tarballs.dirOf(app)
                 val what = if (flatpak != null) stringResource(R.string.launcher_uninstall_flatpak_part, flatpak.app)
                     else if (appImage != null) stringResource(R.string.launcher_uninstall_appimage_part, appImage)
+                    else if (tarball != null) stringResource(R.string.launcher_uninstall_tarball_part, tarball)
                     else app.packages.joinToString()
                 Text(stringResource(R.string.launcher_uninstall_body, what))
             },
@@ -1053,6 +1056,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             onInstallFlatpak = { info -> done(); vm.installFlatpakBundle(entry, info) },
             onInstallAppImage = { done(); vm.installAppImage(entry) },
             onShowInStore = { id -> done(); vm.storeRequests.value = id },
+            onInstallTarball = { done(); vm.installTarball(entry) },
             onOpenLinux = { opener ->
                 done()
                 openWith(vm.appFor(opener), listOf(entry.path))

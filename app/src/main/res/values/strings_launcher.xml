@@ -52,6 +52,7 @@
     <string name="launcher_uninstall_title">Uninstall %1$s?</string>
     <string name="launcher_uninstall_flatpak_part">%1$s and the runtimes only it used</string>
     <string name="launcher_uninstall_appimage_part">the unpacked AppImage (%1$s)</string>
+    <string name="launcher_uninstall_tarball_part">the unpacked app (%1$s)</string>
     <string name="launcher_uninstall_body">Removes %1$s from Linux. Its settings in your home folder stay, in case you install it again.</string>
     <string name="launcher_uninstall_unknown_package">Couldn\'t tell which package %1$s came from</string>
     <string name="launcher_install_linux_first">Install Linux first</string>
@@ -122,6 +123,8 @@
     <string name="openwith_appimage_detail">An AppImage</string>
     <string name="openwith_add_to_my_apps">Add to my apps</string>
     <string name="openwith_appimage_note">Tessera unpacks it into Linux once, in the background (follow it under Installs), and adds it to your apps with its own icon. The file isn\'t needed afterwards.</string>
+    <string name="openwith_tarball_detail">An archive that may hold a program ready to run</string>
+    <string name="openwith_tarball_note">If it\'s an app built for Linux on arm64 (aarch64), Tessera unpacks it into /opt/apps, finds the program that starts it and adds it to your apps; follow it under Installs. An archive of source code has to be built instead.</string>
     <string name="openwith_appimage_not_program">This file isn\'t a program, so it can\'t be an AppImage that runs.</string>
     <string name="openwith_appimage_arch_mismatch">This AppImage is for %1$s processors. Look for its %2$s download.</string>
     <string name="openwith_deb_unreadable">This .deb couldn\'t be read, so it can\'t be installed.</string>

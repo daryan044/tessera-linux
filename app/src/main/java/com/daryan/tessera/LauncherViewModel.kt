@@ -1217,6 +1217,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             ) { container.registry.unregister(app.id, store) }
             return true
         }
+        com.daryan.tessera.container.Tarballs.dirOf(app)?.let { dir ->
+            val backend = backend() ?: return false
+            val store = configStore(_status.value, _mode.value)
+            val slug = dir.substringAfterLast('/')
+            container.queue.enqueue(
+                app.name, listOf(tarballJob(slug)), QueueAction.REMOVE, app.iconFile, backend,
+                script = com.daryan.tessera.container.Tarballs.removeScript(slug),
+            ) { container.registry.unregister(app.id, store) }
+            return true
+        }
         com.daryan.tessera.container.AppImages.dirOf(app)?.let { dir ->
             val backend = backend() ?: return false
             val store = configStore(_status.value, _mode.value)
@@ -1479,6 +1489,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** install.sh, which unpacks an AppImage in the install queue. */
+    private val tarballInstaller by lazy { getApplication<Application>().assets.open("tarball/install.sh").reader().use { it.readText() } }
     private val appImageInstaller by lazy { getApplication<Application>().assets.open("appimage/install.sh").reader().use { it.readText() } }
 
     /**
@@ -1542,6 +1553,34 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             ) {
                 val app = container.registry.registerAppImage(slug, title, store)
                 _reopen.send(app)
+            }
+            _messages.send(AppStrings.get(R.string.vm_msg_adding, title))
+        }
+    }
+
+    /** Unpacks an app that comes as a tar archive into Linux and adds it to the launcher (#73). */
+    fun installTarball(entry: com.daryan.tessera.files.FileEntry) {
+        viewModelScope.launch {
+            val backend = backend()
+            val problem = blocker(_status.value, _mode.value)
+            val store = configStore(_status.value, _mode.value)
+            if (backend == null || problem != null || store == null) {
+                failed(problem ?: AppStrings.get(R.string.vm_err_linux_not_ready))
+                return@launch
+            }
+            val tarballs = com.daryan.tessera.container.Tarballs
+            val slug = tarballs.slug(entry.name)
+            val title = tarballs.title(entry.name)
+            val staged = runCatching { files.stage(entry, "$slug-archive") }.getOrElse {
+                failed(it.message ?: AppStrings.get(R.string.vm_err_file_not_ready, entry.name))
+                return@launch
+            }
+            container.queue.enqueue(
+                title, listOf(tarballJob(slug)), QueueAction.INSTALL, null, backend,
+                script = tarballs.installScript(tarballInstaller, staged, slug),
+            ) {
+                val app = container.registry.registerTarball(slug, title, store)
+                if (app != null) _reopen.send(app) else failed(AppStrings.get(R.string.vm_err_tarball_no_program, title))
             }
             _messages.send(AppStrings.get(R.string.vm_msg_adding, title))
         }
@@ -1709,5 +1748,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         private const val UPDATES_MAX_AGE_MS = 12L * 3600 * 1000
         fun flatpakJob(id: String) = "flathub:$id"
         fun appImageJob(slug: String) = "appimage:$slug"
+        fun tarballJob(slug: String) = "tarball:$slug"
     }
 }

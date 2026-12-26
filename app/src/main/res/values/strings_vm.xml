@@ -72,6 +72,7 @@
     <string name="vm_msg_installing_adb">Installing adb and fastboot; follow it under Installs</string>
     <string name="vm_err_linux_not_ready">Linux isn\'t ready</string>
     <string name="vm_err_file_not_ready">Couldn\'t get %1$s ready</string>
+    <string name="vm_err_tarball_no_program">%1$s was unpacked, but it left no program to start</string>
     <string name="vm_err_flathub_first">Set up Flathub first, in the Store: it brings flatpak, and the runtime this app needs comes from it</string>
     <string name="vm_err_flatpak_launcher">%1$s was installed, but its files weren\'t found to add it to the launcher</string>
     <string name="vm_adb_needs_root">needs root</string>

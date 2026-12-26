@@ -74,6 +74,7 @@
     <string name="vm_msg_installing_adb">Устанавливаем adb и fastboot; следите за ходом в «Установках»</string>
     <string name="vm_err_linux_not_ready">Linux ещё не готов</string>
     <string name="vm_err_file_not_ready">Не удалось подготовить %1$s</string>
+    <string name="vm_err_tarball_no_program">%1$s распакован, но в нём не найдена программа для запуска</string>
     <string name="vm_err_flathub_first">Сначала настройте Flathub в Магазине: он приносит flatpak, а среда выполнения, которая нужна этому приложению, приходит оттуда</string>
     <string name="vm_err_flatpak_launcher">Приложение %1$s установлено, но его файлы не найдены, поэтому добавить его в лаунчер не удалось</string>
     <string name="vm_adb_needs_root">нужен root</string>

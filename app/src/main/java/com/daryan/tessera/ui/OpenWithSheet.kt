@@ -122,6 +122,8 @@ fun OpenWithSheet(
     onInstallAppImage: () -> Unit,
     /** Shows a Flathub app, from its .flatpakref, in the Store. */
     onShowInStore: (String) -> Unit,
+    /** Unpacks a tar archive as an app (#73). */
+    onInstallTarball: () -> Unit,
     onOpenLinux: (LinuxOpener) -> Unit,
     onOpenApp: (PermissionManifest) -> Unit,
     onMessage: (String) -> Unit,
@@ -259,6 +261,15 @@ fun OpenWithSheet(
                         )
                     },
                     onInstall = if (runs) onInstallAppImage else null,
+                )
+            }
+            if (o.tarball) {
+                InstallCard(
+                    title = com.daryan.tessera.container.Tarballs.title(entry.name),
+                    detail = stringResource(R.string.openwith_tarball_detail),
+                    button = stringResource(R.string.openwith_add_to_my_apps),
+                    note = stringResource(R.string.openwith_tarball_note),
+                    onInstall = onInstallTarball,
                 )
             }
             if (entry.extension == "deb" && o.deb == null) {
