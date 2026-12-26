@@ -139,7 +139,8 @@
                 <data android:scheme="https" />
                 <data android:scheme="flatpak+https" />
                 <data android:host="dl.flathub.org" />
-                <data android:pathPattern="/repo/appstream/.*\\.flatpakref" />
+                <!-- A prefix: a pattern like .*\\.flatpakref fails on the dots in an app id. -->
+                <data android:pathPrefix="/repo/appstream/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

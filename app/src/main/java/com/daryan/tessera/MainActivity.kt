@@ -62,7 +62,11 @@ class MainActivity : ComponentActivity() {
         }
         // Only through "Open in Linux": a plain start of Tessera is never about a file.
         if (intent?.component?.className != OPEN_IN_LINUX) return
-        container.sharedRequests.value = SharedIn.of(intent.action, intent.dataString, streams(intent), intent.getStringExtra(Intent.EXTRA_TEXT), packageName)
+        val shared = SharedIn.of(intent.action, intent.dataString, streams(intent), intent.getStringExtra(Intent.EXTRA_TEXT), packageName)
+        // A Flathub app's page, shared from the browser: its sheet in the Store (#68). Android
+        // gives web links to the browser itself, so Share is how most of them arrive.
+        val flathub = (shared as? SharedIn.Link)?.url?.let(FlathubLinks::appId)
+        if (flathub != null) container.storeRequests.value = flathub else container.sharedRequests.value = shared
     }
 
     /** The text of a small file another app handed us; null when it's unreadable or too big to be a .flatpakref. */
