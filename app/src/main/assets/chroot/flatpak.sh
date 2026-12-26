@@ -7,7 +7,7 @@
 # runtime at /usr, the app at /app, the runtime's GL extension, the session's X11 directory (its
 # bus and sound live there too), the user's home, then runs the app there as APP_UID.
 #
-# Inputs (env): R, FP_RUNTIME, FP_APP, FP_GL, FP_GL_MOUNT, FP_INFO, BINDS, GPU_DEVICE, X11_DIR, APP_UID, DNS,
+# Inputs (env): R, FP_RUNTIME, FP_APP, FP_GL, FP_GL_MOUNT, FP_LOCALES, FP_INFO, BINDS, GPU_DEVICE, X11_DIR, APP_UID, DNS,
 #   NET_GROUPS, GUEST_ENV, CMD (paths are the container's, without $R)
 # Mounts made here vanish with the namespace; never mount in the global namespace.
 set -e
@@ -87,6 +87,18 @@ if [ -n "$FP_GL" ] && [ -d "$R$FP_GL" ]; then
   mkdir -p "$F$FP_GL_MOUNT"
   mount --bind "$R$FP_GL" "$F$FP_GL_MOUNT"
 fi
+# Translations (#34): "files:mount point" lines, the first installed one for each point, which
+# the runtime and the app have as empty folders.
+printf '%s\n' "$FP_LOCALES" | {
+  taken=
+  while IFS=: read -r dir at; do
+    case "$dir" in /var/lib/flatpak/runtime/*/active/files) ;; *) continue ;; esac
+    case "$at" in /usr/share/runtime/locale|/app/share/runtime/locale) ;; *) continue ;; esac
+    case " $taken " in *" $at "*) continue ;; esac
+    [ -d "$R$dir" ] && [ -d "$F$at" ] || continue
+    mount --bind "$R$dir" "$F$at" && taken="$taken $at"
+  done
+}
 
 # /etc: the runtime's, with the user, name resolution and hosts from the container.
 for e in usr/etc/*; do ln -s "/$e" "etc/${e#usr/etc/}"; done

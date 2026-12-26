@@ -86,6 +86,7 @@ class DroidspacesBackend(
             "FP_APP" to ref.appDir,
             "FP_GL" to ref.glDir.orEmpty(),
             "FP_GL_MOUNT" to ref.glMount.orEmpty(),
+            "FP_LOCALES" to Flatpak.localeMounts(ref).joinToString("\n") { (dir, at) -> "$dir:$at" },
             // Written at /.flatpak-info only for apps cobalt starts; see Flatpak.info.
             "FP_INFO" to Flatpak.info(ref),
             "BINDS" to p.filesystem.mapNotNull { g ->

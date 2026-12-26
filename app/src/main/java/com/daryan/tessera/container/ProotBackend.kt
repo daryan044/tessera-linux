@@ -115,6 +115,8 @@ class ProotBackend(
             }
             if (cobalt) bind(flatpakInfo(ref).invariantSeparatorsPath, "/.flatpak-info")
             if (ref.glDir != null && ref.glMount != null) bind("$rootfs${ref.glDir}", ref.glMount)
+            // Translations (#34): the runtime's and the app's, where installed.
+            Flatpak.installedLocales(ref) { exists("$rootfs$it") }.forEach { (dir, at) -> bind("$rootfs$dir", at) }
             // Flatpak's store hard-links every file; PRoot (--link2symlink) made those symlinks
             // to absolute paths in the container, which must resolve here too.
             bind("$rootfs${Flatpak.ROOT}")

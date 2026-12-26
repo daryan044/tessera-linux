@@ -60,9 +60,9 @@ object Flatpak {
      * [bwrap] is Tessera's stand-in for bubblewrap (assets/flatpak/bwrap.sh), which apps whose
      * maker ships them separately (VS Code) need to unpack them, and the triggers to run.
      */
-    fun installScript(id: String, fsync: Boolean = true, bwrap: String? = null): String {
+    fun installScript(id: String, fsync: Boolean = true, bwrap: String? = null, languages: String = languages()): String {
         require(validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id) }
-        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
+        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() + languagesScript(languages) +
             "flatpak install -y --arch=aarch64 $REMOTE $id; " +
             "test -e $ROOT/app/$id/current/active/metadata"
     }
@@ -72,9 +72,9 @@ object Flatpak {
      * builds that aren't on Flathub, #24), then deletes the file. Its runtime comes from Flathub,
      * which must be set up. As with [installScript], success is the app's deployed files.
      */
-    fun bundleInstallScript(path: String, id: String, fsync: Boolean = true, bwrap: String? = null): String {
+    fun bundleInstallScript(path: String, id: String, fsync: Boolean = true, bwrap: String? = null, languages: String = languages()): String {
         require(validId(id)) { AppStrings.get(R.string.flatpak_not_bundle_id, id) }
-        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
+        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() + languagesScript(languages) +
             "flatpak install -y --or-update --bundle ${shellQuote(path)}; rm -f -- ${shellQuote(path)}; " +
             "test -e $ROOT/app/$id/current/active/metadata"
     }
@@ -105,11 +105,11 @@ object Flatpak {
      * [installScript], flatpak's own exit code counts for little (its post-install steps fail
      * without bubblewrap): it worked when Flathub no longer lists the app(s) as out of date.
      */
-    fun updateScript(fsync: Boolean = true, bwrap: String? = null, id: String? = null): String {
+    fun updateScript(fsync: Boolean = true, bwrap: String? = null, id: String? = null, languages: String = languages()): String {
         require(id == null || validId(id)) { AppStrings.get(R.string.flatpak_not_flathub_id, id.orEmpty()) }
         val left = "left=\$(flatpak remote-ls --updates --app --columns=application $REMOTE 2>/dev/null); "
         val notUpdatedAll = AppStrings.get(R.string.flatpak_not_updated_all, "${'$'}(echo ${'$'}left)")
-        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() +
+        return fsyncScript(fsync) + bwrap?.let(::bwrapScript).orEmpty() + languagesScript(languages) +
             "flatpak update -y --arch=aarch64${id?.let { " $it" }.orEmpty()}; " + left +
             if (id == null) "if [ -n \"\$left\" ]; then echo \"error: $notUpdatedAll\"; exit 1; fi"
             else {
@@ -137,6 +137,54 @@ object Flatpak {
     internal fun fsyncScript(fsync: Boolean): String =
         "sed -i '/^fsync=/d' $REPO_CONFIG; " +
             (if (fsync) "" else "sed -i 's/^\\[core\\]\$/[core]\\nfsync=false/' $REPO_CONFIG; ")
+
+    /**
+     * The languages Flatpak fetches translations for (#34), from the phone's: "de;en". Flatpak
+     * would ask the system, which in the container is C, so only English came: an app's own
+     * translations and its runtime's (the runtime's carry glibc's locale data too) are .Locale
+     * extensions it downloads in parts, one per language.
+     */
+    fun languages(locale: java.util.Locale = java.util.Locale.getDefault()): String {
+        val lang = locale.language.lowercase().takeIf { LANGUAGE.matches(it) && it != "en" } ?: return "en"
+        return "$lang;en"
+    }
+
+    /**
+     * Sets [languages] for the system's flatpak before an install or update; when they changed,
+     * the translations already installed are updated to them, which fetches the new ones.
+     */
+    internal fun languagesScript(languages: String): String {
+        require(languages.split(';').all { LANGUAGE.matches(it) }) { "not a language list: $languages" }
+        return "if [ \"\$(flatpak config --get languages 2>/dev/null)\" != '$languages' ]; then " +
+            "flatpak config --set languages '$languages' >/dev/null 2>&1 && " +
+            "locales=\$(flatpak list --runtime --columns=ref 2>/dev/null | grep '\\.Locale/'); " +
+            "[ -z \"\$locales\" ] || flatpak update -y --noninteractive \$locales; fi; "
+    }
+
+    private val LANGUAGE = Regex("[a-z]{2,3}")
+
+    /**
+     * Where a runtime's and an app's translations go, as `flatpak run` mounts them: their .Locale
+     * extensions at share/runtime/locale, where the app's and runtime's share/locale/<lang>
+     * (and the runtime's lib/locale) link to. As (extension's files, mount point) candidates;
+     * each mount point takes the first that's installed. The app's branch isn't in its path
+     * ("current"), so the usual ones are tried.
+     */
+    fun localeMounts(ref: FlatpakRef): List<Pair<String, String>> {
+        val (name, arch, branch) = ref.runtimeDir.removePrefix("$ROOT/runtime/").removeSuffix("/active/files").split('/')
+            .takeIf { it.size == 3 && it.all { part -> PART.matches(part) } } ?: return emptyList()
+        if (!validId(ref.app)) return emptyList()
+        return listOf("$ROOT/runtime/$name.Locale/$arch/$branch/active/files" to "/usr/$LOCALE_DIR") +
+            APP_BRANCHES.map { "$ROOT/runtime/${ref.app}.Locale/$arch/$it/active/files" to "/app/$LOCALE_DIR" }
+    }
+
+    /** Of [localeMounts], the installed ones ([exists]), one per mount point. */
+    fun installedLocales(ref: FlatpakRef, exists: (String) -> Boolean): List<Pair<String, String>> =
+        localeMounts(ref).filter { exists(it.first) }.distinctBy { it.second }
+
+    private const val LOCALE_DIR = "share/runtime/locale"
+    private val APP_BRANCHES = listOf("stable", "master", "beta")
+    private val PART = Regex("[A-Za-z0-9_.-]+")
 
     /** Whether Flathub is set up in a container, from its repo config. */
     fun isSetUp(repoConfig: String?): Boolean = repoConfig?.contains("[remote \"$REMOTE\"]") == true

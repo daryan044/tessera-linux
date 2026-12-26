@@ -92,6 +92,19 @@ if [ -n "$FP_GL" ] && [ -n "$FP_GL_MOUNT" ] && [ -d "$FP_GL" ]; then
   mkdir -p "$F$FP_GL_MOUNT"
   share "$FP_GL" "$F$FP_GL_MOUNT" ro || { echo "Couldn't mount Flatpak GL extension read-only" >&2; exit 1; }
 fi
+# Translations (#34): "files:mount point" lines, the first installed one for each point, which
+# the runtime and the app have as empty folders.
+printf '%s\n' "$FP_LOCALES" | {
+  taken=
+  while IFS=: read -r dir at; do
+    case "$dir" in /var/lib/flatpak/runtime/*/active/files) ;; *) continue ;; esac
+    case "/$dir/" in *"/../"*|*"/./"*) continue ;; esac
+    case "$at" in /usr/share/runtime/locale|/app/share/runtime/locale) ;; *) continue ;; esac
+    case " $taken " in *" $at "*) continue ;; esac
+    [ -d "$dir" ] && [ -d "$F$at" ] || continue
+    share "$dir" "$F$at" ro && taken="$taken $at"
+  done
+}
 
 # Runtime-provided /etc, with passwd/group names for the launcher uid and the container's network
 # configuration. Nothing here edits the container's actual /etc.

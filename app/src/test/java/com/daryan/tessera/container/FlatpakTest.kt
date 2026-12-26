@@ -99,7 +99,7 @@ class FlatpakTest {
         assertFalse(Flatpak.isSetUp(null))
         assertTrue("flatpak install -y --arch=aarch64 flathub io.mpv.Mpv;" in Flatpak.installScript("io.mpv.Mpv"))
         // Flushing each file: back on unless switched off, then off in the repo's [core].
-        assertTrue(Flatpak.installScript("io.mpv.Mpv").startsWith("sed -i '/^fsync=/d' /var/lib/flatpak/repo/config; flatpak install"))
+        assertTrue(Flatpak.installScript("io.mpv.Mpv").startsWith("sed -i '/^fsync=/d' /var/lib/flatpak/repo/config; if [ "))
         assertTrue("""s/^\[core\]$/[core]\nfsync=false/""" in Flatpak.installScript("io.mpv.Mpv", fsync = false))
         assertTrue("fsync=false" in Flatpak.uninstallScript("io.mpv.Mpv", fsync = false))
         // The bubblewrap stand-in, written out and named to flatpak before it runs.
@@ -146,5 +146,45 @@ class FlatpakTest {
         assertTrue(one.contains("grep -qx 'org.gimp.GIMP'"))
         assertTrue(Flatpak.updateScript().contains("flatpak update -y --arch=aarch64;"))
         assertThrows(IllegalArgumentException::class.java) { Flatpak.updateScript(id = "x; rm -rf /") }
+    }
+
+    @Test fun `translations come in the phone's language, and English (#34)`() {
+        assertEquals("de;en", Flatpak.languages(java.util.Locale.GERMANY))
+        assertEquals("pt;en", Flatpak.languages(java.util.Locale("pt", "BR")))
+        assertEquals("en", Flatpak.languages(java.util.Locale.US))
+        assertEquals("en", Flatpak.languages(java.util.Locale.UK))
+        assertEquals("en", Flatpak.languages(java.util.Locale.ROOT))
+        val install = Flatpak.installScript("io.mpv.Mpv", languages = "de;en")
+        // Set before the install, so the app's translations come in German too.
+        assertTrue(install.indexOf("flatpak config --set languages 'de;en'") in 0 until install.indexOf("flatpak install"))
+        assertTrue("grep '\\.Locale/'" in install)
+        assertTrue("flatpak config --set languages 'de;en'" in Flatpak.updateScript(languages = "de;en"))
+        assertTrue("flatpak config --set languages 'fr;en'" in Flatpak.bundleInstallScript("/tmp/x.flatpak", "io.mpv.Mpv", languages = "fr;en"))
+        assertThrows(IllegalArgumentException::class.java) { Flatpak.installScript("io.mpv.Mpv", languages = "de'; rm -rf /; '") }
+    }
+
+    @Test fun `the runtime's and the app's translations mount where flatpak run puts them (#34)`() {
+        val ref = FlatpakRef(
+            app = "org.gnome.Calculator",
+            appDir = "/var/lib/flatpak/app/org.gnome.Calculator/current/active/files",
+            runtimeDir = "/var/lib/flatpak/runtime/org.gnome.Platform/aarch64/49/active/files",
+            command = "gnome-calculator",
+        )
+        val mounts = Flatpak.localeMounts(ref)
+        assertEquals("/var/lib/flatpak/runtime/org.gnome.Platform.Locale/aarch64/49/active/files" to "/usr/share/runtime/locale", mounts.first())
+        assertTrue("/var/lib/flatpak/runtime/org.gnome.Calculator.Locale/aarch64/stable/active/files" to "/app/share/runtime/locale" in mounts)
+        // Only what's installed, once per place: the app's on its "beta" branch here.
+        val installed = setOf(
+            "/var/lib/flatpak/runtime/org.gnome.Platform.Locale/aarch64/49/active/files",
+            "/var/lib/flatpak/runtime/org.gnome.Calculator.Locale/aarch64/beta/active/files",
+        )
+        assertEquals(
+            listOf(
+                "/var/lib/flatpak/runtime/org.gnome.Platform.Locale/aarch64/49/active/files" to "/usr/share/runtime/locale",
+                "/var/lib/flatpak/runtime/org.gnome.Calculator.Locale/aarch64/beta/active/files" to "/app/share/runtime/locale",
+            ),
+            Flatpak.installedLocales(ref) { it in installed },
+        )
+        assertEquals(emptyList<Pair<String, String>>(), Flatpak.localeMounts(ref.copy(runtimeDir = "/elsewhere")))
     }
 }
