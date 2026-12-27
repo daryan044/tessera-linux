@@ -25,6 +25,8 @@ phone's own colors. No terminal setup, no VNC, no guides to follow.
 
 </div>
 
+[English](README.md) · [Русский](README.ru.md)
+
 ---
 
 <table>
