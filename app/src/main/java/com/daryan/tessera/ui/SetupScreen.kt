@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 // Copyright (C) 2026 Daryan Kamaran Karim
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -14,6 +14,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -218,7 +220,10 @@ fun SetupScreen(
                         )
                         Switch(checked = diagnosticsEnabled, onCheckedChange = onDiagnostics)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         FilledTonalButton(onClick = onCopyDiagnostics) { Text(stringResource(R.string.setup_copy_diagnostics)) }
                         TextButton(onClick = onShowIntro) { Text(stringResource(R.string.setup_show_intro)) }
                     }
@@ -272,7 +277,11 @@ private fun BackupItem(
         if (progress != null) {
             LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
                 FilledTonalButton(onClick = onBackup, enabled = installed && !installing) { Text(stringResource(R.string.setup_backup_create)) }
                 // Chroot's restore never replaces a system; PRoot's does, so it asks.
                 TextButton(onClick = { if (installed && !chroot) confirmRestore = true else onRestore() }, enabled = !installing && !(chroot && installed)) {
@@ -440,7 +449,10 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
                     !picked.supported -> {}
                     !picked.bridged -> Button(onClick = { confirm = true }) { Text(stringResource(R.string.setup_container_prepare_for_tessera)) }
                     !picked.running -> Button(onClick = actions.start) { Text(stringResource(R.string.setup_container_start)) }
-                    !picked.missingTools.isNullOrEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    !picked.missingTools.isNullOrEmpty() -> FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         Button(onClick = actions.installTools) { Text(stringResource(R.string.setup_container_install_tools)) }
                         TextButton(onClick = actions.stop) { Text(stringResource(R.string.action_stop)) }
                     }
